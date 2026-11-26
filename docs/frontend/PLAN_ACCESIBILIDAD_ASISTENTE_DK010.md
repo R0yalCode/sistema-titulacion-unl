@@ -1,6 +1,6 @@
 # Reparto DK-010: accesibilidad global, navegación, perfil y asistente institucional (fase AX)
 
-> **Estado (2026-11-26):** AX-A y AX-B integradas en `develop` y aceptadas en la revisión funcional del responsable, con la incidencia **INC-23** abierta (la lectura en voz alta no se reproduce). AX-C y AX-D están en preparación. AX-E es solo diseño. AX-F incluye este documento.
+> **Estado (2026-11-26):** AX-A y AX-B integradas en `develop` y aceptadas en la revisión funcional del responsable, con la incidencia **INC-23** abierta (la lectura en voz alta no se reproduce). AX-C integrada (`d8bd4e0`). AX-D en desarrollo. AX-E es solo diseño. AX-F incluye este documento.
 >
 > **Modalidad:** centralizada (DK-010, enmiendas 2026-11-11 y 2026-11-12), autorizada expresamente por R0yalCode para esta fase el 2026-11-26, para todas las tareas AX-A…AX-F.
 > La ejecución material es de Claude Code. El autor Git identifica al integrante responsable de la tarea, no a quien escribió el código; nunca se afirma que el integrante lo desarrolló personalmente.
@@ -28,7 +28,9 @@ Origen de los criterios: DK-010 es la política de autoría y reparto, no una es
 |---|---|---|---|---|
 | AX-A | JuanCalopinoo | `8caa4b4` | `925a962` | correctos (frontend 627/627, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI; safety, bandit y gitleaks) |
 | AX-B | R0yalCode | `62240de` | `b1f4f10` | correctos (frontend 633/633, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI; safety, bandit y gitleaks) |
-| AX-F (documentación de la revisión) | 7777-C | commit que contiene este documento | pendiente de autorización | — |
+| AX-F (documentación de la revisión) | 7777-C | `2ef4354` | `5797329` | correctos (7 jobs) |
+| AX-C | Dan1el17 | `d294c89` | `d8bd4e0` | correctos (frontend 652/652, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI; safety sin vulnerabilidades, bandit, gitleaks sin fugas) |
+| AX-F (registro de AX-C e intermitencia) | 7777-C | commit que contiene esta fila | pendiente de autorización | — |
 
 ## Revisión funcional del responsable (2026-11-26)
 
@@ -51,6 +53,15 @@ R0yalCode revisó AX-A y AX-B en su entorno local (`http://localhost:8000`; imag
 2. `getVoices()` se carga de forma asíncrona (`voiceschanged`) y la primera llamada devuelve una lista vacía.
 3. Llamar a `speak()` justo después de `cancel()` descarta la cola en algunas versiones de Chrome.
 4. Fragmentación o idioma (`lang`) que el motor no admite.
+
+## Intermitencia conocida de la suite frontend (no atribuible a AX-C)
+
+`src/app/router.errores.test.tsx` › «un 403 de la API se muestra en la vista…» falla de forma esporádica por tiempo de espera (`findByRole`, 1 s por defecto, con rutas perezosas y la máquina cargada).
+
+- Falló en `develop` limpio antes de la fase AX: rescate del 2026-11-26, HEAD de la rama sin cambios de código.
+- En AX-C falló 1 vez en una ejecución intermedia y pasó 5 de 5 aislada.
+- La prueba usa `AppLayout` con rol `SECRETARIO_ABOGADO`, donde `useNombreVisible` no hace peticiones nuevas. No es una regresión de AX-C.
+- Se conserva como deuda: [[REGRESSION_TESTS]], en la línea de la intermitencia ya registrada desde el 2026-11-11.
 
 ## Dependencias e integración
 
