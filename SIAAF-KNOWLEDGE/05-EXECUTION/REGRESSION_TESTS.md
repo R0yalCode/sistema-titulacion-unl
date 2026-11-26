@@ -13,6 +13,8 @@ last_verified: 2026-11-26
 
 | Fecha | Suite | Comando | Resultado | Duración | Contexto |
 |---|---|---|---|---|---|
+| 2026-11-26 | Frontend | `npm run lint`, `typecheck`, `build`, `test` ×3 en la rama AX-D (`7af5a80`) antes del merge | **689/689** ×3; lint, typecheck y build correctos | ~40 s c/u | Integración AX-D |
+| 2026-11-26 | CI GitHub | merge `36f3847` (AX-D) | Frontend 689/689; backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety, bandit (sin incidencias) y gitleaks (sin fugas) correctos | — | Integración AX-D |
 | 2026-11-26 | Frontend | `npm run lint`, `typecheck`, `build`, `test` ×3 sobre el merge `d8bd4e0` (AX-C) | **652/652** ×3; lint, typecheck y build correctos | ~35 s c/u | Antes del push de AX-C |
 | 2026-11-26 | Frontend (regresiones dirigidas) | `npx vitest run` de LoginPage, MfaFlow, `src/auth`, `src/components/layout`, router, router.auth-expiry, router.errores, no-habilitado, solicitud y cuenta | **23 archivos, 175/175** | — | Inicio y cierre de sesión, menú de perfil por rol, teclado y layouts tras AX-C |
 | 2026-11-26 | CI GitHub | merge `d8bd4e0` (AX-C) | Frontend 652/652; backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety (0 vulnerabilidades), bandit y gitleaks (sin fugas) correctos | — | Integración AX-C |
