@@ -27,7 +27,7 @@ describe('expiración de sesión (401 global)', () => {
     sessionStorage.clear()
   })
 
-  it('un 401 en cualquier petición limpia la sesión y muestra la vista 401 (DEC-17)', async () => {
+  it('un 401 en cualquier petición limpia la sesión y muestra la vista 401 (DEC-17B)', async () => {
     sessionStorage.setItem(
       'sgt.access',
       buildToken({ cedula: '1104567890', roles: ['ESTUDIANTE'], exp: Math.floor(Date.now() / 1000) + 3600 }),

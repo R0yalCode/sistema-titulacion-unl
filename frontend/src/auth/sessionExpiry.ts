@@ -1,5 +1,5 @@
 /**
- * Vista 401 (DEC-17, 2026-11-24). El manejador global de 401 marca la sesión
+ * Vista 401 (DEC-17B, 2026-11-24). El manejador global de 401 marca la sesión
  * como expirada y cierra la sesión; RequireAuth —la única pieza que redirige
  * desde rutas protegidas— consulta la marca para decidir entre la vista 401
  * y el login. Así no compiten dos navegaciones (la del manejador y la de la

@@ -249,4 +249,4 @@ Referencia visual: `prototipos/vistas_liquid_glass/` (Google Stitch). Se tomó l
 
 ## 13. Sistema de páginas de error (2026-11-24)
 
-Arquitectura, clasificación, recuperación, accesibilidad y limitaciones: `docs/frontend/ERROR_PAGES.md`. Reparto y commits: `docs/frontend/PLAN_ERRORES_DK010.md`. Usa la capa Liquid Glass de §12 sin estilos propios por código de error. El 401 tiene página propia (`/sesion-expirada`) desde DEC-17.
+Arquitectura, clasificación, recuperación, accesibilidad y limitaciones: `docs/frontend/ERROR_PAGES.md`. Reparto y commits: `docs/frontend/PLAN_ERRORES_DK010.md`. Usa la capa Liquid Glass de §12 sin estilos propios por código de error. El 401 tiene página propia (`/sesion-expirada`) desde DEC-17B.
