@@ -42,7 +42,7 @@ La fuente es el cliente HTTP real (`api/client.ts`): estado HTTP, `isTimeout` (A
   - «Ir al inicio»: lleva al panel del rol o, sin sesión, a la página pública.
   - «Intentar nuevamente»: recarga la misma dirección.
   - No revela si un recurso pertenece a otra cuenta.
-- **401 (DEC-17):**
+- **401 (DEC-17B):**
   - Ante cualquier 401 de la API, el manejador global marca la sesión como expirada y la cierra. Después, `RequireAuth` lleva a `/sesion-expirada` conservando la ruta (`returnTo`).
   - «Iniciar sesión» abre el login real; «Ir al inicio» lleva a `/`.
   - **Sin bucles:**

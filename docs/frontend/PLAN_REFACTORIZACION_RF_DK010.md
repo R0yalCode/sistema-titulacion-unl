@@ -102,7 +102,7 @@ Va **antes de RF-1**, para que el plan y la constancia DK-010 queden en `develop
 
 **Aceptación:**
 
-- `git grep 'DEC-17\b'` solo devuelve las bitácoras históricas y la nota explicativa.
+- `git grep -P 'DEC-17(?![AB])'` solo devuelve los registros históricos (bitácoras y la tabla de commits de `PLAN_ERRORES_DK010.md`) y las menciones a la propia duplicación (nota de `clarify.md`, DOCUMENT_TRACEABILITY, este plan y la auditoría).
 - Las pruebas que cambian de nombre siguen en verde.
 - AX-F queda **integrada pero no cerrada**: se cierra en RF-6b, cuando INC-24 se haya resuelto en RF-3 y se hayan verificado los criterios de AX-A…AX-D.
 

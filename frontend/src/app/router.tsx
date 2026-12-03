@@ -78,7 +78,7 @@ function AuthExpiryBootstrap() {
   // FE-T1001/FE-T1008: useLayoutEffect registra el manejador en el mismo commit
   // que pinta la interfaz, antes de cualquier efecto pasivo (donde se lanzan
   // las consultas), para que ningún 401 llegue sin manejador.
-  // DEC-17 (2026-11-24): el 401 marca la sesión como expirada y la cierra;
+  // DEC-17B (2026-11-24): el 401 marca la sesión como expirada y la cierra;
   // RequireAuth lleva entonces a la vista 401 conservando la ruta. Varios 401
   // simultáneos solo repiten operaciones idempotentes (sin bucles).
   useLayoutEffect(() => {
@@ -118,7 +118,7 @@ export function AppRouter() {
           {/* Restablecimiento del 2FA (MFA-RST): públicas. */}
           <Route element={<MfaResetRequestPage />} path="/restablecer-2fa" />
           <Route element={<MfaResetConfirmPage />} path="/restablecer-2fa/confirmar" />
-          {/* 401: pública; la sesión ya se cerró al llegar (DEC-17). */}
+          {/* 401: pública; la sesión ya se cerró al llegar (DEC-17B). */}
           <Route element={<SessionExpiredPage />} path={SESSION_EXPIRED_PATH} />
           <Route element={<RequireAuth />}>
             <Route element={<RequireRole roles={['ESTUDIANTE']} />}>

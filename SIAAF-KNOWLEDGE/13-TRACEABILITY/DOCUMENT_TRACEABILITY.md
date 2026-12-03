@@ -4,7 +4,7 @@ type: traceability
 area: documents
 status: verified
 source: knowledge-build-session
-last_verified: 2026-11-11
+last_verified: 2026-12-03
 ---
 
 # Trazabilidad documental: afirmaciones frente a realidad
@@ -67,6 +67,10 @@ No se resolvieron inventando: quedan como DP-xx en `REGISTRO_DECISIONES_TECNICAS
 
 ## Contradicciones registradas el 2026-11-24 (páginas de error)
 
-- C-ERR-01: `08_UI_ERROR_STATES_SPEC.md` y la máxima 6 de `CLAUDE.md` decían «401 no es página (aviso + `/login`)». El responsable decidió una página `/sesion-expirada` (DEC-17 en `clarify.md`). Se actualizó `CLAUDE.md`; la spec 08 no se reescribió y prevalece DEC-17.
+- C-ERR-01: `08_UI_ERROR_STATES_SPEC.md` y la máxima 6 de `CLAUDE.md` decían «401 no es página (aviso + `/login`)». El responsable decidió una página `/sesion-expirada` (DEC-17B en `clarify.md`; antes registrada como DEC-17, ID duplicado corregido el 2026-12-03). Se actualizó `CLAUDE.md`; la spec 08 no se reescribió y prevalece DEC-17B.
 - C-ERR-02: los prototipos `prototipos/vistas-errores-unl/` muestran datos sin fuente en la API: IDs de incidencia, nodos, latencias, «sesiones de 15 minutos», «TLS 1.3», «borrador en caché» y roles inexistentes. No se trasladaron (CA-G-01).
 - Evidencia: `docs/frontend/ERROR_PAGES.md` y `docs/frontend/PLAN_ERRORES_DK010.md`.
+
+## Contradicciones registradas el 2026-12-03 (fase RF, RF-6a)
+
+- C-RF-01: `sgt-siaaf/specs/003-frontend-titulacion/clarify.md` tenía **dos decisiones distintas con el mismo ID «DEC-17»**: la carrera de V-03 (2026-11-22) y la página 401 (2026-11-24). **Resuelta** con la aprobación del responsable (DEC-19, 2026-12-03): se separaron en DEC-17A y DEC-17B y se actualizaron las referencias vigentes. Las bitácoras históricas no se reescribieron; la nota bajo la tabla de decisiones de `clarify.md` indica a cuál se refiere cada una.
