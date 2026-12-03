@@ -1,6 +1,6 @@
 # Plan técnico de ejecución — Refactorización integral del frontend (fase RF)
 
-- **Estado:** plan **aprobado** por R0yalCode el 2026-12-03. RF-6a está autorizada; RF-1…RF-5 y RF-6b requieren cada una su propia autorización expresa antes de empezar y antes de su merge en `develop`.
+- **Estado:** plan **aprobado** por R0yalCode el 2026-12-03. **RF-6a integrada en `develop`** (merge `3b8283c`, 2026-12-03; CI y Security correctos). RF-1…RF-5 y RF-6b requieren cada una su propia autorización expresa antes de empezar y antes de su merge en `develop`.
 - **Fecha:** 2026-12-03
 - **Base:** `develop` en `6c9e12f`. CI y Security están en verde. Antes de crear cada rama se vuelve a sincronizar.
 - **Auditoría de origen:** [`AUDITORIA_REFACTORIZACION_RF.md`](AUDITORIA_REFACTORIZACION_RF.md). Los ID C-, L-, M-, R-, A-, K- y Q- remiten a ella.

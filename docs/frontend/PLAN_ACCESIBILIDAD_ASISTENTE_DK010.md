@@ -2,7 +2,7 @@
 
 > **Estado (actualizado 2026-12-03, RF-6a):** AX-A…AX-D integradas en `develop`. AX-D, más su mejora visual (`4779142`), **sin servicio de IA conectado**. **INC-23 cerrada** el 2026-11-26 (`7df33f2` y `b68c543`, merge `6c9e12f`) tras la confirmación manual del responsable. **INC-24 sigue abierta.** AX-E es solo diseño y sigue pendiente.
 >
-> **AX-F se incorpora a la fase RF** (decisión del responsable, 2026-12-03): sus dos commits documentales se integraron en la rama RF-6a (`docs/rf-6-plan-y-cierre-ax-f`) y su cierre se documentará en RF-6b, solo después de verificar AX-A…AX-D e INC-24. Ver [`PLAN_REFACTORIZACION_RF_DK010.md`](PLAN_REFACTORIZACION_RF_DK010.md).
+> **AX-F se incorpora a la fase RF** (decisión del responsable, 2026-12-03): sus dos commits documentales se integraron en la rama RF-6a y llegaron a `develop` con el merge `3b8283c`. Su cierre se documentará en RF-6b, solo después de verificar AX-A…AX-D e INC-24. Ver [`PLAN_REFACTORIZACION_RF_DK010.md`](PLAN_REFACTORIZACION_RF_DK010.md).
 >
 > **Estado anterior (2026-11-26, se conserva):** AX-A y AX-B integradas en `develop` y aceptadas en la revisión funcional del responsable, con la incidencia **INC-23** abierta (la lectura en voz alta no se reproduce). AX-C integrada (`d8bd4e0`). AX-D integrada (`36f3847`) **sin servicio de IA conectado**. AX-E (solo diseño) y el cierre de AX-F, pendientes. AX-F incluye este documento.
 >
@@ -34,9 +34,9 @@ Origen de los criterios: DK-010 es la política de autoría y reparto, no una es
 | AX-B | R0yalCode | `62240de` | `b1f4f10` | correctos (frontend 633/633, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI; safety, bandit y gitleaks) |
 | AX-F (documentación de la revisión) | 7777-C | `2ef4354` | `5797329` | correctos (7 jobs) |
 | AX-C | Dan1el17 | `d294c89` | `d8bd4e0` | correctos (frontend 652/652, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI; safety sin vulnerabilidades, bandit, gitleaks sin fugas) |
-| AX-F (registro de AX-C e intermitencia) | 7777-C | `429689e` | integrado en la rama RF-6a; pendiente de su merge en `develop` | se verifica al integrar RF-6a |
+| AX-F (registro de AX-C e intermitencia) | 7777-C | `429689e` | `3b8283c` (a través de RF-6a, 2026-12-03) | correctos (CI y Security Checks) |
 | AX-D | JJOC3S | `7af5a80` | `36f3847` | correctos (frontend 689/689, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI; safety sin vulnerabilidades, bandit sin incidencias, gitleaks sin fugas) |
-| AX-F (estado del asistente y capturas) | 7777-C | `51459a5` | integrado en la rama RF-6a; pendiente de su merge en `develop` | se verifica al integrar RF-6a |
+| AX-F (estado del asistente y capturas) | 7777-C | `51459a5` | `3b8283c` (a través de RF-6a, 2026-12-03) | correctos (CI y Security Checks) |
 | AX-D (mejora visual y responsive del asistente) | JJOC3S | `5839be3` | `4779142` | correctos (CI y Security Checks en GitHub) |
 | INC-23 (corrección de la lectura en voz alta) | JuanCalopinoo | `7df33f2` y `b68c543` (documentación) | `6c9e12f` | correctos (CI y Security Checks en GitHub) |
 

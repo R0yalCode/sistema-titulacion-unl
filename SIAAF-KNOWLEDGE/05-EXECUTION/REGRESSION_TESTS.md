@@ -13,6 +13,8 @@ last_verified: 2026-12-03
 
 | Fecha | Suite | Comando | Resultado | Duración | Contexto |
 |---|---|---|---|---|---|
+| 2026-12-03 | CI GitHub (`ci.yml`, `security.yml`, push) | merge `3b8283c` (RF-6a) en `develop` (ejecuciones 47210060688 y 47210060633) | Frontend **710/710**; backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety 0 vulnerabilidades, bandit y gitleaks sin fugas | — | Integración de RF-6a |
+| 2026-12-03 | CI GitHub (`ci.yml`, `security.yml`, pull_request) | Draft PR #33, `38077cc` (ejecuciones 47207671124 y 47207671383) | Frontend **710/710** (97 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety 0 vulnerabilidades, bandit y gitleaks sin fugas | — | Validación previa al merge de RF-6a |
 | 2026-12-03 | Frontend | `npm ci`, `npm run lint`, `typecheck`, `build` y `npx vitest run --maxWorkers=4` ×3 en la rama RF-6a (`docs/rf-6-plan-y-cierre-ax-f`, worktree `../sgt-siaaf-rf-6`) | **710/710** ×3 (97 archivos); lint, typecheck y build correctos | — | RF-6a: solo documentación, comentarios y el nombre de una prueba (DEC-17B) |
 | 2026-11-26 | CI GitHub (`ci.yml`, `security.yml`) | merge `6c9e12f` (INC-23) | Frontend **710/710** (97 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; Security Checks correctos | — | Cierre de INC-23 (registrado en RF-6a el 2026-12-03, a partir del log del CI) |
 | 2026-11-26 | CI GitHub (`ci.yml`, `security.yml`) | merge `4779142` (mejora AX-D) | Frontend **695/695** (96 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; Security Checks correctos | — | Mejora visual del asistente (registrado en RF-6a el 2026-12-03, a partir del log del CI) |
