@@ -91,6 +91,15 @@ html[data-a11y-color='alto-contraste'] {
   --glass-highlight: 0 0 0 transparent;
   --glass-shadow: 0 0 0 transparent;
   --glass-shadow-raised: 0 0 0 transparent;
+  /* Estados (RF-1): borde con el tono oscuro de cada estado (≥ 6:1). */
+  --color-success-border: var(--color-success-text);
+  --color-warning-border: var(--color-warning-text);
+  --color-danger-border: var(--color-danger-text);
+  --color-info-border: var(--color-info-text);
+  --color-neutral-border: #000;
+  /* Texto sobre la marca: blanco pleno. */
+  --color-text-on-brand: #fff;
+  --color-text-on-brand-subtle: #fff;
 }
 
 html[data-a11y-color='alto-contraste'] a {

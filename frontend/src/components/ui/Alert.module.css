@@ -1,3 +1,5 @@
+/* Tríada de estado (RF-1): fondo -bg-soft, borde -border (≥3:1), texto -text
+ * (≥4,5:1) y barra lateral -solid. Valores en styles/tokens.css. */
 .alert {
   display: flex;
   gap: var(--space-3);
@@ -25,28 +27,28 @@
 }
 
 .info {
-  border-color: var(--color-info-bg);
+  border-color: var(--color-info-border);
   border-left-color: var(--color-info-solid);
-  background: var(--color-primary-subtle);
+  background: var(--color-info-bg-soft);
   color: var(--color-info-text);
 }
 
 .success {
-  border-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
   border-left-color: var(--color-success-solid);
   background: var(--color-success-bg-soft);
   color: var(--color-success-text);
 }
 
 .warning {
-  border-color: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
   border-left-color: var(--color-warning-solid);
   background: var(--color-warning-bg-soft);
   color: var(--color-warning-text);
 }
 
 .danger {
-  border-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
   border-left-color: var(--color-danger-solid);
   background: var(--color-danger-bg-soft);
   color: var(--color-danger-text);

@@ -23,29 +23,35 @@
   stroke-width: 2.4;
 }
 
-/* Contrastes AA verificados: neutral 6,10 · info 7,15 · warning 5,69 · success 6,78 · danger 6,80. */
+/* Tríada de estado (RF-1): fondo -bg, borde -border y texto -text.
+ * Texto/fondo: neutral 6,10 · info 7,15 · warning 5,69 · success 6,78 · danger 6,80
+ * (verificado en styles/contraste.test.ts). */
 .neutral {
-  border-color: var(--color-border-strong);
+  border-color: var(--color-neutral-border);
   background: var(--color-neutral-bg);
   color: var(--color-neutral-text);
 }
 
 .info {
+  border-color: var(--color-info-border);
   background: var(--color-info-bg);
   color: var(--color-info-text);
 }
 
 .warning {
+  border-color: var(--color-warning-border);
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
 }
 
 .success {
+  border-color: var(--color-success-border);
   background: var(--color-success-bg);
   color: var(--color-success-text);
 }
 
 .danger {
+  border-color: var(--color-danger-border);
   background: var(--color-danger-bg);
   color: var(--color-danger-text);
 }

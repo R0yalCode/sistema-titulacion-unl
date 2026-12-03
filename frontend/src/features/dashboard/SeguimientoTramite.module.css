@@ -18,7 +18,7 @@
   bottom: 0;
   left: 17px;
   width: 2px;
-  background: var(--color-border);
+  background: var(--color-divider);
   content: '';
 }
 
@@ -35,7 +35,7 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border: 2px solid var(--color-border);
+  border: 2px solid var(--color-divider);
   border-radius: 50%;
   background: var(--color-surface);
   color: var(--color-text-secondary);
@@ -48,8 +48,8 @@
 }
 
 .actual .marker {
-  border-color: var(--color-brand-blue);
-  background: var(--color-brand-blue);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
   color: var(--color-text-inverse);
   box-shadow: 0 0 0 4px var(--color-info-bg);
 }
@@ -77,24 +77,24 @@
 .name {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-h3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .pendiente .name {
   color: var(--color-text-secondary);
-  font-weight: var(--font-weight-label);
+  font-weight: var(--font-weight-medium);
 }
 
 .status {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-label);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
 }
 
 .actual .status {
-  color: var(--color-brand-blue);
-  font-weight: var(--font-weight-button);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
 }
 
 .observada .status {
@@ -104,7 +104,7 @@
 .date {
   margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
+  font-size: var(--text-xs);
 }
 
 .detail,
@@ -112,15 +112,17 @@
   margin-top: var(--space-2);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-body);
+  font-size: var(--text-sm);
 }
 
 .detail {
+  border: 1px solid var(--color-info-border);
   background: var(--color-info-bg);
   color: var(--color-info-text);
 }
 
 .observada .detail {
+  border-color: var(--color-warning-border);
   background: var(--color-warning-bg-soft);
   color: var(--color-warning-text);
 }
@@ -137,11 +139,11 @@
 
 .detail a {
   color: inherit;
-  font-weight: var(--font-weight-button);
+  font-weight: var(--font-weight-semibold);
 }
 
 .hito {
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--color-divider);
   color: var(--color-text-secondary);
 }
 
@@ -152,9 +154,9 @@
 .hitoTag {
   display: inline-block;
   margin-bottom: var(--space-1);
-  color: var(--color-brand-blue);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-button);
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -163,6 +165,7 @@
   margin: 0 0 var(--space-4);
   padding: var(--space-3);
   border-radius: var(--radius-md);
+  border: 1px solid var(--color-danger-border);
   background: var(--color-danger-bg);
   color: var(--color-danger-text);
 }
@@ -170,5 +173,5 @@
 .updated {
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
+  font-size: var(--text-xs);
 }
