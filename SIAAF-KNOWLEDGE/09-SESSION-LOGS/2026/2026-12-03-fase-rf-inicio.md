@@ -90,3 +90,12 @@ Detalle del commit `0ffbe68`:
 ## Fuentes originales relacionadas
 
 `sgt-siaaf/specs/003-frontend-titulacion/clarify.md` (DEC-17A/B y DEC-19), `docs/frontend/PLAN_REFACTORIZACION_RF_DK010.md` y `docs/frontend/AUDITORIA_REFACTORIZACION_RF.md`.
+
+## Integración y cierre administrativo de RF-6a (2026-12-03, añadido sin modificar lo anterior)
+
+- **Draft PR #33** (`38077cc` → `develop` `6c9e12f`), abierto solo para ejecutar los workflows: CI correcto (frontend 710/710, backend 1263 + 26 omitidas, PostgreSQL 51, OpenAPI) y Security Checks correctos (safety 0 vulnerabilidades, bandit, gitleaks sin fugas). Sin conflictos.
+- **Merge `3b8283c`** (`git merge --no-ff`, autorización expresa del responsable), con padres `6c9e12f` y `38077cc`. Contiene los 7 commits de RF-6a con su autoría: 2 de 7777-C (AX-F) y 5 de R0yalCode. Publicado con un push normal. CI y Security correctos sobre el merge (ejecuciones 47210060688 y 47210060633).
+- **PR #33:** GitHub lo marcó como «merged» de forma automática al llegar sus commits a `develop`. No hubo una segunda fusión.
+- **Limpieza (regla 7):** se verificó que los 7 commits eran accesibles desde `develop` y que las ramas no tenían commits propios ni cambios sin guardar (en el worktree de RF-6 solo había `dist/` y `node_modules/`, que se regeneran). Se retiraron los worktrees `../sgt-siaaf-rf-6` y `../sgt-siaaf-ax-f` sin `--force`, se eliminaron las ramas locales con `git branch -d` y la remota `docs/rf-6-plan-y-cierre-ax-f` (`test/ax-f-integracion-regresion` era solo local). El stash existente (respaldo del 2026-11-23) no se tocó.
+- `main` sigue en `d04094e`. AX-F sigue **pendiente de cierre**: verificar AX-A…AX-D y corregir INC-24 (RF-3).
+
