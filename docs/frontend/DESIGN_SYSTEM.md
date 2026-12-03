@@ -40,17 +40,24 @@
 | `--color-text-muted` | `#4b5563` | Descripciones |
 | `--color-text-secondary` | `#646d7c` | Metadatos, etiquetas |
 | `--color-divider` | `#e5e7eb` | Divisores **decorativos** |
-| `--color-border-control` | `#8a94a3` | Bordes de campos y botones secundarios (WCAG 1.4.11) |
+| `--color-border-control` | `#78818f` | Bordes de campos y botones secundarios (WCAG 1.4.11; ≥3,45:1 sobre todas las superficies desde RF-1, antes `#8a94a3`) |
 
-### Estados semánticos (fondo / texto / acento sólido)
+### Estados semánticos: tríada fondo / borde / texto (RF-1, 2026-12-03)
 
-| Tono | Fondo | Texto | Sólido | Significado en todo el sistema |
-|---|---|---|---|---|
-| `success` | `#d1fae5` | `#065f46` | `#15803d` | Concluido o validado |
-| `info` | `#dbeafe` | `#1e40af` | `#004c7b` | En curso / en manos de la institución |
-| `warning` | `#fde68a` | `#92400e` | `#b45309` | Requiere corrección o atención |
-| `danger` | `#fee2e2` | `#991b1b` | `#b91c1c` | Cancelado, vencido, error, acción destructiva |
-| `neutral` | `#e5e7eb` | `#4b5563` | `#646d7c` | Sin iniciar / pendiente de gestión |
+Cada estado tiene los mismos cinco tokens en **todo** el frontend, incluido el portal del administrador: `--color-<estado>-bg-soft`, `-bg`, `-border`, `-text` y `-solid`.
+
+- **Contenedores** (Alert, Toast, aviso de expediente, detalle del seguimiento, fila destacada de DataList): `-bg-soft` + `-border` + `-text`, con la barra lateral `-solid`.
+- **Chips** (Badge, StatusBadge, UrgencyIndicator, resultados de autenticación): `-bg` + `-border` + `-text`.
+- **Acentos** (barra lateral, icono, punto, barras de gráfico): `-solid`.
+- El estado nunca depende solo del color: siempre lleva icono o texto.
+
+| Tono | Fondo suave | Fondo chip | Borde | Texto | Sólido | Significado en todo el sistema |
+|---|---|---|---|---|---|---|
+| `success` | `#ecfdf5` | `#d1fae5` | `#178a43` | `#065f46` | `#15803d` | Concluido o validado |
+| `info` | `#eff6ff` | `#dbeafe` | `#2f6fe0` | `#1e40af` | `#004c7b` | En curso / en manos de la institución |
+| `warning` | `#fffbeb` | `#fde68a` | `#c26d06` | `#92400e` | `#b45309` | Requiere corrección o atención |
+| `danger` | `#fef2f2` | `#fee2e2` | `#e02d2d` | `#991b1b` | `#b91c1c` | Cancelado, vencido, error, acción destructiva |
+| `neutral` | `#f8fafc` | `#e5e7eb` | `#78818f` | `#4b5563` | `#646d7c` | Sin iniciar / pendiente de gestión |
 
 Correspondencia de estados reales (fuente única `frontend/src/lib/estados.ts`):
 
@@ -61,6 +68,25 @@ Correspondencia de estados reales (fuente única `frontend/src/lib/estados.ts`):
 | Checklist | `PENDIENTE` · `VERIFICADO` · `OBSERVADO` | Pendiente · Verificado · Observado | neutral · success · warning |
 
 El portal del estudiante conserva su lenguaje claro («En preparación», «Con observaciones») con el **mismo tono** (`StatusBadge label=…`).
+
+### Contraste de la tríada de estados (RF-1, 2026-12-03)
+
+Verificación automática: `frontend/src/styles/contraste.test.ts` lee los tokens, resuelve `var()`, compone las capas translúcidas sobre su fondo real y comprueba cada par en cuatro modos (general, ADMIN, alto contraste y fondo claro). El borde se mide sobre nueve superficies: blanco, fondo de página, hielo, hundida y vidrio, además de las dos del ADMIN y los dos fondos del propio estado.
+
+| Estado | Texto / fondo suave | Texto / chip | Borde (mínimo) |
+|---|---|---|---|
+| `success` | 7,29:1 | 6,78:1 | 3,87:1 |
+| `warning` | 6,84:1 | 5,69:1 | 3,07:1 |
+| `danger` | 7,60:1 | 6,80:1 | 3,75:1 |
+| `info` | 8,01:1 | 7,15:1 | 3,85:1 |
+| `neutral` | 7,22:1 | 6,10:1 | 3,18:1 |
+
+| Par (RF-1) | Contraste | Requisito |
+|---|---|---|
+| Borde de control `#78818f` (mínimo sobre todas las superficies) | 3,45:1 | 3,0 |
+| Texto sobre la marca (`--color-text-on-brand`, blanco al 86 %) / `#13294b` · ADMIN `#25374a` · hero `#2463a6` | 11,07 · 9,45 · 5,02:1 | 4,5 |
+| Etiqueta de grupo `#c1ccd3` / `#13294b` · ADMIN `#25374a` | 8,88 · 7,45:1 | 4,5 |
+| Texto blanco sobre elemento activo de la sidebar / `#13294b` · ADMIN `#25374a` | 8,82 · 7,41:1 | 4,5 |
 
 ### Contraste verificado (WCAG 2.2 AA, recalculado el 2026-11-19)
 
@@ -80,7 +106,7 @@ El portal del estudiante conserva su lenguaje claro («En preparación», «Con 
 | Dorado sobre navy (acento/foco) | `#c8a333` / `#13294b` | 6,04:1 | 3,0 | Cumple |
 | Dorado oscuro sobre superficie | `#8a6a12` / `#ffffff` | 5,06:1 | 4,5 | Cumple |
 | Dorado oscuro sobre fondo | `#8a6a12` / `#f2f5f8` | 4,62:1 | 4,5 | Cumple |
-| Borde de control | `#8a94a3` / `#ffffff` | 3,07:1 | 3,0 | Cumple |
+| Borde de control | `#8a94a3` / `#ffffff` | 3,07:1 | 3,0 | Sustituido en RF-1 por `#78818f` (2,69:1 sobre el fondo hielo) |
 | Badge neutral / info / advertencia / éxito / peligro | ver tabla de estados | 6,10 / 7,15 / 5,69 / 6,78 / 6,80 | 4,5 | Cumplen |
 | Alertas (texto sobre fondo suave) | info / advertencia / éxito / peligro | 7,92 / 6,84 / 7,29 / 7,60 | 4,5 | Cumplen |
 | Acentos sólidos (barras, no texto) | ámbar / éxito | 5,02 / 5,02 | 3,0 | Cumplen |
@@ -226,7 +252,7 @@ El responsable autorizó expresamente el rediseño transversal el 2026-11-19, so
 ## 11. Variante «SIAAF Modern» (administrador)
 
 - **Alcance:** `AppLayout` aplica `data-visual="siaaf-modern"` solo si el JWT incluye `ADMINISTRADOR`. Los demás roles conservan los tokens base.
-- **Tokens:** `siaaf-modern.css` redefine tokens semánticos dentro de ese atributo. Estructura `#25374a`, acción y enlaces `#3d5871` (7,41:1 sobre blanco), fondo `#f4f7fa`, acento `#e1ab1d` y estados verde, ámbar y rojo con texto o icono.
+- **Tokens:** `siaaf-modern.css` redefine solo la identidad visual dentro de ese atributo: estructura `#25374a`, acción y enlaces `#3d5871` (7,41:1 sobre blanco), fondo `#f4f7fa`, acento `#e1ab1d`, superficies, texto y elevación. **Desde RF-1 (DEC-19) no redefine los estados ni el borde de los controles:** usa la tríada global, así que un mismo estado se ve igual en todos los portales. Una prueba (`contraste.test.ts`) impide reintroducir esas redefiniciones.
 - **Contraste:** `#6597c9` (3,08:1 con blanco) no se usa para texto ni botones con texto blanco.
 - **Fuente de la paleta:** `docs/paleta_colores_institucionales/` versiona las tres tablas de color (`palette-tints.png`, `palette-shades.png` y `palette-shades-login.png`). Los valores aplicados quedan en `siaaf-modern.css`.
 - **Navegación:** grupos «Menú principal» y «Gestión y control». La consola de administración enlaza a Django admin y exige una cuenta con `is_staff`.
@@ -244,6 +270,11 @@ Referencia visual: `prototipos/vistas_liquid_glass/` (Google Stitch). Se tomó l
 - **Utilidades (`styles/glass.css`):** `glass-surface`, `glass-panel`, `glass-floating`, `glass-on-brand` y `glass-interactive` (elevación de 2 px, 150–250 ms). Un módulo CSS que fije su propio fondo debe repetir el fondo de vidrio (ver `KpiCard.module.css`), porque los módulos se cargan después de la capa global.
 - **Shell:** `AppShell glass` → `data-glass="on"`. Es independiente de `visual` (paleta): el administrador combina «siaaf-modern» con el vidrio.
 - **Urgencia:** solo con datos verificables. Estudiante: observaciones pendientes (`mi-tramite`). Funcionarios y administrador: expedientes con plazo vencido calculados con la bandeja completa. «Vence hoy» y los pendientes sin urgencia usan el nivel `attention` (anillo estático). Un solo pulso por pantalla; cuatro repeticiones y queda fijo.
+- **Regla de vidrio unificada (RF-1, 2026-12-03):**
+  - **Capas superpuestas** a otro contenido que tienen texto o controles (Modal y ConfirmDialog, búsqueda Ctrl+K, menú de usuario, panel de accesibilidad, panel del asistente y avisos): superficie sólida `--floating-surface` con `--floating-border` y `--floating-shadow`. El velo (`--color-scrim`) aplica un desenfoque leve (`--scrim-blur`), que se quita con `prefers-reduced-transparency`. Un desenfoque anidado dentro de la barra superior no alcanzaría la página (ver `MenuPerfil.module.css`).
+  - **Piezas del layout** sobre el fondo de la aplicación (hero, KPI destacado, `ActionCard`, panel de error) y lanzadores sin texto: vidrio translúcido de `glass.css`.
+  - Texto e interacción sobre la marca: `--color-text-on-brand`, `--color-text-on-brand-subtle`, `--overlay-on-brand-hover` y `--overlay-on-brand-active`. Hover sobre superficies claras: `--overlay-hover`.
+- **Colores literales fuera de `styles/`:** solo quedan sombras y reflejos, degradados decorativos (hero, páginas de error), la fidelidad visual del SAC en el login y la landing (AUTH-G/H) y el respaldo opaco de la barra superior. Los alias heredados de `tokens.css` se eliminaron en RF-1, después de migrar sus 84 usos a los tokens semánticos equivalentes.
 - **Accesibilidad y rendimiento:** respaldo opaco sin `backdrop-filter` o con `prefers-reduced-transparency`; sin desplazamientos ni pulsos con `prefers-reduced-motion`; bordes reales con `forced-colors`; desenfoque solo en capas pequeñas o fijas.
 - **Fuera de alcance (sin datos reales):** los paneles «Docente» y «Tutor» de los prototipos (el sistema no tiene esos roles), indicadores de usuarios, sesiones, auditoría o integridad del prototipo de administración, y tendencias o series temporales.
 
