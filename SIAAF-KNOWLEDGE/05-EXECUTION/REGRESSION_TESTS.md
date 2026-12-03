@@ -4,7 +4,7 @@ type: execution
 area: tests
 status: verified
 source: test-runs
-last_verified: 2026-11-26
+last_verified: 2026-12-03
 ---
 
 # Pruebas y regresión
@@ -13,6 +13,7 @@ last_verified: 2026-11-26
 
 | Fecha | Suite | Comando | Resultado | Duración | Contexto |
 |---|---|---|---|---|---|
+| 2026-12-03 | Frontend | `npm ci`, `npm run lint`, `typecheck`, `build` y `npx vitest run --maxWorkers=4` ×3 en la rama RF-6a (`docs/rf-6-plan-y-cierre-ax-f`, worktree `../sgt-siaaf-rf-6`) | **710/710** ×3 (97 archivos); lint, typecheck y build correctos | — | RF-6a: solo documentación, comentarios y el nombre de una prueba (DEC-17B) |
 | 2026-11-26 | CI GitHub (`ci.yml`, `security.yml`) | merge `6c9e12f` (INC-23) | Frontend **710/710** (97 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; Security Checks correctos | — | Cierre de INC-23 (registrado en RF-6a el 2026-12-03, a partir del log del CI) |
 | 2026-11-26 | CI GitHub (`ci.yml`, `security.yml`) | merge `4779142` (mejora AX-D) | Frontend **695/695** (96 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; Security Checks correctos | — | Mejora visual del asistente (registrado en RF-6a el 2026-12-03, a partir del log del CI) |
 | 2026-11-26 | Frontend | `npm run lint`, `typecheck`, `build`, `test` ×3 en la rama AX-D (`7af5a80`) antes del merge | **689/689** ×3; lint, typecheck y build correctos | ~40 s c/u | Integración AX-D |

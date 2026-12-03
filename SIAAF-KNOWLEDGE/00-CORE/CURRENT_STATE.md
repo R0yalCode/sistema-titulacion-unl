@@ -3,12 +3,16 @@ system: SGT-SIAAF
 type: current-state
 status: active
 source: verified-code + tasks.md + test-runs
-last_verified: 2026-11-26
+last_verified: 2026-12-03
 ---
 
 # Estado actual del proyecto
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
+
+## Fase RF del 2026-12-03 (DK-010, modalidad centralizada)
+
+Refactorización integral del frontend, en curso. La auditoría (43 hallazgos sobre `develop` `6c9e12f`) y el plan están aprobados (DEC-19): `docs/frontend/AUDITORIA_REFACTORIZACION_RF.md` y `docs/frontend/PLAN_REFACTORIZACION_RF_DK010.md`. Reparto: RF-1 JJOC3S (color y glass), RF-2 Dan1el17 (skeletons y animaciones), RF-3 7777-C (responsive), RF-4 R0yalCode (WCAG 2.2), RF-5 JuanCalopinoo (teclado) y RF-6 integrador central (autor R0yalCode). **RF-6a** (plan, integración de los commits documentales de AX-F, DEC-17A/B y DEC-19) está en la rama `docs/rf-6-plan-y-cierre-ax-f`, **pendiente de autorización para su merge** → [[2026-12-03-fase-rf-inicio]]. RF-1…RF-5 sin iniciar. AX-F, integrada en RF-6 pero sin cerrar. INC-24 abierta (RF-3).
 
 ## Fase AX del 2026-11-26 (DK-010, modalidad centralizada)
 

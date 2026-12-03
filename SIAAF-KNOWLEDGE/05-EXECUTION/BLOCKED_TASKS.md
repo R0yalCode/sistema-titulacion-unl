@@ -4,7 +4,7 @@ type: execution
 area: blocked
 status: verified
 source: sgt-siaaf/specs/003-frontend-titulacion/tasks.md §2 + verified-code
-last_verified: 2026-11-26
+last_verified: 2026-12-03
 ---
 
 # Tareas bloqueadas y dependencias no autorizadas
@@ -30,7 +30,7 @@ last_verified: 2026-11-26
 | ID | Tarea | Incidencia | Estado |
 |---|---|---|---|
 | ~~INC-23~~ | AX-A | «Leer página» no reproducía voz: Brave en Linux sin `--enable-speech-dispatcher` no tiene voces, y la aplicación ocultaba el fallo (estado «leyendo» sin inicio real, errores descartados). | **Cerrada el 2026-11-26** (`7df33f2`, integrada en `develop`); el responsable lo confirmó manualmente en Chrome y Brave. Ver `clarify.md`. |
-| **INC-24** | AX-A | En ≤480 px el botón de accesibilidad tapa el pie del login (vistas públicas sin `#main-content`). | Abierta |
+| **INC-24** | AX-A | En ≤480 px el botón de accesibilidad tapa el pie del login (vistas públicas sin `#main-content`). | Abierta; corrección asignada a RF-3 (plan de la fase RF, 2026-12-03) |
 
 Detalle: `clarify.md` (INC-23, cerrada; INC-24, abierta) y `docs/frontend/PLAN_ACCESIBILIDAD_ASISTENTE_DK010.md`.
 
