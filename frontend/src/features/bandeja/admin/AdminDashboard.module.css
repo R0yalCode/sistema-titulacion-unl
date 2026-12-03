@@ -7,7 +7,7 @@
 .updated {
   align-self: center;
   margin: 0;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--color-text-on-brand);
   font-size: var(--text-xs);
 }
 

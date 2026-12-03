@@ -134,7 +134,7 @@ export function PanelAccesibilidad() {
     // `data-a11y-omitir`: el propio panel nunca se lee en voz alta.
     <aside aria-label="Herramientas de accesibilidad" className={styles.raiz} data-a11y-omitir="" ref={raizRef}>
       {abierto && (
-        <section aria-labelledby={idTitulo} className={`glass-floating ${styles.panel}`} id={idPanel} role="dialog">
+        <section aria-labelledby={idTitulo} className={styles.panel} id={idPanel} role="dialog">
           <header className={styles.cabecera}>
             <h2 className={styles.titulo} id={idTitulo} ref={tituloRef} tabIndex={-1}>
               Accesibilidad

@@ -39,7 +39,7 @@
 }
 
 .system {
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--color-text-on-brand);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);
   letter-spacing: 0.02em;
