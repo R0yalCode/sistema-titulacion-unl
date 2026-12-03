@@ -22,12 +22,12 @@
 }
 
 .label {
-  font-size: var(--font-size-body);
+  font-size: var(--text-sm);
   color: var(--color-text-primary);
 }
 
 .error {
   margin: 0;
-  font-size: var(--font-size-label);
+  font-size: var(--text-xs);
   color: var(--color-danger-text);
 }

@@ -12,7 +12,7 @@ function TokensShowcase() {
       <button
         type="button"
         style={{
-          backgroundColor: 'var(--color-brand-red)',
+          backgroundColor: 'var(--color-primary)',
           color: '#ffffff',
           border: 'none',
           borderRadius: 'var(--radius-md)',

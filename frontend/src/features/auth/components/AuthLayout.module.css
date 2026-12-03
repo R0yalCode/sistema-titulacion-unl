@@ -150,7 +150,7 @@
   padding: var(--space-4) 0 var(--space-6);
   border-top: 1px dashed var(--gray-300);
   color: var(--gray-600);
-  font-size: var(--font-size-label);
+  font-size: var(--text-xs);
   text-align: center;
 }
 
