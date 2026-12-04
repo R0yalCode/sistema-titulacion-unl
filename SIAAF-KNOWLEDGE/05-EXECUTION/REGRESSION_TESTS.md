@@ -13,6 +13,7 @@ last_verified: 2026-12-03
 
 | Fecha | Suite | Comando | Resultado | Duración | Contexto |
 |---|---|---|---|---|---|
+| 2026-12-03 | CI GitHub (`ci.yml`, `security.yml`, push) | merge `eb9ddd7` (registro documental de RF-1) en `develop` (ejecuciones 47234475039 y 47234475047) | Frontend **718/718** (98 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety 0 vulnerabilidades, bandit y gitleaks sin fugas | — | Estado de `develop` antes de la limpieza de ramas |
 | 2026-12-03 | CI GitHub (`ci.yml`, `security.yml`, push) | merge `3e796a6` (RF-1) en `develop` (ejecuciones 47234073841 y 47234073689) | Frontend **718/718** (98 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety 0 vulnerabilidades, bandit y gitleaks sin fugas | — | Integración de RF-1 |
 | 2026-12-03 | CI GitHub (`ci.yml`, `security.yml`, pull_request) | Draft PR #34, `8e6623a` (ejecuciones 47215006484 y 47215006614) | Frontend **718/718** (98 archivos); backend 1263 + 26 omitidas; PostgreSQL 51; OpenAPI; safety 0 vulnerabilidades, bandit y gitleaks sin fugas | — | Validación previa al merge de RF-1 |
 | 2026-12-03 | Frontend | `npm run lint`, `typecheck`, `build` y `npx vitest run` ×3 en la rama RF-1 (`feat/rf-1-color-semantico-glass`, worktree `../sgt-siaaf-rf-1`) | **718/718** ×3 (98 archivos); lint, typecheck y build correctos. Nueva `contraste.test.ts` (8 pruebas); falla a propósito con el borde anterior `#8a94a3` (2,69:1), lo que confirma que detecta regresiones | — | RF-1: tokens, tríada de estados, ADMIN y glass |
