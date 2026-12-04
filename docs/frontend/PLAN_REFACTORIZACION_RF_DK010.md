@@ -38,6 +38,8 @@
 
 Cada rama sale de `develop` recién actualizada. Las ramas que trabajan en paralelo incorporan `develop` con `git merge develop` (nunca rebase) cuando la tarea anterior ya está integrada.
 
+Estado al 2026-12-03: las ramas y los worktrees de RF-6a y RF-1 ya se eliminaron tras su integración (regla 7). Sus commits siguen en `develop` (`3b8283c`, `49b346d`, `3e796a6` y `eb9ddd7`).
+
 ### 0.3 Puerta de calidad común (la ejecuta RF-6 en cada integración)
 
 1. `git merge develop` en la rama, sin conflictos o con conflictos resueltos sin operaciones destructivas.
