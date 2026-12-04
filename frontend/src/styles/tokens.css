@@ -11,8 +11,12 @@
  *  - El dorado #c8a333 es acento solo sobre azul marino (6,04:1); sobre fondo
  *    claro se usa --color-accent-text (#8a6a12, 5,06:1).
  *  - Un estado nunca depende solo del color: siempre texto o icono.
- *  - Los alias "heredados" del final mantienen compatibilidad; no usarlos en
- *    código nuevo.
+ *  - Cada estado (success, warning, danger, info, neutral) tiene la misma
+ *    tríada fondo / borde / texto (RF-1, DEC-19): contenedores con
+ *    -bg-soft + -border + -text; chips (Badge) con -bg + -border + -text;
+ *    -solid solo para acentos (barra lateral, icono, punto). El borde
+ *    alcanza ≥3:1 sobre todas las superficies (SC 1.4.11) y el texto ≥4,5:1
+ *    sobre sus fondos. Verificación automática: styles/contraste.test.ts.
  *
  * Breakpoints (usar en @media; no admiten var()): 480 · 768 · 1024 · 1280 · 1440.
  */
@@ -40,6 +44,7 @@
   --gray-600: #4b5563;
   --gray-500: #646d7c; /* AA ≥4,61:1 sobre todas las superficies (antes #6b7280: 4,42 sobre el fondo) */
   --gray-400: #8a94a3;
+  --gray-450: #78818f; /* ≥3,45:1 sobre blanco, fondo, hielo, vidrio y hundido (SC 1.4.11) */
   --gray-300: #d1d5db;
   --gray-200: #e5e7eb;
   --gray-100: #eef1f4;
@@ -69,26 +74,35 @@
   --color-text-muted: var(--gray-600);
   --color-text-inverse: var(--white);
   --color-divider: var(--gray-200);
-  --color-border-control: var(--gray-400);
+  --color-border-control: var(--gray-450); /* RF-1 (C-05): antes #8a94a3, 2,69:1 sobre el fondo hielo */
   --color-border-strong: var(--gray-300);
 
-  /* --- Semánticos: estados (fondo / texto / acento sólido) ---------------- */
+  /* --- Semánticos: estados — tríada fondo / borde / texto (+ acento sólido) --
+   * Únicos para todo el frontend, incluido el portal ADMIN (siaaf-modern.css
+   * ya no los redefine). Contrastes en docs/frontend/DESIGN_SYSTEM.md. */
+  --color-success-bg-soft: #ecfdf5;
   --color-success-bg: #d1fae5;
+  --color-success-border: #178a43;
   --color-success-text: #065f46;
   --color-success-solid: #15803d;
-  --color-success-bg-soft: #ecfdf5;
-  --color-warning-bg: #fde68a;
   --color-warning-bg-soft: #fffbeb;
+  --color-warning-bg: #fde68a;
+  --color-warning-border: #c26d06;
   --color-warning-text: #92400e;
   --color-warning-solid: #b45309;
-  --color-danger-bg: #fee2e2;
   --color-danger-bg-soft: #fef2f2;
+  --color-danger-bg: #fee2e2;
+  --color-danger-border: #e02d2d;
   --color-danger-text: #991b1b;
   --color-danger-solid: #b91c1c;
+  --color-info-bg-soft: #eff6ff;
   --color-info-bg: #dbeafe;
+  --color-info-border: #2f6fe0;
   --color-info-text: #1e40af;
   --color-info-solid: var(--blue-700);
+  --color-neutral-bg-soft: var(--gray-50);
   --color-neutral-bg: var(--gray-200);
+  --color-neutral-border: var(--gray-450);
   --color-neutral-text: var(--gray-600);
   --color-neutral-solid: var(--gray-500);
 
@@ -151,6 +165,7 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --focus-ring-color: var(--color-primary);
   --focus-ring: 0 0 0 3px rgba(0, 76, 123, 0.28);
+  --focus-ring-danger: 0 0 0 3px rgba(185, 28, 28, 0.22);
   --focus-ring-on-dark: var(--gold-500);
   --opacity-disabled: 0.55;
 
@@ -214,37 +229,26 @@
     linear-gradient(180deg, var(--color-bg-ice) 0%, var(--color-bg-main) 38%);
   --lift-hover: translateY(-2px);
 
-  /* --- Alias heredados (compatibilidad; no usar en código nuevo) --------- */
-  --color-brand-red: var(--red-unl);
-  --color-brand-green: #4f8e3a;
-  --color-brand-blue: var(--color-primary);
-  --color-border: var(--color-divider);
-  --color-status-pending-bg: var(--color-warning-bg);
-  --color-status-pending-text: var(--color-warning-text);
-  --color-status-success-bg: var(--color-success-bg);
-  --color-status-success-text: var(--color-success-text);
-  --color-status-info-bg: var(--color-info-bg);
-  --color-status-info-text: var(--color-info-text);
-  --color-status-error-bg: var(--color-danger-bg);
-  --color-status-error-text: var(--color-danger-text);
-  --font-size-h1: var(--text-2xl);
-  --font-weight-h1: var(--font-weight-bold);
-  --font-size-h2: var(--text-lg);
-  --font-weight-h2: var(--font-weight-semibold);
-  --font-size-h3: var(--text-md);
-  --font-weight-h3: var(--font-weight-semibold);
-  --font-size-body: var(--text-sm);
-  --font-weight-body: var(--font-weight-regular);
-  --font-size-label: var(--text-xs);
-  --font-weight-label: var(--font-weight-medium);
-  --font-size-button: var(--text-sm);
-  --font-weight-button: var(--font-weight-semibold);
-  --layout-sidebar-bg: var(--color-brand);
-  --layout-sidebar-text: var(--color-text-inverse);
-  --breakpoint-xs: 320px;
-  --breakpoint-sm: 480px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
-  --breakpoint-2xl: 1440px;
+  /* --- Capas sobre la marca y superficies flotantes (RF-1, C-04/C-06) -----
+   * Texto y estados interactivos sobre el azul marino institucional (sidebar,
+   * hero, cabeceras de marca). Blanco al 86 % sobre #13294b ≈ 11:1.
+   * Regla de vidrio (RF-1, C-06):
+   *  - Capas SUPERPUESTAS a otro contenido con texto o controles (diálogos,
+   *    búsqueda Ctrl+K, menú de usuario, panel de accesibilidad, panel del
+   *    asistente, avisos): superficie sólida (--floating-surface) con borde,
+   *    realce y sombra de vidrio; el velo del fondo aplica el desenfoque.
+   *  - Piezas del layout sobre el fondo de la aplicación (hero, KPI
+   *    destacado, tarjeta de acción, panel de error) y lanzadores sin texto:
+   *    vidrio translúcido de glass.css (.glass-panel / .glass-floating, 88 %).
+   *  - Tablas, formularios, listados y documentos: superficie sólida. */
+  --color-text-on-brand: rgba(255, 255, 255, 0.86);
+  --color-text-on-brand-subtle: #c1ccd3;
+  --overlay-on-brand-hover: rgba(255, 255, 255, 0.1);
+  --overlay-on-brand-active: rgba(255, 255, 255, 0.16);
+  --overlay-hover: rgba(19, 41, 75, 0.06);
+  --color-scrim: rgba(14, 31, 58, 0.5);
+  --scrim-blur: 2px;
+  --floating-surface: var(--color-surface);
+  --floating-border: var(--glass-border-subtle);
+  --floating-shadow: var(--glass-highlight), var(--glass-shadow-raised);
 }

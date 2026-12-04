@@ -1,8 +1,10 @@
 /*
  * Variante visual «SIAAF Modern» (patrón de referencia del rediseño).
- * Solo redefine tokens semánticos de tokens.css dentro de su alcance: hoy se
- * activa únicamente en el portal del ADMINISTRADOR (AppLayout), de modo que los
- * demás roles no cambian.
+ * Redefine solo la IDENTIDAD visual del portal del ADMINISTRADOR (AppLayout):
+ * marca, primario, acento, superficies, texto y elevación. Desde RF-1
+ * (2026-12-03, DEC-19) no redefine los estados (éxito, advertencia, error,
+ * información, neutral) ni el borde de los controles: se heredan de
+ * tokens.css para que un mismo estado sea idéntico en todos los portales.
  *
  * Paleta: docs/paleta_colores_institucionales. #6597C9 y #85B5DE no alcanzan
  * 4,5:1 con blanco: se usan solo como acento sobre fondo oscuro. Las acciones y
@@ -28,26 +30,10 @@
   --color-text-muted: #576068;
   --color-divider: #e1e7ec;
   --color-border-strong: #c1ccd3;
-  --color-border-control: #7f878b;
 
-  --color-success-bg: #dcefd9;
-  --color-success-bg-soft: #eff7ee;
-  --color-success-text: #25601f;
-  --color-success-solid: #2f7a28;
-  --color-warning-bg: #f8e7b8;
-  --color-warning-bg-soft: #fbf3dc;
-  --color-warning-text: #6f4a14;
-  --color-warning-solid: #91601e;
-  --color-danger-bg: #fbdcda;
-  --color-danger-bg-soft: #fdeeed;
-  --color-danger-text: #a8170f;
-  --color-danger-solid: #d31e15;
-  --color-info-bg: #d6e4f0;
-  --color-info-text: #2d4254;
-  --color-info-solid: #527495;
-  --color-neutral-bg: #e4e9ed;
-  --color-neutral-text: #4e565d;
-  --color-neutral-solid: #576068;
+  /* Estados: sin redefinir. El ADMIN usa la tríada global fondo / borde /
+   * texto de tokens.css (RF-1, DEC-19): el mismo estado se ve igual en todos
+   * los portales. */
 
   --focus-ring-color: #3d5871;
   --focus-ring: 0 0 0 3px rgba(82, 116, 149, 0.35);

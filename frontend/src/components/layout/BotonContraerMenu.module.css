@@ -10,9 +10,9 @@
   height: 32px;
   flex-shrink: 0;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid var(--glass-border-on-brand);
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--overlay-on-brand-hover);
   color: var(--color-text-inverse);
   cursor: pointer;
   transition:
@@ -29,7 +29,7 @@
 
 .boton:hover {
   border-color: var(--color-accent);
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--overlay-on-brand-active);
 }
 
 .boton:focus-visible {

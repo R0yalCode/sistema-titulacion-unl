@@ -98,7 +98,13 @@
   gap: var(--space-4);
   padding: var(--space-4);
   overflow-y: auto;
+  /* Superficie flotante con texto y controles (RF-1): sólida y legible, con
+   * borde, realce y sombra de vidrio, igual que el menú de usuario y el
+   * panel del asistente. El lanzador conserva el vidrio translúcido. */
+  border: 1px solid var(--floating-border);
   border-radius: var(--radius-xl);
+  background: var(--floating-surface);
+  box-shadow: var(--floating-shadow);
   color: var(--color-text-primary);
   overscroll-behavior: contain;
 }

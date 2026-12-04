@@ -51,8 +51,8 @@
 
 .campos dt {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-label);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -60,7 +60,7 @@
 .campos dd {
   margin: var(--space-1) 0 0;
   color: var(--color-text-primary);
-  font-weight: var(--font-weight-h3);
+  font-weight: var(--font-weight-semibold);
   overflow-wrap: anywhere;
 }
 

@@ -64,7 +64,7 @@
 }
 
 .inputError:focus-visible {
-  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.22);
+  box-shadow: var(--focus-ring-danger);
 }
 
 select.input {

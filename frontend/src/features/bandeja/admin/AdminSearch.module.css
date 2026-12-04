@@ -56,7 +56,9 @@
   position: absolute;
   inset: 0;
   border: 0;
-  background: rgba(30, 43, 55, 0.5);
+  background: var(--color-scrim);
+  -webkit-backdrop-filter: blur(var(--scrim-blur));
+  backdrop-filter: blur(var(--scrim-blur));
   animation: sgt-fade-in var(--duration-fast) var(--ease-out);
 }
 
@@ -67,9 +69,10 @@
   width: min(620px, 100%);
   max-height: min(520px, 76vh);
   overflow: hidden;
+  border: 1px solid var(--floating-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--elevation-overlay);
+  background: var(--floating-surface);
+  box-shadow: var(--floating-shadow);
   animation: sgt-fade-in var(--duration-base) var(--ease-out);
 }
 
@@ -177,5 +180,12 @@
 
   .optionGroup {
     display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

@@ -2,13 +2,14 @@
   --urgency-solid: var(--color-danger-solid);
   --urgency-text: var(--color-danger-text);
   --urgency-bg: var(--color-danger-bg-soft);
+  --urgency-border: var(--color-danger-border);
 
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 24px;
   padding: 2px var(--space-2) 2px var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--urgency-solid) 28%, transparent);
+  border: 1px solid var(--urgency-border);
   border-radius: var(--radius-full);
   background: var(--urgency-bg);
   color: var(--urgency-text);
@@ -23,6 +24,7 @@
   --urgency-solid: var(--color-warning-solid);
   --urgency-text: var(--color-warning-text);
   --urgency-bg: var(--color-warning-bg-soft);
+  --urgency-border: var(--color-warning-border);
 }
 
 .dot {
