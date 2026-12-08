@@ -125,8 +125,9 @@ class PeticionViewSet(
             "400": "estado_peticion_invalido o expediente_estado_invalido.",
             "404": "peticion_no_encontrada.",
             "500": (
-                "emisor_no_configurado: no hay usuario con el rol emisor "
-                "(configuración institucional, D-4)."
+                "emisor_no_configurado: ningún usuario activo con el rol "
+                "responsable del trámite en la carrera o facultad del "
+                "expediente (configuración institucional, D-4)."
             ),
         },
         "cargar_documento": {

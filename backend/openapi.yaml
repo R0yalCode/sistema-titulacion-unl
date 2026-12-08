@@ -1237,8 +1237,9 @@ paths:
                 - $ref: '#/components/schemas/ErrorDominio'
                 - $ref: '#/components/schemas/ErrorSimple'
         '500':
-          description: 'emisor_no_configurado: no hay usuario con el rol emisor (configuración
-            institucional, D-4).'
+          description: 'emisor_no_configurado: ningún usuario activo con el rol responsable
+            del trámite en la carrera o facultad del expediente (configuración institucional,
+            D-4).'
           content:
             application/json:
               schema:
