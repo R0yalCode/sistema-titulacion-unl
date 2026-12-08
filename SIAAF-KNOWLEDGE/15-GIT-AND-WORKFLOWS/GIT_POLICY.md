@@ -125,6 +125,8 @@ Tipos: `feat`, `fix`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `perf`
 
 > Política permanente (DK-010, 2026-11-11). Complementa el flujo anterior; no anula ni debilita ninguna de sus restricciones. Versión operativa: `CLAUDE.md` § "Equipo, autoría y distribución del trabajo".
 
+> **RG-001** (regla general obligatoria, 2026-12-07): procedimiento de reparto, igualdad de commits por integrante y autoría con `--author` que Claude Code aplica antes de cada trabajo nuevo. Texto: `docs/normativa/REGLA_GENERAL_DISTRIBUCION_TRABAJO_Y_AUTORIA.md` (importado por `CLAUDE.md`); compatibilidad con DK-010 en su Anexo A.
+
 | GitHub | Correo | Rol |
 |---|---|---|
 | R0yalCode | royel.jima@unl.edu.ec | Responsable del repositorio |
@@ -226,6 +228,7 @@ Estado de cada fila: *propuesta* → *asignada por el responsable* → *realizad
 - 2026-11-11: **DK-010** sustituye a DK-009: autoría individual y compartida para los cinco integrantes, distribución equilibrada de tareas y prohibición absoluta de reescribir historial, también para corregir autoría.
 - 2026-11-11: **enmienda de DK-010** (autorizada por el responsable): modalidad de implementación centralizada por Claude Code con commits independientes por tarea y `--author` del integrante responsable (atribución delegada, documentada). No modifica las restricciones Git ni tiene efectos retroactivos.
 - 2026-11-12: **DK-013**, limpieza de ramas de trabajo tras su integración en `develop`, con condiciones, procedimiento y restricciones (§ "Limpieza de ramas tras la integración"). Sustituye la instrucción anterior «borrar la rama (local y remota) una vez integrada», que no exigía comprobaciones previas. Primera aplicación: `fix/modal-foco-estable` (merge `78af6a9`).
+- 2026-12-07: **RG-001** (decisión expresa del responsable), regla general de distribución del trabajo, autoría y commits: reparto entre los cinco integrantes en cada ciclo, igualdad de commits (±1, con compensación acumulada), `--author` del integrante asignado y R0yalCode como committer; autorización general de la modalidad centralizada para trabajos nuevos. Lectura automática: importación en `CLAUDE.md` (sesión en la raíz) y hook `SessionStart` del responsable con `scripts/claude/rg001-session-start.sh` (sesión en subdirectorios). No modifica las restricciones Git.
 - Práctica histórica: ramas `release/0.2.0-andromeda`, `release/0.3.0-andromeda` y `release/0.4.0-eclipse` fusionadas en `main` (PR #14, #16); no hay tags.
 
 ## Relacionado

@@ -2,8 +2,15 @@
 
 Lee primero `AGENTS.md` (raíz). Resumen operativo para ti:
 
+## RG-001 — Regla general de distribución del trabajo, autoría y commits (lectura obligatoria)
+
+Antes de **cualquier** nueva implementación, modificación, refactorización, corrección o mejora, aplica RG-001: planifica y presenta la matriz de reparto entre los cinco integrantes (§2, §11), con commits equilibrados (±1 por ciclo, compensando el acumulado), `git commit --author` del integrante asignado, R0yalCode como committer y Claude Code **nunca** como autor, committer ni coautor (§7.1). No empieces a modificar archivos sin esa planificación. Compatibilidad con DK-010 y mecanismo de lectura: Anexo A de la regla. Texto íntegro (importado automáticamente en cada sesión):
+
+@docs/normativa/REGLA_GENERAL_DISTRIBUCION_TRABAJO_Y_AUTORIA.md
+
 ## Antes de trabajar
 
+- **Paso 0:** confirma que tienes RG-001 en contexto (sección anterior); si la importación no se cargó, lee `docs/normativa/REGLA_GENERAL_DISTRIBUCION_TRABAJO_Y_AUTORIA.md` íntegro antes de seguir.
 - Lee, en orden: `AGENTS.md` → `specs/003-frontend-titulacion/clarify.md` → `specify.md` → `plan.md` → `tasks.md` (§18 orden, §19 DoD). Con UI: `diseno-ui/ui/titulacion-v2/especificaciones/01…08`.
 - Elige **una tarea** de `tasks.md` del primer lote pendiente de §18; confirma su Estado en §3/§6+ antes de empezar.
 
@@ -102,7 +109,7 @@ Esta política complementa el Flujo Git; no anula ni debilita ninguna de sus res
 
 **Modalidad de implementación centralizada (enmiendas de DK-010 del 2026-11-11 y 2026-11-12, autorizadas por el responsable):**
 
-- **Habilitación:** solo cuando el responsable del proyecto la autoriza expresamente para una funcionalidad concreta y su reparto de tareas aprobado. Sin esa autorización rige la modalidad ordinaria.
+- **Habilitación:** solo cuando el responsable del proyecto la autoriza expresamente para una funcionalidad concreta y su reparto de tareas aprobado. Sin esa autorización rige la modalidad ordinaria. **Desde el 2026-12-07, RG-001 es la autorización general y permanente del responsable para esta modalidad en los trabajos nuevos** (cada reparto sigue requiriendo su aprobación por R0yalCode); una decisión expresa distinta para una fase concreta prevalece (RG-001 §13 y Anexo A.2).
 - **Ejecución:** Claude Code implementa los bloques técnicos asignados a los integrantes; no es obligatorio que cada integrante ejecute personalmente los cambios de código.
 - **Un commit independiente por tarea del reparto**, con `git commit --author="<Identificador> <correo>"` usando **exclusivamente** la tabla de integrantes. Cada commit contiene solo archivos de su bloque: no se mezclan bloques ni se atribuyen a un integrante cambios de otro bloque. Si un cambio no puede separarse por bloques, se detiene y se pregunta.
 - **Significado de la atribución:** en esta modalidad el autor Git identifica al **integrante responsable de la tarea** (política de contribución delegada del equipo), **no** a quien escribió materialmente el código. La ejecución material corresponde a Claude Code; el committer es la identidad Git configurada en el equipo que ejecuta el commit (hoy, R0yalCode). Nunca se afirma que el integrante escribió personalmente el código.
