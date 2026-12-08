@@ -32,7 +32,7 @@ ESTADO_POR_ESCENARIO = {
 
 def test_crea_10_cuentas_por_cada_rol_real(dataset_creado, clave_dataset):
     cuentas = usuarios_del_dataset()
-    assert len(cuentas) == 80
+    assert len(cuentas) == 70
     assert Counter(p.rol for p, _ in cuentas) == {rol: 10 for rol in dataset.ROLES}
     for persona, user in cuentas:
         assert user.get_roles() == [persona.rol]
@@ -40,8 +40,8 @@ def test_crea_10_cuentas_por_cada_rol_real(dataset_creado, clave_dataset):
         assert user.check_password(clave_dataset)
         assert user.email == f"{user.username}@{dataset.DOMINIO_CORREO}"
         assert user.cedula.startswith("99") and len(user.cedula) == 10
-    assert len({u.email.lower() for _, u in cuentas}) == 80
-    assert len({u.cedula for _, u in cuentas}) == 80
+    assert len({u.email.lower() for _, u in cuentas}) == 70
+    assert len({u.cedula for _, u in cuentas}) == 70
 
 
 def test_identidades_claramente_ficticias(dataset_creado):
@@ -137,7 +137,7 @@ def test_salida_sin_contrasena_ni_cedulas(dataset_creado, clave_dataset):
     listado = ejecutar_seed("--listar")
     assert clave_dataset not in listado
     assert "ds.estudiante.01@sgt-siaaf.example" in listado
-    assert len(listado.strip().splitlines()) == 80
+    assert len(listado.strip().splitlines()) == 70
 
 
 def test_idempotente_no_modifica_ni_regenera(dataset_creado, monkeypatch):

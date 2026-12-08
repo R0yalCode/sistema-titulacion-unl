@@ -77,7 +77,7 @@ def test_base_temporal_de_pytest_admite_la_carga(clave_demo):
     _ejecutar("seed_initial_data")
     _ejecutar("seed_initial_data")
 
-    assert User.objects.count() == 8
+    assert User.objects.count() == 7
 
 
 def test_nombre_sin_prefijo_de_pruebas_se_rechaza(monkeypatch, clave_demo):
