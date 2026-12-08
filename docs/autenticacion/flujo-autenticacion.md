@@ -88,7 +88,7 @@ Después de `authenticated`, React guarda el access token (como antes de AUTH-B)
 - Los roles salen de `UserRole` y `RBAC_MATRIX` de SGT-SIAAF, **no del SAC**. Destino por rol:
   - Roles operativos → `/bandeja`.
   - `ESTUDIANTE` → `/estudiante`.
-  - `RESPONSABLE_DEPENDENCIA` → `/no-habilitado`: ese rol aún no tiene celdas en la matriz RBAC; es una brecha conocida.
+  - Un rol sin ruta conocida → `/no-habilitado`. (`RESPONSABLE_DEPENDENCIA`, que llegaba aquí, se retirado del MVP el 2026-12-07 (DK-015).)
 
 ## 8. Restablecimiento del doble factor (MFA-RST)
 

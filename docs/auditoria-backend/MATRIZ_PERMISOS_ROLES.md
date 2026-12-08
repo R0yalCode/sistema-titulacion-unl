@@ -1,5 +1,7 @@
 # MATRIZ DE PERMISOS Y ROLES — SGT-SIAAF Backend
 
+> **Nota posterior (2026-12-07, DK-015):** `RESPONSABLE_DEPENDENCIA` se retiró del MVP (DEC-02, Opción A). Este informe es un registro fechado y no se reescribe; el estado vigente está en `SIAAF-KNOWLEDGE/02-BACKEND/PERMISSIONS_ROLES.md`.
+
 **Versión:** 1.0  
 **Fecha:** 2026-11-05  
 **Fuente:** Código verificado (`authentication/adapters/permissions.py`, `core/adapters/scope_filter.py`, `config/urls.py`, tests)  

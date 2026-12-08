@@ -13,7 +13,7 @@ title: "Módulo: core"
 
 | Componente | Responsabilidad | Detalles |
 |---|---|---|
-| `adapters/scope_filter.py` | Anti-IDOR a nivel ORM | `ScopeFilterMixin.scope_queryset`: rol→ámbito (`own/carrera/facultad/all`; RESPONSABLE_DEPENDENCIA→denegado); compone `Q()` sobre `estudiante_id/carrera_id/facultad_id`; anónimo o sin predicates → `queryset.none()` |
+| `adapters/scope_filter.py` | Anti-IDOR a nivel ORM | `ScopeFilterMixin.scope_queryset`: rol→ámbito (`own/carrera/facultad/all`; un rol desconocido→denegado); compone `Q()` sobre `estudiante_id/carrera_id/facultad_id`; anónimo o sin predicates → `queryset.none()` |
 | `adapters/pdf_validation.py` | Validación de PDFs | ≤10 MB (`file_too_large`), magic bytes `%PDF-` reales (`invalid_magic_bytes`), hash SHA-256 en streaming; devuelve `{tamanio_bytes, hash_sha256, tipo_mime}` |
 | `adapters/local_storage.py` | Almacenamiento privado | `PrivateMediaStorage` sobre `MEDIA_ROOT/private` (o `PRIVATE_MEDIA_ROOT`); `url()` prohibido (NotImplementedError); rutas `expedientes/{año}/{id}/{timestamp}_{nombre}`; guardar/obtener/eliminar |
 | `adapters/mock_sga.py` + `ports/` | Puerto del SGA | `ISGALegacyPort`; dataclasses frozen (promedio inmutable, RN-005); `MockSGAAdapter` con fixture JSON de 5 récords, búsqueda por cédula, caché perezosa, sin conexiones reales |

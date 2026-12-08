@@ -22,7 +22,6 @@ last_verified: 2026-11-23
 | `ANALISTA_APOYO` | Analista de Apoyo | Prepara borradores de informe, providencia y checklist |
 | `DECANO` | Decano/a | Revisa informe y registra declaratoria con memorando firmado #162 |
 | `DIRECTOR_CARRERA` | Director de Carrera | Legaliza certificado de prácticas; designa tribunal (Fase 2) |
-| `RESPONSABLE_DEPENDENCIA` | Responsable de Dependencia | Unidades emisoras (Tesorería, Idiomas, Prácticas) |
 | `ADMINISTRADOR` | Administrador | Usuarios, roles, parámetros, catálogo de requisitos |
 
 Un usuario puede tener varios roles (`UserRole`); los scopes concedidos se **unen** (`get_granted_scopes`) y, para vistas de alcance único, se toma el **más restrictivo** (`get_scope`: OWN → ASIGNADO → BORRADOR → …).
@@ -65,13 +64,12 @@ Además, `perfil_academico` GET concede `OWN` solo a `ESTUDIANTE` (V-03, MockSGA
 | `DECANO` | `/bandeja` | Ver expedientes de su facultad; registrar la declaratoria de aptitud; notificaciones |
 | `DIRECTOR_CARRERA` | `/bandeja` | Ver expedientes de su carrera; documentos asignados; notificaciones |
 | `ADMINISTRADOR` | `/bandeja` | Acceso completo de lectura; crear expedientes y peticiones; checklist; catálogo de requisitos; notificaciones |
-| `RESPONSABLE_DEPENDENCIA` | `/no-habilitado` | **Aún sin acceso funcional:** el rol existe, pero la matriz no le concede ninguna operación |
 
 El backend comprueba el rol **en cada petición**. Ocultar un botón en la interfaz no concede ni retira permisos.
 
 ## 4. Hallazgos verificados
 
-1. **`RESPONSABLE_DEPENDENCIA` no tiene ninguna celda** en `RBAC_MATRIX` → hoy no puede operar en ningún recurso (VULN-006, IP). Contradice la [[DP2-MATRIZ_ACCIONES_RAPIDAS]], que le asigna "Cargar/Descargar documento (asignado)".
+1. ~~**`RESPONSABLE_DEPENDENCIA` no tiene ninguna celda** en `RBAC_MATRIX` → hoy no puede operar en ningún recurso (VULN-006, IP).~~ **Cerrado 2026-12-07 (DK-015):** el rol se retiró del MVP (DEC-02, Opción A); la Secretaría de Carrera es la responsable de trámite de prácticas, idioma B1 y Tesorería. Contradice la [[DP2-MATRIZ_ACCIONES_RAPIDAS]], que le asigna "Cargar/Descargar documento (asignado)".
 2. **`SCOPE_ASIGNADO`** no está implementado en `ScopeFilterMixin`. En `PeticionViewSet` (`backend/src/apps/peticiones/adapters/views.py`), `get_queryset()` omite el filtro de ámbito del mixin para `descargar_documento` (≈ línea 121) y la descarga valida el ámbito **manualmente** con `_validar_ambito_descarga()` (≈ líneas 200–280), que sí contempla `SCOPE_ASIGNADO` y responde 404 si no hay acceso. Las demás acciones usan el mixin. Estado VULN-002: mitigado solo en la descarga (coincide con [[DP2-MATRIZ_BRECHAS]] "validación manual solo en descarga"); la corrección general en el mixin sigue pendiente (INC-01-T02).
 3. `DECANO` no tiene acceso a `peticiones:documento` ni a `checklist`.
 4. La subsanación (`checklist` POST) está concedida a ESTUDIANTE y SECRETARIA_CARRERA, pero ninguno de los dos puede listar el checklist (`checklist` GET) para obtener el `checklist_verification_id` (hallazgo FE-T407; ver [[API_CONTRACTS]]).

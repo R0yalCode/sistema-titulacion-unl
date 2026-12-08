@@ -78,7 +78,7 @@ La especificación es **honesta sobre las limitaciones del backend actual**: var
 | Decano/a | `DECANO` | V-01, V-07, V-08, V-09 | Declara aptitud; bandeja en `INFORME_EMITIDO`. |
 | Director de Carrera | `DIRECTOR_CARRERA` | V-01, V-07, V-08, V-09 | Sin expedientes en bandeja; alcance de carrera. |
 | Administrador | `ADMINISTRADOR` | V-01, V-07, V-08, V-09 | Acceso amplio; no es un rol operativo del trámite. |
-| Responsable de Dependencia | `RESPONSABLE_DEPENDENCIA` | — | **No soportado**: aparece en el enum, sin celdas RBAC. |
+| Responsable de Dependencia | `RESPONSABLE_DEPENDENCIA` | — | **Retirado del MVP (DK-015, 2026-12-07).** Antes: no soportado, sin celdas RBAC. |
 
 ### 4.2 Matriz resumida de operaciones del frontend
 
@@ -136,9 +136,9 @@ La especificación es **honesta sobre las limitaciones del backend actual**: var
 
 ### 5.4 Dependencia emisora
 
-`ESTUDIANTE`, `SECRETARIA_CARRERA`, `SECRETARIO_ABOGADO`, `ANALISTA_APOYO`, `DECANO`, `DIRECTOR_CARRERA`, `RESPONSABLE_DEPENDENCIA`, `ADMINISTRADOR`.
+`ESTUDIANTE`, `SECRETARIA_CARRERA`, `SECRETARIO_ABOGADO`, `ANALISTA_APOYO`, `DECANO`, `DIRECTOR_CARRERA`, `ADMINISTRADOR`.
 
-> `RESPONSABLE_DEPENDENCIA` se tipa pero no se usa en guardas ni se ofrece como acción.
+> `RESPONSABLE_DEPENDENCIA` se retiró del MVP (DK-015, 2026-12-07) y ya no forma parte de este dominio. La interfaz lo presenta como «Responsable de trámite».
 
 ---
 

@@ -27,7 +27,7 @@ Contradicciones y afirmaciones no verificables detectadas al contrastar la docum
 | C-12 | 40 KPIs | `INFORME_DISENO_KPI.md` §16; DP2 | El desglose suma 47 IDs | [[KPI_CATALOG]] |
 | C-13 | ADR-0003: access de 60 min | `backend/docs/adr/0003-…` | 30 min | `base.py` |
 | C-14 | Dashboards por rol con backend "CV (endpoints)" | Matriz de brechas DB-02…07 | Solo bandeja y notificaciones | `urls.py` |
-| C-15 | RESPONSABLE_DEPENDENCIA carga/descarga documentos | Matriz de acciones rápidas | Sin celdas RBAC | `permissions.py` |
+| C-15 | RESPONSABLE_DEPENDENCIA carga/descarga documentos | Matriz de acciones rápidas | Sin celdas RBAC. **Resuelta 2026-12-07 (DK-015):** el rol se retira del MVP; la fuente (Opción B) queda como posibilidad futura | `permissions.py` |
 | C-16 | RN-MOD-CAM-02 (solo el Decano autoriza) frente a la matriz §3 (el Secretario también hace POST) | Matriz de reglas de modalidades | Contradicción interna | [[DP2-MATRIZ_REGLAS_NEGOCIO_MODALIDADES]] |
 | C-17 | "Sin Git (el repo no lo usa)" | `AGENTS.md` §3.8, `CLAUDE.md`, DEC-08 (spec 003) | El repo usa Git y PR | `git log`; DK-003 |
 | C-18 | Copias "duplicadas" de la guía de vistas | `docs/frontend/` frente a `diseno-ui/` | Mismo tamaño, contenido distinto | `cmp` |

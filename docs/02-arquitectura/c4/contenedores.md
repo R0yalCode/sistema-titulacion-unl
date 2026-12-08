@@ -6,7 +6,7 @@ title: "C4 — Nivel 2: Contenedores"
 
 ```mermaid
 flowchart TB
-    U["Usuario (8 roles)<br/>Navegador"]
+    U["Usuario (7 roles)<br/>Navegador"]
 
     subgraph sgt["SGT-SIAAF"]
         NG["Proxy<br/>Nginx 1.24"]

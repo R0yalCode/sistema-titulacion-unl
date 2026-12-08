@@ -10,7 +10,7 @@ SGT-SIAAF es un **monolito modular con arquitectura hexagonal** en el backend y 
 
 ```mermaid
 flowchart LR
-    U[Usuarios<br/>8 roles] -->|HTTPS/JSON + JWT| SPA[SPA React<br/>frontend/]
+    U[Usuarios<br/>7 roles] -->|HTTPS/JSON + JWT| SPA[SPA React<br/>frontend/]
     SPA --> API[API Django/DRF<br/>/api/v1/]
     API --> DB[(PostgreSQL 16)]
     API --> FS[(Almacenamiento<br/>privado de PDFs)]

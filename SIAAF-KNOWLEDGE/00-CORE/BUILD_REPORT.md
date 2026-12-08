@@ -150,7 +150,7 @@ Ya está registrada y abierta. En otra máquina: Obsidian → "Open folder as va
 ## 32. Operaciones pendientes y motivos
 | Operación | Motivo |
 |---|---|
-| Decidir sobre GAP-STATE-01, el RBAC de RESPONSABLE_DEPENDENCIA y `CANCELADA` | Cambios de backend: requieren autorización |
+| Decidir sobre GAP-STATE-01, el RBAC de RESPONSABLE_DEPENDENCIA (decidido: retirado, DK-015) y `CANCELADA` | Cambios de backend: requieren autorización |
 | Confirmar DK-003 (nueva redacción de la política Git) | Cambia instrucciones permanentes de los agentes |
 | Validar normativa de modalidades | Requiere autoridad académica |
 | Versionar `DOCUMENTACION/`, `docs/academico/` y `.github/workflows/` | Son cambios locales ajenos a esta tarea |

@@ -150,6 +150,8 @@ En cumplimiento con el **Principio C-004 (Identidad y Autorización Segura RBAC)
 7. `RESPONSABLE_DEPENDENCIA`: Roles opcionales de unidades emisoras (Tesorería, Idiomas, Prácticas) que atienden peticiones específicas.
 8. `ADMINISTRADOR`: Administra usuarios, asignación de roles RBAC, parámetros globales y el catálogo configurable de requisitos.
 
+> **Nota de enmienda (2026-12-07, DK-015):** `RESPONSABLE_DEPENDENCIA` se retiró del MVP por decisión del responsable, en aplicación de DEC-02 (Opción A): la Secretaría de Carrera tramita prácticas, idioma B1 y Tesorería. La Opción B de DEC-02 (roles emisores propios) queda como posibilidad futura no aprobada. El texto original se conserva como registro histórico.
+
 ### 6.2 Matriz Detallada de Permisos (Rol × Recurso × Acción × Endpoint HTTP)
 
 | Recurso / Endpoint | Acción HTTP | `ESTUDIANTE` | `SECRETARIA_CARRERA` | `SECRETARIO_ABOGADO` | `ANALISTA_APOYO` | `DECANO` | `DIRECTOR_CARRERA` | `ADMIN` |

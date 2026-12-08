@@ -193,7 +193,7 @@ El mecanismo recomendado son tres comandos de Django, que se ejecutan **en este 
 | Orden | Comando | Qué crea |
 |---|---|---|
 | 1 | `registrar_entorno_bd desarrollo` | Identidad de la base. Se hace una vez por base |
-| 2 | `seed_initial_data` | 8 cuentas demo, una por rol, y sus roles |
+| 2 | `seed_initial_data` | 7 cuentas demo, una por rol, y sus roles |
 | 3 | `seed_mock_sga --asignar-ambito-personal` | Catálogo académico simulado (`MOCK-…`), perfil de `estudiante_1` y ámbito del personal demo |
 
 El catálogo de los 5 requisitos del Art. 235 no necesita carga: lo crea la migración.
@@ -224,7 +224,6 @@ El correo de cada cuenta es `sgtdemo.<usuario>@unl.edu.ec`.
 | `analista_apoyo` | `ANALISTA_APOYO` |
 | `decano_feirnnr` | `DECANO` |
 | `director_computacion` | `DIRECTOR_CARRERA` |
-| `responsable_practicas` | `RESPONSABLE_DEPENDENCIA` (sin permisos todavía) |
 | `admin_sys` | `ADMINISTRADOR` (sin acceso a `/admin/`) |
 
 Cada cuenta registra Google Authenticator en su primer ingreso.
@@ -242,7 +241,7 @@ print('perfiles:', PerfilSGASimulado.objects.filter(codigo_carrera='MOCK-COMPUTA
 "
 ```
 
-En una base nueva, el resultado esperado es 8 cuentas, 1 facultad, 2 carreras y 1 perfil.
+En una base nueva, el resultado esperado es 7 cuentas, 1 facultad, 2 carreras y 1 perfil.
 
 ### 5.4 Repetición y precauciones
 
@@ -445,7 +444,6 @@ El sistema es un prototipo funcional de la Fase 1. **No debe desplegarse como se
 
 - **SAC/CAS:** la autenticación es local. La pantalla de ingreso se inspira en el SAC, pero **no está integrada con él**.
 - **`/admin/`:** usa el inicio de sesión de Django y **no aplica el segundo factor**. Su formulario no cifra contraseñas: defínalas con `manage.py changepassword`.
-- **`RESPONSABLE_DEPENDENCIA`:** el rol existe, pero no tiene permisos en la matriz RBAC.
 - **Subsanación:** el estudiante no dispone de un endpoint para descubrir el identificador del requisito observado.
 - **Sesión:** cerrar sesión no invalida en el servidor un JWT ya emitido; este caduca a los 30 minutos.
 - **Documentos en desarrollo:** no persisten al recrear el contenedor `backend` ([§4.5](#45-verificar)).
