@@ -305,7 +305,7 @@ def notificar_declaratoria_emitida(
     from apps.authentication.adapters.models import User, Role, UserRole
     try:
         roles_autoridades = Role.objects.filter(
-            name__in=["DECANO", "DIRECTOR_CARRERA", "RESPONSABLE_DEPENDENCIA"]
+            name__in=["DECANO", "DIRECTOR_CARRERA"]
         )
         autoridades = User.objects.filter(
             role_assignments__role__in=roles_autoridades,

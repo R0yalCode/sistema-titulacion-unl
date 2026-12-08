@@ -69,7 +69,7 @@ def _obtener_autoridades_facultad(facultad_id: str):
 
     try:
         roles_autoridades = Role.objects.filter(
-            name__in=["DECANO", "DIRECTOR_CARRERA", "RESPONSABLE_DEPENDENCIA"]
+            name__in=["DECANO", "DIRECTOR_CARRERA"]
         )
         return User.objects.filter(
             role_assignments__role__in=roles_autoridades,

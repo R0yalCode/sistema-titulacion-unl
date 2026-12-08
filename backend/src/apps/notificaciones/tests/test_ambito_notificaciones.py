@@ -196,7 +196,7 @@ def test_estudiante_con_rol_de_carrera_no_ve_avisos_de_terceros():
 
 
 def test_rol_sin_celda_rbac_junto_a_rol_valido_no_amplia_ambito():
-    usuario = crear_usuario("RESPONSABLE_DEPENDENCIA", "SECRETARIA_CARRERA")
+    usuario = crear_usuario("ROL_DESCONOCIDO", "SECRETARIA_CARRERA")
     dentro = notificar(usuario, crear_expediente(CARRERA_A1, FACULTAD_A))
     notificar(usuario, crear_expediente(CARRERA_A2, FACULTAD_A))
 
@@ -223,7 +223,7 @@ def test_sin_autenticacion_responde_401():
     assert APIClient().get(URL_LISTA).status_code == 401
 
 
-@pytest.mark.parametrize("roles", [(), ("RESPONSABLE_DEPENDENCIA",)])
+@pytest.mark.parametrize("roles", [(), ("ROL_DESCONOCIDO",)])
 def test_usuario_sin_autorizacion_responde_403(roles):
     usuario = crear_usuario(*roles)
     notificar(usuario)

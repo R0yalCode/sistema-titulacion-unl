@@ -95,12 +95,6 @@ def rol_administrador():
 
 
 @pytest.fixture
-def rol_responsable_dependencia():
-    role, _ = Role.objects.get_or_create(name="RESPONSABLE_DEPENDENCIA")
-    return role
-
-
-@pytest.fixture
 def otro_estudiante(rol_estudiante):
     """Estudiante adicional para pruebas de aislamiento IDOR."""
     user = User.objects.create_user(

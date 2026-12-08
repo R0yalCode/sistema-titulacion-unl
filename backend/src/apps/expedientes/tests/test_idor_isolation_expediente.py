@@ -183,12 +183,12 @@ def test_administrador_ve_todos_los_expedientes_200(dos_estudiantes):
     assert resp_b.status_code == status.HTTP_200_OK
 
 
-def test_responsable_dependencia_sin_acceso_403(dos_estudiantes):
-    """RESPONSABLE_DEPENDENCIA sin celda GET en matriz -> 403 (RBAC denegado)."""
+def test_rol_sin_celda_sin_acceso_403(dos_estudiantes):
+    """Un rol sin celda GET en la matriz -> 403 (RBAC denegado, mundo cerrado)."""
     exp_a = crear_expediente(dos_estudiantes["A"], estado="ENVIADA")
-    responsable = crear_usuario("t018_resp", "RESPONSABLE_DEPENDENCIA", facultad_id=F1)
+    desconocido = crear_usuario("t018_desc", "ROL_DESCONOCIDO", facultad_id=F1)
 
-    resp = cliente(responsable).get(f"{URL_BASE}{exp_a.pk}/")
+    resp = cliente(desconocido).get(f"{URL_BASE}{exp_a.pk}/")
 
     assert resp.status_code == status.HTTP_403_FORBIDDEN
 

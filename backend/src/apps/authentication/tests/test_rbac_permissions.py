@@ -171,7 +171,11 @@ def test_matriz_codificada_coincide_literal_62(db):
 
 @pytest.fixture(name="usuarios")
 def fixture_usuarios(db):
-    """Cuentas por cada rol institucional del modelo T007 (8 roles)."""
+    """Cuentas por cada rol del MVP (7) y un rol desconocido (mundo cerrado).
+
+    ROL_DESCONOCIDO sustituye a RESPONSABLE_DEPENDENCIA, retirado del MVP
+    (DK-015): un rol sin celdas en la matriz debe quedar denegado.
+    """
     fabrica = {}
     for rol in (
         "ESTUDIANTE",
@@ -180,8 +184,8 @@ def fixture_usuarios(db):
         "ANALISTA_APOYO",
         "DECANO",
         "DIRECTOR_CARRERA",
-        "RESPONSABLE_DEPENDENCIA",
         "ADMINISTRADOR",
+        "ROL_DESCONOCIDO",
     ):
         user = User.objects.create_user(
             username=f"t012_{rol.lower()}", password=PASSWORD
@@ -232,11 +236,11 @@ def test_celda_matriz_por_rol(usuarios, recurso, metodo, rol, esperado):
 
 
 def test_rol_fuera_de_matriz_denegado_mundo_cerrado(usuarios):
-    responsable = usuarios["RESPONSABLE_DEPENDENCIA"]
-    assert get_scope(responsable, "expedientes", "GET") == DENY
-    assert get_scope(responsable, "declaratorias", "POST") == DENY
-    assert get_scope(responsable, "checklist", "PUT") == DENY
-    assert get_scope(responsable, "checklist", "GET") == DENY
+    desconocido = usuarios["ROL_DESCONOCIDO"]
+    assert get_scope(desconocido, "expedientes", "GET") == DENY
+    assert get_scope(desconocido, "declaratorias", "POST") == DENY
+    assert get_scope(desconocido, "checklist", "PUT") == DENY
+    assert get_scope(desconocido, "checklist", "GET") == DENY
 
 
 def test_anonimo_sin_token_denegado(db):
@@ -274,10 +278,8 @@ def test_decano_acceso_recurso_decano_200(usuarios):
     assert respuesta.status_code == 200
 
 
-def test_rol_responsable_recurso_declaratorias_403(usuarios):
-    respuesta = _llamar_sandbox(
-        APIRequestFactory().post, usuarios["RESPONSABLE_DEPENDENCIA"]
-    )
+def test_rol_desconocido_recurso_declaratorias_403(usuarios):
+    respuesta = _llamar_sandbox(APIRequestFactory().post, usuarios["ROL_DESCONOCIDO"])
     assert respuesta.status_code == 403
 
 
@@ -347,8 +349,8 @@ def test_scope_admin_ve_todos(usuarios):
     assert _scoped(usuarios["ADMINISTRADOR"]).count() == User.objects.count()
 
 
-def test_scope_responsable_sin_ambito_vacio(usuarios):
-    assert set(_scoped(usuarios["RESPONSABLE_DEPENDENCIA"])) == set()
+def test_scope_rol_desconocido_sin_ambito_vacio(usuarios):
+    assert set(_scoped(usuarios["ROL_DESCONOCIDO"])) == set()
 
 
 def test_scope_usuario_sin_rol_vacio(db):

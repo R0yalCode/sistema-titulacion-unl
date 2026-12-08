@@ -351,9 +351,9 @@ class BandejaPagination(pagination.PageNumberPagination):
 # - DECANO: ejemplo literal de tasks.md (INFORME_EMITIDO para Decanato).
 # - ESTUDIANTE: {BORRADOR, OBSERVADA} (FL-01 paso 2 y subsanacion HU-008).
 # - ADMINISTRADOR: estados en curso (supervision integral del MVP).
-# - SECRETARIA_CARRERA / DIRECTOR_CARRERA / RESPONSABLE_DEPENDENCIA: sin
-#   expedientes asignados en las fuentes (su intervencion es sobre
-#   peticiones/notificaciones; llegara con T021+).
+# - SECRETARIA_CARRERA / DIRECTOR_CARRERA: sin expedientes asignados en las
+#   fuentes (su intervencion es sobre peticiones/notificaciones; llegara con
+#   T021+).
 MAPA_INTERVENCION_POR_ROL = {
     "ESTUDIANTE": ("BORRADOR", "OBSERVADA"),
     "SECRETARIA_CARRERA": (),
@@ -361,7 +361,6 @@ MAPA_INTERVENCION_POR_ROL = {
     "ANALISTA_APOYO": ("ENVIADA", "EN_VERIFICACION", "OBSERVADA"),
     "DECANO": ("INFORME_EMITIDO",),
     "DIRECTOR_CARRERA": (),
-    "RESPONSABLE_DEPENDENCIA": (),
     "ADMINISTRADOR": (
         "BORRADOR",
         "ENVIADA",

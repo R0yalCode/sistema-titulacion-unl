@@ -122,7 +122,7 @@ def test_sin_autenticacion_401(db):
         "ANALISTA_APOYO",
         "DECANO",
         "DIRECTOR_CARRERA",
-        "RESPONSABLE_DEPENDENCIA",
+        "ROL_DESCONOCIDO",
         "ADMINISTRADOR",
     ],
 )

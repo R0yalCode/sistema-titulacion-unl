@@ -1521,7 +1521,6 @@ components:
       - ANALISTA_APOYO
       - DECANO
       - DIRECTOR_CARRERA
-      - RESPONSABLE_DEPENDENCIA
       - ADMINISTRADOR
       type: string
       description: |-
@@ -1531,7 +1530,6 @@ components:
         * `ANALISTA_APOYO` - Analista de Apoyo
         * `DECANO` - Decano/a
         * `DIRECTOR_CARRERA` - Director de Carrera
-        * `RESPONSABLE_DEPENDENCIA` - Responsable de Dependencia
         * `ADMINISTRADOR` - Administrador
     DictamenEnum:
       enum:
