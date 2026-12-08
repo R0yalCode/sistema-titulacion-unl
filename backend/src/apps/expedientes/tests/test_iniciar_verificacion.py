@@ -337,7 +337,7 @@ def test_endpoint_404_jurista_de_otra_facultad(enviado, jurista_otra_facultad):
         "DECANO",
         "SECRETARIA_CARRERA",
         "DIRECTOR_CARRERA",
-        "RESPONSABLE_DEPENDENCIA",
+        "ROL_DESCONOCIDO",
         "ADMINISTRADOR",
     ],
 )

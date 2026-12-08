@@ -260,7 +260,7 @@ class TestDescargarDocumentoEndpoint:
                 descripcion="Certificado de prácticas preprofesionales.",
                 es_obligatorio_base=True,
                 fase="FASE_1",
-                rol_emisor_sugerido="RESPONSABLE_DEPENDENCIA",
+                rol_emisor_sugerido="SECRETARIA_CARRERA",
                 activo=True,
             )
 
@@ -268,7 +268,7 @@ class TestDescargarDocumentoEndpoint:
             expediente=expediente_borrador,
             requisito=requisito,
             estado_peticion=ESTADO_PENDIENTE,
-            dependencia_emisora="RESPONSABLE_DEPENDENCIA",
+            dependencia_emisora="SECRETARIA_CARRERA",
         )
 
         client = auth_client(estudiante)

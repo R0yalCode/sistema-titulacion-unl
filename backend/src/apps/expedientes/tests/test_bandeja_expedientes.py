@@ -151,13 +151,11 @@ def test_secretaria_carrera_bandeja_vacia(db, escuela):
     assert respuesta.json()["results"] == []
 
 
-def test_rol_responsable_sin_concesion_403(escuela):
-    """Matriz 6.2: RESPONSABLE_DEPENDENCIA no tiene celda GET -> 403."""
+def test_rol_sin_concesion_403(escuela):
+    """Matriz 6.2: un rol sin celda GET (mundo cerrado) -> 403."""
     crear_expediente(escuela["A"], estado="ENVIADA")
-    responsable = crear_usuario(
-        "t017_responsable", "RESPONSABLE_DEPENDENCIA", facultad_id=F1
-    )
-    respuesta = cliente(responsable).get(URL)
+    desconocido = crear_usuario("t017_desconocido", "ROL_DESCONOCIDO", facultad_id=F1)
+    respuesta = cliente(desconocido).get(URL)
     assert respuesta.status_code == status.HTTP_403_FORBIDDEN
 
 
