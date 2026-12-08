@@ -21,7 +21,7 @@ export function PeticionesSection({ peticiones, roles, numeroExpediente }: Petic
       emptyDescription="Este expediente no tiene peticiones registradas."
       emptyTitle="Sin peticiones"
       fields={[
-        { key: 'dependencia', label: 'Dependencia emisora', render: (row) => nombreRol(row.dependencia_emisora) },
+        { key: 'dependencia', label: 'Responsable de trámite', render: (row) => nombreRol(row.dependencia_emisora) },
         { key: 'codigo', label: 'Código', render: (row) => <code className={styles.codigo}>{row.requisito_codigo}</code>, secondary: true },
       ]}
       getKey={(row) => row.id}

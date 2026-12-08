@@ -127,7 +127,7 @@ export const fixtureExpedienteBorrador = {
       requisito_codigo: 'ART235-05-TESORERIA',
       requisito_nombre: 'Tesorería',
       estado_peticion: 'PENDIENTE',
-      dependencia_emisora: 'TESORERIA',
+      dependencia_emisora: 'SECRETARIA_CARRERA',
     },
   ],
 }

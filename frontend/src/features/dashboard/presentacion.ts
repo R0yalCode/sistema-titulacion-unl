@@ -84,7 +84,7 @@ export type AccionPendiente = {
 }
 
 const DESCRIPCION_REQUISITO: Record<string, string> = {
-  PENDIENTE: 'Solicita su emisión a la dependencia o carga el documento.',
+  PENDIENTE: 'Solicita su emisión al responsable de trámite o carga el documento.',
   SOLICITADO: 'La emisión ya fue solicitada. Carga el documento cuando lo recibas.',
   OBSERVADO: 'El documento fue observado. Carga una versión corregida.',
   CANCELADA: 'La petición fue cancelada. Revisa el detalle del requisito.',

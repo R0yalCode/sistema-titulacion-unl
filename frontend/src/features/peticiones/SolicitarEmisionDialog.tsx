@@ -2,6 +2,7 @@ import type { PeticionInicializada } from '@/api/endpoints/expedientes'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
+import { nombreRol } from '@/lib/estados'
 import styles from './PeticionDialog.module.css'
 
 type SolicitarEmisionDialogProps = {
@@ -19,8 +20,9 @@ export function SolicitarEmisionDialog({ peticion, submitting, error, onClose, o
       {peticion && (
         <div className={styles.body}>
           <p>
-            Se solicitará a <strong>{peticion.dependencia_emisora}</strong> la emisión del documento «
-            {peticion.requisito_nombre}». La petición pasará al estado <strong>Solicitado</strong>.
+            La solicitud de emisión del documento «{peticion.requisito_nombre}» se enviará a{' '}
+            <strong>{nombreRol(peticion.dependencia_emisora)}</strong>, responsable de su trámite. La petición pasará
+            al estado <strong>Solicitado</strong>.
           </p>
           {error && <Alert variant="danger">{error}</Alert>}
           <div className={styles.actions}>

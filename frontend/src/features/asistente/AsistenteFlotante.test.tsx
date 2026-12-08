@@ -201,7 +201,7 @@ describe('AsistenteGlobal (AX-D)', () => {
     ['/expedientes/abc/peticiones', ['ESTUDIANTE']],
     ['/bandeja', ['DECANO']],
     ['/notificaciones', ['DECANO']],
-    ['/no-habilitado', ['RESPONSABLE_DEPENDENCIA']],
+    ['/no-habilitado', ['ROL_DESCONOCIDO']],
   ])('aparece con sesión en la ruta principal %s', (ruta, roles) => {
     render(
       <Proveedores roles={roles} ruta={ruta}>
