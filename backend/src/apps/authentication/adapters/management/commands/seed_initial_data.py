@@ -1,7 +1,8 @@
 """Comando de carga de datos iniciales ficticios (T011, C-002, P-01).
 
-Crea las 8 cuentas demo del MVP (specify.md 2.2) con su rol institucional
-asignado. Es idempotente: re-ejecutar no duplica usuarios ni roles ni
+Crea las 7 cuentas demo del MVP (specify.md 2.2) con su rol institucional
+asignado. RESPONSABLE_DEPENDENCIA se retiró del MVP (DK-015; DEC-02,
+Opción A) y ya no tiene cuenta demo. Es idempotente: re-ejecutar no duplica usuarios ni roles ni
 reemplaza datos existentes.
 
 La contrasena de las cuentas demo NO esta en el codigo: se lee de la
@@ -55,11 +56,6 @@ CUENTAS_DEMO = [
         "DIRECTOR_CARRERA",
     ),
     (
-        "responsable_practicas",
-        "1100000008",
-        "RESPONSABLE_DEPENDENCIA",
-    ),
-    (
         "admin_sys",
         "1100000009",
         "ADMINISTRADOR",
@@ -90,7 +86,7 @@ def _clave_demo() -> str:
 
 
 class Command(BaseCommand):
-    help = "Crea las 8 cuentas demo para la demostracion academica del MVP."
+    help = "Crea las 7 cuentas demo para la demostracion academica del MVP."
 
     def handle(self, *args, **options):
         exigir_entorno_de_demostracion("seed_initial_data")

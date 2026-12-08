@@ -4,7 +4,7 @@ Crea, de forma idempotente:
 
 1. El catálogo académico SIMULADO ampliado (2 facultades y 5 carreras activas,
    códigos `MOCK-…`, `es_simulada=True`).
-2. 10 cuentas por cada uno de los 8 roles reales (80), con identidades
+2. 10 cuentas por cada uno de los 7 roles del MVP (70), con identidades
    claramente ficticias y correos del dominio reservado `sgt-siaaf.example`,
    rol, ámbito (carrera o facultad, según el rol), cuenta activa y **sin MFA**.
    Para iniciar sesión en la interfaz, que solo admite el dominio institucional,
@@ -110,7 +110,7 @@ def pdf_ficticio(titulo: str) -> io.BytesIO:
 
 class Command(BaseCommand):
     help = (
-        "Crea el dataset local de pruebas (80 cuentas, perfiles MockSGA y "
+        "Crea el dataset local de pruebas (70 cuentas, perfiles MockSGA y "
         "expedientes en distintos estados). Idempotente; solo desarrollo."
     )
 

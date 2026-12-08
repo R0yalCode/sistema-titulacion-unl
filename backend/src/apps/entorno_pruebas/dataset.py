@@ -26,7 +26,6 @@ ROLES = (
     "SECRETARIO_ABOGADO",
     "ANALISTA_APOYO",
     "DECANO",
-    "RESPONSABLE_DEPENDENCIA",
     "ADMINISTRADOR",
 )
 
@@ -39,7 +38,6 @@ ETIQUETA_ROL = {
     "SECRETARIO_ABOGADO": "Abogacía",
     "ANALISTA_APOYO": "Analista",
     "DECANO": "Decanato",
-    "RESPONSABLE_DEPENDENCIA": "Dependencia",
     "ADMINISTRADOR": "Administración",
 }
 
@@ -108,9 +106,6 @@ AMBITO_FACULTAD = (
     "SECRETARIO_ABOGADO",
     "ANALISTA_APOYO",
     "DECANO",
-    # Sin ámbito RBAC (SCOPE_DENEGADO); la facultad solo orienta a quién se
-    # notifica una solicitud de emisión. No concede ningún permiso.
-    "RESPONSABLE_DEPENDENCIA",
 )
 
 
@@ -148,7 +143,7 @@ def personas() -> list[Persona]:
     resultado = []
     for r, rol in enumerate(ROLES):
         for i in range(CUENTAS_POR_ROL):
-            n = r * CUENTAS_POR_ROL + i  # 0..79
+            n = r * CUENTAS_POR_ROL + i  # 0..69
             carrera = facultad = escenario = None
             if rol == "ESTUDIANTE":
                 carrera, escenario = ESTUDIANTES[i]

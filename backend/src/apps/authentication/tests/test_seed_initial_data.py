@@ -47,13 +47,13 @@ def test_crea_las_cuentas_demo_con_la_clave_de_la_variable(monkeypatch):
 
     salida = _ejecutar()
 
-    assert len(CUENTAS_DEMO) == 8
+    assert len(CUENTAS_DEMO) == 7
     for username, cedula, rol in CUENTAS_DEMO:
         user = User.objects.get(username=username)
         assert user.cedula == cedula
         assert user.check_password(clave)
         assert UserRole.objects.filter(user=user, role__name=rol).exists()
-    assert "8 nuevas" in salida
+    assert "7 nuevas" in salida
     assert clave not in salida
 
 

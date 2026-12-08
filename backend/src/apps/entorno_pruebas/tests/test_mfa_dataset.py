@@ -34,8 +34,6 @@ VERIFY = "/api/v1/auth/mfa/verify/"
 RECOVERY = "/api/v1/auth/mfa/recovery/"
 
 #: Recurso de "inicio" de cada rol tras autenticarse (código HTTP esperado).
-#: RESPONSABLE_DEPENDENCIA no tiene celdas RBAC de lectura (hallazgo ya
-#: documentado): autentica, pero la API le responde 403.
 INICIO_POR_ROL = {
     "ESTUDIANTE": ("/api/v1/perfil-academico/", 200),
     "SECRETARIA_CARRERA": ("/api/v1/expedientes/bandeja/", 200),
@@ -43,7 +41,6 @@ INICIO_POR_ROL = {
     "SECRETARIO_ABOGADO": ("/api/v1/expedientes/bandeja/", 200),
     "ANALISTA_APOYO": ("/api/v1/expedientes/bandeja/", 200),
     "DECANO": ("/api/v1/expedientes/bandeja/", 200),
-    "RESPONSABLE_DEPENDENCIA": ("/api/v1/notificaciones/", 403),
     "ADMINISTRADOR": ("/api/v1/expedientes/bandeja/", 200),
 }
 
@@ -93,8 +90,8 @@ def test_las_80_cuentas_inician_el_registro_con_secretos_independientes(
         assert secreto not in MfaDevice.objects.get(user=user).secret_encrypted
         secretos[persona.clave] = secreto
 
-    assert len(secretos) == 80
-    assert len(set(secretos.values())) == 80
+    assert len(secretos) == 70
+    assert len(set(secretos.values())) == 70
     # Ninguna cuenta queda registrada solo por iniciar el proceso.
     assert not MfaDevice.objects.filter(confirmed_at__isnull=False).exists()
 
