@@ -1,10 +1,10 @@
 # REGLA GENERAL DE DISTRIBUCIÓN DEL TRABAJO, AUTORÍA Y COMMITS — SGT-SIAAF
 
-**Código:** RG-001  
-**Estado:** Regla general obligatoria  
-**Aplicación:** Todo el desarrollo del proyecto SGT-SIAAF  
-**Referencia:** DK-010 y convenciones de trabajo del repositorio.  
-**Vigencia:** desde el 2026-12-07, por decisión expresa del responsable del repositorio (R0yalCode).  
+**Código:** RG-001\
+**Estado:** Regla general obligatoria\
+**Aplicación:** Todo el desarrollo del proyecto SGT-SIAAF\
+**Referencia:** DK-010 y convenciones de trabajo del repositorio.\
+**Vigencia:** desde el 2026-12-07, por decisión expresa del responsable del repositorio (R0yalCode).\
 **Lectura automática:** `CLAUDE.md` importa este archivo (`@docs/normativa/REGLA_GENERAL_DISTRIBUCION_TRABAJO_Y_AUTORIA.md`), por lo que Claude Code lo carga al iniciar cada sesión en este repositorio. Ver el Anexo A.
 
 ## 1. Objetivo
