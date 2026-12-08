@@ -80,7 +80,7 @@ function primero(elementos: HTMLElement[]): HTMLElement {
 }
 
 describe('PeticionesPage (V-05)', () => {
-  it('CA-V05-01: lista las peticiones reales con número, estado y dependencia, sin violaciones de axe', async () => {
+  it('CA-V05-01: lista las peticiones reales con número, estado y responsable de trámite, sin violaciones de axe', async () => {
     servirDetalle(EXPEDIENTE_BORRADOR)
     const { container } = renderAs(['ESTUDIANTE'])
 
@@ -90,7 +90,7 @@ describe('PeticionesPage (V-05)', () => {
       expect(screen.getAllByText(peticion.requisito_nombre).length).toBeGreaterThan(0)
     }
     expect(screen.getAllByText('Pendiente').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('TESORERIA').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Secretaría de carrera').length).toBeGreaterThan(0)
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -240,13 +240,13 @@ describe('PeticionesPage (V-05)', () => {
     expect(await within(dialogo).findByText('El PDF está protegido.')).toBeInTheDocument()
   })
 
-  it('la Secretaría de Carrera solo puede cargar en peticiones asignadas a la Secretaría y no solicita emisiones', async () => {
+  it('la Secretaría de Carrera carga las peticiones que tramita (DEC-02, Opción A) y no solicita emisiones', async () => {
     servirDetalle(EXPEDIENTE_BORRADOR)
     renderAs(['SECRETARIA_CARRERA'])
 
     await screen.findAllByText(PRIMERA.requisito_nombre)
     expect(screen.getAllByRole('button', { name: `Cargar documento: ${PRIMERA.requisito_nombre}` }).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: 'Cargar documento: Tesorería' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Cargar documento: Tesorería' }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: /Solicitar emisión/ })).not.toBeInTheDocument()
   })
 

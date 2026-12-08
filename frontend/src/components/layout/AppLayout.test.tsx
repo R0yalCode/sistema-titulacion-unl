@@ -97,8 +97,8 @@ describe('AppLayout (portal de funcionarios sobre AppShell)', () => {
     expect(enlace.getAttribute('href')).toMatch(/\/admin\/$/)
   })
 
-  it('un rol sin capacidades en el portal (RESPONSABLE_DEPENDENCIA) solo ve el estado de su acceso', () => {
-    renderLayout(mockAuthValue({ cedula: '1234567890', roles: ['RESPONSABLE_DEPENDENCIA'] }), '/no-habilitado')
+  it('un rol sin capacidades en el portal solo ve el estado de su acceso', () => {
+    renderLayout(mockAuthValue({ cedula: '1234567890', roles: ['ROL_DESCONOCIDO'] }), '/no-habilitado')
     const enlaces = within(nav()).getAllByRole('link')
     expect(enlaces).toHaveLength(1)
     expect(enlaces[0]).toHaveAttribute('href', '/no-habilitado')

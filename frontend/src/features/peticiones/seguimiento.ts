@@ -17,8 +17,8 @@ export function buscarPeticion(
 }
 
 const DESCRIPCION_ESTADO: Record<string, string> = {
-  PENDIENTE: 'La emisión del documento todavía no se ha solicitado a la dependencia emisora.',
-  SOLICITADO: 'Se solicitó la emisión del documento a la dependencia emisora; todavía no hay un documento cargado.',
+  PENDIENTE: 'La emisión del documento todavía no se ha solicitado al responsable de trámite.',
+  SOLICITADO: 'Se solicitó la emisión del documento al responsable de trámite; todavía no hay un documento cargado.',
   CARGADO: 'Hay un documento cargado para este requisito.',
   LEGALIZADO: 'El documento de este requisito consta como legalizado.',
   VERIFICADO: 'El documento de este requisito consta como verificado.',

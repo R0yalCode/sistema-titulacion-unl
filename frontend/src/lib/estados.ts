@@ -45,7 +45,7 @@ export function presentarEstado(dominio: DominioEstado, valor: string): Presenta
   return ESTADOS[dominio][valor] ?? { label: valor, variant: 'neutral' }
 }
 
-/** Nombres legibles de dependencias/roles emisores (valores reales de ROLE_CHOICES). */
+/** Nombres legibles de los roles; se usan para el responsable de trámite de cada petición (valores reales de ROLE_CHOICES). */
 const ROLES: Record<string, string> = {
   ESTUDIANTE: 'Estudiante',
   SECRETARIA_CARRERA: 'Secretaría de carrera',
@@ -53,7 +53,6 @@ const ROLES: Record<string, string> = {
   ANALISTA_APOYO: 'Analista de apoyo',
   DECANO: 'Decanato',
   DIRECTOR_CARRERA: 'Dirección de carrera',
-  RESPONSABLE_DEPENDENCIA: 'Responsable de dependencia',
   ADMINISTRADOR: 'Administración',
 }
 

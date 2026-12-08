@@ -107,7 +107,7 @@ export default function SeguimientoPeticionPage() {
             </dd>
           </div>
           <div>
-            <dt>Dependencia emisora</dt>
+            <dt>Responsable de trámite</dt>
             <dd>{nombreRol(peticion.dependencia_emisora)}</dd>
           </div>
           <div>

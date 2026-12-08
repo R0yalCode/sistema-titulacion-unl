@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { fixtureExpedienteBorrador } from '@/mocks/fixtures'
 import {
   presentarEstadoPeticion,
   puedeCargarDocumento,
@@ -38,7 +39,16 @@ describe('puedeCargarDocumento', () => {
 
   it('la Secretaría de Carrera solo en peticiones asignadas a la Secretaría (VULN-002)', () => {
     expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', 'SECRETARIA_CARRERA')).toBe(true)
-    expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', 'TESORERIA')).toBe(false)
+    expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', 'DIRECTOR_CARRERA')).toBe(false)
+  })
+
+  it('DEC-02, Opción A: la Secretaría puede cargar prácticas, idioma B1 y Tesorería', () => {
+    const opcionA = ['ART235-02-PRACTICAS-VINCULACION', 'ART235-03-IDIOMA-B1', 'ART235-05-TESORERIA']
+    const peticiones = fixtureExpedienteBorrador.peticiones.filter((p) => opcionA.includes(p.requisito_codigo))
+    expect(peticiones).toHaveLength(3)
+    for (const peticion of peticiones) {
+      expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', peticion.dependencia_emisora)).toBe(true)
+    }
   })
 
   it('no se ofrece a funcionarios que el servicio rechaza aunque la matriz RBAC los incluya', () => {

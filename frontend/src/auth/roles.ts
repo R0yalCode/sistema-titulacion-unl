@@ -9,7 +9,7 @@ export const OPERATIONAL_ROLES = [
 
 /**
  * Roles con celda RBAC `notificaciones` GET (backend `RBAC_MATRIX`,
- * verificado 2026-11-19). RESPONSABLE_DEPENDENCIA no la tiene.
+ * verificado 2026-11-19).
  */
 export const ROLES_CON_NOTIFICACIONES = [
   'ESTUDIANTE',

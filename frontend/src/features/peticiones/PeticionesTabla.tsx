@@ -42,7 +42,7 @@ export function PeticionesTabla({
     <DataList
       emptyDescription="Este expediente no tiene peticiones registradas."
       emptyTitle="Sin peticiones"
-      fields={[{ key: 'dependencia', label: 'Dependencia emisora', render: (row) => nombreRol(row.dependencia_emisora) }]}
+      fields={[{ key: 'dependencia', label: 'Responsable de trámite', render: (row) => nombreRol(row.dependencia_emisora) }]}
       getKey={(row) => row.id}
       getTone={(row) => (row.estado_peticion === 'OBSERVADO' ? 'warning' : undefined)}
       items={peticiones}
