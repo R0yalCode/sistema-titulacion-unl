@@ -1,7 +1,8 @@
 """Caso de uso para peticion interna de certificados (T021; HU-002, RF-004).
 
 Cambia el estado de la peticion de PENDIENTE a SOLICITADO y despacha
-una NotificacionInterna a la dependencia emisora (DEC-01).
+una NotificacionInterna al responsable de tramite de la peticion, dentro de
+la carrera o facultad del expediente (DEC-01; DEC-02, Opcion A).
 """
 from django.db import transaction
 from django.utils import timezone
@@ -102,33 +103,48 @@ def execute(usuario, peticion_id):
         return peticion
 
 
-def obtener_usuario_emisor(dependencia_emisora, expediente):
-    """Obtiene un usuario representativo de la dependencia emisora.
+#: Roles que tramitan peticiones en el ámbito de la carrera del expediente.
+ROLES_AMBITO_CARRERA = frozenset({"SECRETARIA_CARRERA", "DIRECTOR_CARRERA"})
+#: Roles que tramitan peticiones en el ámbito de la facultad del expediente.
+ROLES_AMBITO_FACULTAD = frozenset({"SECRETARIO_ABOGADO", "ANALISTA_APOYO", "DECANO"})
 
-    En el MVP, se busca un usuario con el rol correspondiente en la misma
-    carrera/facultad. Si no existe, se retorna el primer usuario con ese rol.
-    Lanza excepcion si no hay usuarios con ese rol en el sistema.
+
+def obtener_usuario_emisor(dependencia_emisora, expediente):
+    """Devuelve el responsable de trámite que recibe la solicitud de emisión.
+
+    DEC-02, Opción A: se notifica a un usuario activo con el rol de la
+    petición dentro del ámbito del expediente (su carrera o su facultad).
+    No se busca fuera de ese ámbito (H-27): un aviso con datos del
+    estudiante no debe llegar a otra carrera o facultad. Un rol sin ámbito
+    conocido no tiene destinatario. Sin destinatario se lanza
+    `UsuarioEmisorNoEncontradoError` y la solicitud no se registra.
     """
     from apps.authentication.adapters.models import User
 
-    usuarios = User.objects.filter(
-        role_assignments__role__name=dependencia_emisora
-    ).distinct()
+    if dependencia_emisora in ROLES_AMBITO_CARRERA:
+        filtro_ambito = {"carrera_id": expediente.carrera_id}
+    elif dependencia_emisora in ROLES_AMBITO_FACULTAD:
+        filtro_ambito = {"facultad_id": expediente.facultad_id}
+    else:
+        filtro_ambito = None
 
-    if dependencia_emisora in ("SECRETARIA_CARRERA", "DIRECTOR_CARRERA"):
-        usuarios = usuarios.filter(carrera_id=expediente.carrera_id)
-    elif dependencia_emisora in ("SECRETARIO_ABOGADO", "ANALISTA_APOYO", "DECANO"):
-        usuarios = usuarios.filter(facultad_id=expediente.facultad_id)
+    usuario = None
+    if filtro_ambito is not None:
+        usuario = (
+            User.objects.filter(
+                role_assignments__role__name=dependencia_emisora,
+                is_active=True,
+                **filtro_ambito,
+            )
+            .distinct()
+            .order_by("pk")
+            .first()
+        )
 
-    usuario = usuarios.first()
-    if not usuario:
-        usuario = User.objects.filter(
-            role_assignments__role__name=dependencia_emisora
-        ).first()
-
-    if not usuario:
+    if usuario is None:
         raise UsuarioEmisorNoEncontradoError(
-            f"No existe usuario con rol {dependencia_emisora} para notificar."
+            f"Sin usuario activo con rol {dependencia_emisora} en la carrera o "
+            "facultad del expediente para recibir la solicitud."
         )
 
     return usuario
