@@ -37,7 +37,7 @@ Fuera de la API: `/health/` y `/admin/`.
 | 1 | POST | ~~`/api/v1/auth/token/`~~ **Retirada (AUTH-B).** Vigente: `/api/v1/auth/login/` | `LoginView` (throttle `auth`, 5/min por IP) | — (anónimo) | Todos |
 | 2 | POST | `/api/v1/expedientes/` | `ExpedienteViewSet.create` | `expedientes` POST | ESTUDIANTE, ADMINISTRADOR |
 | 3 | GET | `/api/v1/expedientes/bandeja/` | `BandejaExpedienteViewSet.list` | `expedientes` GET + `MAPA_INTERVENCION_POR_ROL` | Según rol y estado |
-| 4 | GET | `/api/v1/expedientes/{id}/` | `ExpedienteViewSet.retrieve` | `expedientes` GET | Todos menos RESPONSABLE_DEPENDENCIA |
+| 4 | GET | `/api/v1/expedientes/{id}/` | `ExpedienteViewSet.retrieve` | `expedientes` GET | Los 7 roles del MVP |
 | 5 | POST | `/api/v1/expedientes/{id}/enviar/` | `ExpedienteViewSet.enviar` | `expedientes:enviar` | ESTUDIANTE (own) |
 | 5a | POST | `/api/v1/expedientes/{id}/iniciar-verificacion/` (sin cuerpo; 200 `ExpedienteDetalle`, 400 `transicion_invalida`, 403, 404, 429) | `ExpedienteViewSet.iniciar_verificacion` (E2-01, 2026-11-11) | `expedientes:iniciar_verificacion` | SECRETARIO_ABOGADO (facultad; AUT-02) |
 | 6 | GET | `/api/v1/expedientes/{expediente_id}/checklist/` | `ChecklistListViewSet.list` | `checklist` GET | SECRETARIO_ABOGADO, ANALISTA_APOYO, ADMINISTRADOR |
@@ -46,8 +46,8 @@ Fuera de la API: `/health/` y `/admin/`.
 | 9 | POST | `/api/v1/expedientes/{id}/observar/` | `ExpedienteViewSet.observar` | `expedientes:observar` | SECRETARIO_ABOGADO |
 | 10 | POST | `/api/v1/informes/` | `InformeViewSet.create` | `informes` POST | SECRETARIO_ABOGADO, ANALISTA_APOYO (borrador) |
 | 11 | POST | `/api/v1/declaratorias/` | `DeclaratoriaViewSet.create` | `declaratorias` POST | DECANO |
-| 12 | GET | `/api/v1/notificaciones/` | `NotificacionViewSet.list` | `notificaciones` GET | Todos menos RESPONSABLE_DEPENDENCIA |
-| 13 | PATCH | `/api/v1/notificaciones/{id}/marcar-leida/` | `NotificacionViewSet.marcar_leida` | `notificaciones` PATCH | Todos menos RESPONSABLE_DEPENDENCIA |
+| 12 | GET | `/api/v1/notificaciones/` | `NotificacionViewSet.list` | `notificaciones` GET | Los 7 roles del MVP |
+| 13 | PATCH | `/api/v1/notificaciones/{id}/marcar-leida/` | `NotificacionViewSet.marcar_leida` | `notificaciones` PATCH | Los 7 roles del MVP |
 | 14 | POST | `/api/v1/peticiones/{id}/solicitar-emision/` | `PeticionViewSet.solicitar_emision` | `peticiones` POST | ESTUDIANTE (own), ADMINISTRADOR |
 | 15 | POST | `/api/v1/peticiones/{id}/documento/` | `PeticionViewSet.cargar_documento` (throttle `document_upload`, 10/h) | `peticiones:documento` POST | ESTUDIANTE (own), SECRETARIA_CARRERA/SECRETARIO_ABOGADO/ANALISTA_APOYO/DIRECTOR_CARRERA (asignado), ADMINISTRADOR |
 | 16 | GET | `/api/v1/peticiones/{id}/documento/` | `PeticionViewSet.descargar_documento` (vigente) | `peticiones:documento` GET | Igual que 15 |

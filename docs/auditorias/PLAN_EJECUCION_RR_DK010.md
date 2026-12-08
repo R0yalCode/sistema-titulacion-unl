@@ -231,3 +231,39 @@ Resultado final: ramas locales y remotas = `main` y `develop`.
 Reglas que se mantienen: no modificar `main`; no fusionar ramas sin verificar; autoría individual (DK-010); `--no-ff`; no descartar cambios ajenos; no eliminar datos de negocio ni documentos; no empezar la etapa de interfaz gráfica.
 
 Las instrucciones individuales están en [`INSTRUCCIONES_RR_INTEGRANTES.md`](INSTRUCCIONES_RR_INTEGRANTES.md).
+
+---
+
+## 12. Ejecución (2026-12-07)
+
+Tras la aprobación de §11, el responsable indicó expresamente que Claude Code ejecutara las tareas y generara los commits con `--author` del integrante asignado, con R0yalCode como committer. Es la **modalidad centralizada** de DK-010 según `CLAUDE.md`, coherente con RG-001. Las instrucciones de [`INSTRUCCIONES_RR_INTEGRANTES.md`](INSTRUCCIONES_RR_INTEGRANTES.md) sirvieron de especificación. Cada commit incluye la línea `Modalidad:`.
+
+| Tarea | Responsable | Commit | Integración |
+|---|---|---|---|
+| RR-1 | R0yalCode | `e750d7f` | `dc01db6` (A) |
+| RR-2 | JuanCalopinoo | `6af0145` | `dc01db6` (A) |
+| RR-4 | Dan1el17 | `73aa297`, `29515ce` | `bd97073` (B) |
+| RR-3 | 7777-C | `a4eb2b2` | `24b05a1` (C) |
+| RR-5 | JJOC3S | `91cd122` | `5813a5d` (D) |
+| RR-0 | R0yalCode | `b90637e` | rama E |
+| RR-6 | JuanCalopinoo | rama E | rama E |
+
+Desviaciones menores respecto a §3–§4:
+- `authentication` ya tenía una `0004`, así que la migración del rol es la `0005`.
+- No depende de `peticiones/0004`: son independientes, y esa dependencia rompía el estado intermedio de la prueba V8.
+- La migración de `choices` de `peticiones` es la `0005`.
+- El segundo commit de RR-4 es de tipo `refactor(seeds)`, porque cambia datos de demostración.
+- Las pruebas de mundo cerrado usan `ROL_DESCONOCIDO` en lugar de quitar el caso.
+- RR-6 no modifica `CLAUDE.md`, `AGENTS.md` ni `GIT_POLICY.md`, porque el responsable tiene cambios propios sin publicar en ellos.
+
+Commits por integrante en el ciclo RR (RG-001 §5):
+
+| Integrante | Commits |
+|---|---|
+| R0yalCode | 2 |
+| JuanCalopinoo | 2 |
+| Dan1el17 | 2 |
+| JJOC3S | 1 |
+| 7777-C | 1 |
+
+Diferencia máxima: 1. Bitácora: `SIAAF-KNOWLEDGE/09-SESSION-LOGS/2026/2026-12-07-retirada-responsable-dependencia.md`.

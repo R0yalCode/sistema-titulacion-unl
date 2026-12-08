@@ -51,6 +51,8 @@ Diseñar y construir una arquitectura backend robusta, segura, modular, mantenib
 * **Fase Tecnológica 1 — Backend API (Alcance Actual de la Unidad 1):**
   - Implementación del núcleo de dominio, servicios de aplicación y adaptadores de infraestructura para la Fase 1 (Aptitud Legal).
   - Implementación de la matriz RBAC para los 8 roles en endpoints RESTful bajo la ruta `/api/v1/`.
+
+  > **Nota de enmienda (2026-12-07, DK-015):** los "8 roles" pasan a 7 en el MVP: `RESPONSABLE_DEPENDENCIA` se retiró en aplicación de DEC-02 (Opción A). Texto original conservado.
   - Persistencia relacional en PostgreSQL con transacciones atómicas (`@transaction.atomic`) y bloqueo pesimista (`select_for_update()`).
   - Documentación del contrato API en esquema OpenAPI v3 (Swagger / Redoc).
   - Suite de pruebas automatizadas con `pytest` que alcance >70% de cobertura en la lógica de negocio.

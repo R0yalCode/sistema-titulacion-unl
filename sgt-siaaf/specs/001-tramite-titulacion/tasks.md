@@ -282,6 +282,8 @@ El siguiente grafo ASCII representa la secuencia crítica de implementación ent
 * **Entrega:** MVP.
 
 #### T011: Creación de Fixtures y Seeders de Datos Ficticios de Prueba para 8 Roles
+
+> **Nota de enmienda (2026-12-07, DK-015):** `RESPONSABLE_DEPENDENCIA` y su cuenta `responsable_practicas` se retiraron del MVP (DEC-02, Opción A); `seed_initial_data` crea 7 cuentas. Esta nota también aplica a la mención del rol en T006. Texto original conservado.
 * **ID:** `T011` | **Tipo:** `Infraestructura` | **Fase:** `Paquete 2` | **Prioridad:** `Alta`
 * **Título:** Crear comando Django de carga de datos iniciales ficticios (`seed_initial_data`).
 * **Alcance:** Generación de usuarios ficticios de prueba para cada uno de los 8 roles institucionales (`estudiante_1`, `secretaria_carrera`, `secretario_abogado`, `analista_apoyo`, `decano_feirnnr`, `director_computacion`, `responsable_practicas`, `admin_sys`).

@@ -30,7 +30,7 @@ Leyenda: **IV** implementado y verificado en código · **IP** parcial · **DNI*
 | Auditoría inmutable | — | `EventoAuditoria` | — | `test_auditoria.py`, `test_audit_ip.py` | **IV** |
 | Bandeja de funcionario | BE-09 | `BandejaExpedienteViewSet` | V-07 stub | `test_bandeja_expedientes.py` | Backend IP / frontend DNI |
 | Cancelar expediente | — | Estado sin operación | — | — | **DNI** |
-| RBAC de RESPONSABLE_DEPENDENCIA | VULN-006 | Sin celdas | Fuera de `OPERATIONAL_ROLES` | — | **IP** |
+| RBAC de RESPONSABLE_DEPENDENCIA | VULN-006 | Rol retirado (DK-015) | Sin referencias operativas | `test_retiro_rol_responsable_dependencia.py` | **Cerrada** (2026-12-07) |
 | Throttling de mutantes | VULN-001 / INC-01 | — | — | — | **PR** |
 | Modalidades TIC/EC | BE-06 / INC-03 / INC-08 | — | — | — | **PR** (sin validación normativa) |
 | KPIs y `/dashboard/me/` | INC-04 | — | Solo V-02 con datos reales | — | **PR** |

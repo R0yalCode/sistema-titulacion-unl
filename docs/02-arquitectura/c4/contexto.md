@@ -6,7 +6,7 @@ title: "C4 — Nivel 1: Contexto"
 
 ```mermaid
 flowchart LR
-    subgraph personas["Personas (8 roles)"]
+    subgraph personas["Personas (7 roles)"]
         EST[Estudiante]
         SEC[Secretaría de Carrera]
         JUR[Secretaría-Abogacía<br/>y Analista de Apoyo]
@@ -34,7 +34,7 @@ flowchart LR
 
 | Tipo | Elemento | Descripción |
 |---|---|---|
-| Personas | Estudiante, Secretaría de Carrera, Secretaría-Abogacía (con Analista), Decano, Director de Carrera, Administrador | Los 8 roles del código; `RESPONSABLE_DEPENDENCIA` actúa como dependencia emisora dentro del sistema |
+| Personas | Estudiante, Secretaría de Carrera, Secretaría-Abogacía (con Analista), Decano, Director de Carrera, Administrador | Los 7 roles del código (`RESPONSABLE_DEPENDENCIA` se retirado del MVP el 2026-12-07 (DK-015); la Secretaría de Carrera tramita prácticas, idioma B1 y Tesorería) |
 | Sistema | SGT-SIAAF | Backend Django + SPA React (ver contenedores) |
 | Sistemas externos | SGA/SIAAF, FirmaEC | **Simulados**: adaptador mock de solo lectura y carga manual del PDF firmado (DEC-04). Representarlos como integraciones activas sería falso |
 

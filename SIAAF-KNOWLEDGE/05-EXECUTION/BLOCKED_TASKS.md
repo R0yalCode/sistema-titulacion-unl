@@ -48,7 +48,7 @@ Detalle: `clarify.md` (INC-23, cerrada; INC-24, abierta) y `docs/frontend/PLAN_A
 |---|---|---|
 | ~~GAP-STATE-01~~ | ~~No hay operación que pase `ENVIADA→EN_VERIFICACION`~~ | **Resuelta 2026-11-11** por E2-01 (`POST /expedientes/{id}/iniciar-verificacion/`, AUT-02) |
 | GAP-STATE-02 | `CANCELADA` sin servicio ni endpoint | Ningún expediente puede cancelarse |
-| GAP-RBAC-01 | `RESPONSABLE_DEPENDENCIA` sin permisos, aunque emite 3 de los 5 requisitos | Las dependencias no pueden cargar sus certificados |
+| ~~GAP-RBAC-01~~ | ~~`RESPONSABLE_DEPENDENCIA` sin permisos, aunque emite 3 de los 5 requisitos~~ | **Cerrada 2026-12-07 (DK-015):** rol retirado del MVP; la Secretaría de Carrera tramita y puede cargar prácticas, idioma B1 y Tesorería (DEC-02, Opción A) |
 
 Requieren **decisión humana** ([[DECISIONS_LOG]] DK-007).
 

@@ -73,10 +73,10 @@ Use el valor de `POSTGRES_DB` si no es `sgt_siaaf`. Si la base ya tiene otra ide
 
 | Mecanismo | Ruta | Uso |
 |---|---|---|
-| `seed_initial_data` | `backend/src/apps/authentication/adapters/management/commands/seed_initial_data.py` | **Recomendado.** 8 cuentas demo y sus roles |
+| `seed_initial_data` | `backend/src/apps/authentication/adapters/management/commands/seed_initial_data.py` | **Recomendado.** 7 cuentas demo y sus roles |
 | `seed_mock_sga` | `backend/src/apps/academico/adapters/management/commands/seed_mock_sga.py` | **Recomendado.** Catálogo y perfiles simulados |
 | `registrar_entorno_bd` | `backend/src/apps/authentication/adapters/management/commands/registrar_entorno_bd.py` | Registra la identidad de la base |
-| `seed_sgt_siaaf` | `backend/src/apps/entorno_pruebas/adapters/management/commands/seed_sgt_siaaf.py` | **Opcional.** Dataset sintético de 80 cuentas ([guía](../../docs/entorno-pruebas/dataset-sgt-siaaf.md)) |
+| `seed_sgt_siaaf` | `backend/src/apps/entorno_pruebas/adapters/management/commands/seed_sgt_siaaf.py` | **Opcional.** Dataset sintético de 70 cuentas ([guía](../../docs/entorno-pruebas/dataset-sgt-siaaf.md)) |
 | Migración del catálogo | `backend/src/apps/peticiones/adapters/migrations/0002_catalogo_base_art235.py` | Automática con `migrate`: 5 requisitos del Art. 235 |
 | `createsuperuser` | Comando estándar de Django | Cuenta para `/admin/` |
 | `sga_mock_records.json` | `backend/src/core/adapters/fixtures/` | Fixture del adaptador simulado de `core`. No se carga con `loaddata` |
@@ -112,7 +112,7 @@ docker compose exec backend python manage.py seed_mock_sga --asignar-ambito-pers
 
 ### `seed_initial_data`
 
-- 8 cuentas, con correo `sgtdemo.<usuario>@unl.edu.ec` y cédula ficticia definida en el código.
+- 7 cuentas, con correo `sgtdemo.<usuario>@unl.edu.ec` y cédula ficticia definida en el código (la cuenta `responsable_practicas` se retiró con su rol: DK-015, 2026-12-07).
 - Los roles que falten y la relación usuario-rol.
 - No marca ninguna cuenta como `is_staff`, así que `admin_sys` **no** entra a `/admin/`.
 - No configura 2FA: cada cuenta lo registra en su primer ingreso.
@@ -127,7 +127,6 @@ docker compose exec backend python manage.py seed_mock_sga --asignar-ambito-pers
 | `analista_apoyo` | `ANALISTA_APOYO` |
 | `decano_feirnnr` | `DECANO` |
 | `director_computacion` | `DIRECTOR_CARRERA` |
-| `responsable_practicas` | `RESPONSABLE_DEPENDENCIA` |
 | `admin_sys` | `ADMINISTRADOR` |
 
 ### `seed_mock_sga`

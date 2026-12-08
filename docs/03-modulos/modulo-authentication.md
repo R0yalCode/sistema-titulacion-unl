@@ -16,7 +16,7 @@ title: "Módulo: authentication"
 | Modelo | Campos clave | Relaciones/Restricciones |
 |---|---|---|
 | `User` (AbstractUser) | `id` UUID, `cedula` único (validador de dígitos), `carrera_id`, `facultad_id` (UUID indexados) | `has_role()`, `get_roles()` |
-| `Role` | `name` unique con choices de 8 roles, `description` | — |
+| `Role` | `name` unique con choices de 7 roles (`RESPONSABLE_DEPENDENCIA` se retirado del MVP el 2026-12-07 (DK-015)), `description` | — |
 | `UserRole` | `fecha_asignacion` | FK user+role; UniqueConstraint `(user, role)` |
 
 ## Endpoints
@@ -48,7 +48,7 @@ Ninguna externa (es la base). `core.scope_filter` consume los roles para filtrar
 
 ## Administración
 
-`seed_initial_data` (management command idempotente): 8 cuentas demo cuya contraseña se toma de la variable de entorno obligatoria `SEED_DEMO_PASSWORD` (sin valor por defecto ni literal en el código), con advertencia explícita de no producción.
+`seed_initial_data` (management command idempotente): 7 cuentas demo cuya contraseña se toma de la variable de entorno obligatoria `SEED_DEMO_PASSWORD` (sin valor por defecto ni literal en el código), con advertencia explícita de no producción.
 
 ## Estado y limitaciones
 

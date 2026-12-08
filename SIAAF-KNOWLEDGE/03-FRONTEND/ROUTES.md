@@ -26,7 +26,7 @@ last_verified: 2026-11-11
 | V-09 | `/no-habilitado` | `features/no-habilitado/NoHabilitadoPage.tsx` | `RequireAuth` | **Implementada** (FE-T901–904, 2026-11-12): motivo, dependencia `BE-xx`, código de referencia y salidas; destino de `RequireRole` con `?motivo=rol-no-autorizado` |
 | 404 | `*` | `app/NotFoundPage.tsx` | — | Hecha (FE-T1211) |
 
-`OPERATIONAL_ROLES` = ADMINISTRADOR, SECRETARIO_ABOGADO, ANALISTA_APOYO, DECANO, SECRETARIA_CARRERA, DIRECTOR_CARRERA. **`RESPONSABLE_DEPENDENCIA` no está incluido** (coherente con que no tiene celdas en el RBAC backend; ver [[PERMISSIONS_ROLES]]).
+`OPERATIONAL_ROLES` = ADMINISTRADOR, SECRETARIO_ABOGADO, ANALISTA_APOYO, DECANO, SECRETARIA_CARRERA, DIRECTOR_CARRERA. `RESPONSABLE_DEPENDENCIA` se retirado del MVP el 2026-12-07 (DK-015); un rol desconocido va a `/no-habilitado` (ver [[PERMISSIONS_ROLES]]).
 
 Los tamaños de los stubs se midieron con `wc -c` el 2026-11-11 (DP2 cita 190/188/175/186 B: cifras de una versión anterior).
 

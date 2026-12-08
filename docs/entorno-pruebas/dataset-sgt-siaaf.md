@@ -1,12 +1,12 @@
 # Dataset sintético del entorno de desarrollo (`seed_sgt_siaaf`)
 
-> **Solo para bases locales de desarrollo y pruebas.** Las 80 identidades son **ficticias** y se derivan del rol y de un índice. El perfil académico proviene de **MockSGA**, una simulación sin conexión con el SGA. Ver [`perfil-academico-mock-sga.md`](../academico/perfil-academico-mock-sga.md).
+> **Solo para bases locales de desarrollo y pruebas.** Las 70 identidades son **ficticias** y se derivan del rol y de un índice. El perfil académico proviene de **MockSGA**, una simulación sin conexión con el SGA. Ver [`perfil-academico-mock-sga.md`](../academico/perfil-academico-mock-sga.md).
 
 ## 1. Contenido
 
 | Elemento | Cantidad |
 |---|---|
-| Cuentas (10 × 8 roles) | 80 |
+| Cuentas (10 × 7 roles) | 70 |
 | Facultades simuladas | 2 (`MOCK-FEIRNNR`, `MOCK-FCEA`) |
 | Carreras simuladas activas | 5 |
 | Perfiles MockSGA | 10, uno por estudiante |
@@ -61,6 +61,6 @@ La contraseña debe cumplir la política de Django y no se escribe en la salida.
 ## 5. Limitaciones
 
 - No se probó el escaneo real del QR con un teléfono.
-- `RESPONSABLE_DEPENDENCIA` autentica, pero la matriz RBAC no le concede lectura.
+- Desde el 2026-12-07 el dataset no crea cuentas `RESPONSABLE_DEPENDENCIA` (rol retirado, DK-015). Las ya creadas se dan de baja con `retirar_cuentas_responsable_dependencia`.
 - Las cuentas comparten la contraseña inicial que defina quien ejecuta el comando.
 - Si un escenario falla, la base se revierte, pero los PDF ya escritos pueden quedar huérfanos. `reconciliar_archivos` los detecta.

@@ -29,9 +29,9 @@ Orden restrictivo al acumular roles: `own > asignado > borrador > carrera > facu
 ## Excepciones declaradas
 
 - `ANALISTA_APOYO` tiene scope `borrador` en checklist/informes: evalúa y emite solo en fase de borrador.
-- `RESPONSABLE_DEPENDENCIA` tiene bandeja denegada (su interacción es por peticiones asignadas).
+- `RESPONSABLE_DEPENDENCIA` se retirado del MVP el 2026-12-07 (DK-015); un rol sin celdas (mundo cerrado) tiene todo denegado.
 - El servicio de declaratoria admite Analista en código, pero la matriz RBAC lo deniega antes (inconsistencia latente AUD-P2-07).
 
 ## Verificación
 
-17 pruebas de la matriz (incluida su igualdad con el literal 6.2 de la spec) + 13 pruebas de aislamiento IDOR por los 8 roles + 4 pruebas E2E.
+17 pruebas de la matriz (incluida su igualdad con el literal 6.2 de la spec) + 13 pruebas de aislamiento IDOR por rol (7 roles del MVP y un rol desconocido) + 4 pruebas E2E.

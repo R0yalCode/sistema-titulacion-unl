@@ -11,15 +11,17 @@ last_verified: 2026-11-11
 
 **Código:** `backend/src/apps/peticiones/` · **Frontend:** V-05/V-06 (stubs) y `features/expediente/PeticionesSection.tsx` (V-04).
 
-## Requisitos base (migración `peticiones/0002_catalogo_base_art235.py`)
+## Requisitos base (migraciones `peticiones/0002_catalogo_base_art235.py` y `0004_opcion_a_dependencia_emisora.py`)
 
-| Código | Nombre | Rol emisor sugerido |
+La columna indica el **responsable de trámite** en el sistema (`rol_emisor_sugerido`), no quién emite institucionalmente el certificado.
+
+| Código | Nombre | Responsable de trámite |
 |---|---|---|
 | `ART235-01-RECORD-ACADEMICO` | Récord académico legalizado | SECRETARIA_CARRERA |
-| `ART235-02-PRACTICAS-VINCULACION` | Certificado de prácticas o vinculación | RESPONSABLE_DEPENDENCIA |
-| `ART235-03-IDIOMA-B1` | Certificado de idioma nivel B1 | RESPONSABLE_DEPENDENCIA |
+| `ART235-02-PRACTICAS-VINCULACION` | Certificado de prácticas o vinculación | SECRETARIA_CARRERA |
+| `ART235-03-IDIOMA-B1` | Certificado de idioma nivel B1 | SECRETARIA_CARRERA |
 | `ART235-04-DIRECTOR-TRABAJO` | Certificado del director de trabajo | DIRECTOR_CARRERA |
-| `ART235-05-TESORERIA` | Certificado de no adeudar (Tesorería) | RESPONSABLE_DEPENDENCIA |
+| `ART235-05-TESORERIA` | Certificado de no adeudar (Tesorería) | SECRETARIA_CARRERA |
 
 ## Ciclo de una petición
 
@@ -29,7 +31,9 @@ Reglas: sin correo (notificación in-app, DEC-01 de la spec 001); PDF ≤ 10 MB 
 
 ## Hallazgo verificado
 
-**3 de los 5 requisitos tienen como emisor a `RESPONSABLE_DEPENDENCIA`, que no tiene ningún permiso en `RBAC_MATRIX`** ([[PERMISSIONS_ROLES]]). Hoy esas dependencias no pueden cargar su documento por la API; solo pueden hacerlo el estudiante (SCOPE_OWN, en línea con DEC-02 de la spec 001: "carga por Opción A, estudiante/secretaría según regla") o el ADMINISTRADOR. Encaja con VULN-006 / SEC-06.
+**Resuelto 2026-12-07 (DK-015).** Antes, 3 de los 5 requisitos tenían como emisor a `RESPONSABLE_DEPENDENCIA`, sin permisos en `RBAC_MATRIX` ([[PERMISSIONS_ROLES]]); la migración `0004_opcion_a_dependencia_emisora` los asignó a la Secretaría de Carrera (DEC-02, Opción A), que ahora recibe la solicitud de emisión de su carrera y puede cargar el PDF.
+
+> Situación anterior (registro): esas dependencias no podían cargar su documento por la API; solo podían hacerlo el estudiante (SCOPE_OWN, DEC-02 de la spec 001: "carga por Opción A, estudiante/secretaría según regla") o el ADMINISTRADOR. Encajaba con VULN-006 / SEC-06.
 
 ## Pendientes
 
