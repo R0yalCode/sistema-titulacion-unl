@@ -79,12 +79,16 @@ def _error(codigo: str, mensaje: str) -> FotoPerfilInvalida:
     return FotoPerfilInvalida(codigo, mensaje)
 
 
-def validar_y_normalizar(contenido: bytes, tipo_declarado: str | None) -> FotoNormalizada:
+def validar_y_normalizar(
+    contenido: bytes, tipo_declarado: str | None
+) -> FotoNormalizada:
     """Valida la fotografía y la devuelve normalizada, o lanza `FotoPerfilInvalida`."""
     if not contenido:
         raise _error("foto_vacia", "El archivo está vacío.")
     if len(contenido) > TAMANIO_MAXIMO:
-        raise _error("foto_demasiado_grande", "La fotografía supera el tamaño máximo de 5 MB.")
+        raise _error(
+            "foto_demasiado_grande", "La fotografía supera el tamaño máximo de 5 MB."
+        )
 
     formato = formato_por_firma(contenido[:16])
     if formato is None:
@@ -105,12 +109,16 @@ def validar_y_normalizar(contenido: bytes, tipo_declarado: str | None) -> FotoNo
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             imagen = Image.open(io.BytesIO(contenido), formats=[formato])
             if imagen.format != formato:
-                raise _error("tipo_inconsistente", "El tipo del archivo no coincide con su contenido.")
+                raise _error(
+                    "tipo_inconsistente",
+                    "El tipo del archivo no coincide con su contenido.",
+                )
             ancho, alto = imagen.size
             if min(ancho, alto) < LADO_MINIMO:
                 raise _error(
                     "dimensiones_no_validas",
-                    f"La fotografía debe medir al menos {LADO_MINIMO} × {LADO_MINIMO} píxeles.",
+                    f"La fotografía debe medir al menos {LADO_MINIMO} × {LADO_MINIMO} "
+                    "píxeles.",
                 )
             if max(ancho, alto) > LADO_MAXIMO or ancho * alto > PIXELES_MAXIMOS:
                 raise _error(
@@ -131,24 +139,34 @@ def validar_y_normalizar(contenido: bytes, tipo_declarado: str | None) -> FotoNo
         ValueError,
         EOFError,
     ) as exc:
-        raise _error("imagen_corrupta", "No se pudo leer la imagen: el archivo está dañado o incompleto.") from exc
+        raise _error(
+            "imagen_corrupta",
+            "No se pudo leer la imagen: el archivo está dañado o incompleto.",
+        ) from exc
 
     imagen = ImageOps.exif_transpose(imagen)
     imagen = _sin_transparencia(imagen)
     # Recorte cuadrado centrado y escalado al lado de salida en un solo paso.
     imagen = ImageOps.fit(
-        imagen, (LADO_SALIDA, LADO_SALIDA), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5)
+        imagen,
+        (LADO_SALIDA, LADO_SALIDA),
+        method=Image.Resampling.LANCZOS,
+        centering=(0.5, 0.5),
     )
 
     salida = io.BytesIO()
     # Sin exif/icc_profile/xmp: el archivo resultante no lleva metadatos.
     imagen.save(salida, format="WEBP", quality=CALIDAD_WEBP, method=4)
-    return FotoNormalizada(contenido=salida.getvalue(), nombre=f"{uuid.uuid4().hex}.{EXTENSION_SALIDA}")
+    return FotoNormalizada(
+        contenido=salida.getvalue(), nombre=f"{uuid.uuid4().hex}.{EXTENSION_SALIDA}"
+    )
 
 
 def _sin_transparencia(imagen: Image.Image) -> Image.Image:
     """RGB sobre fondo blanco (las fotos de perfil se muestran en un círculo)."""
-    if imagen.mode in ("RGBA", "LA") or (imagen.mode == "P" and "transparency" in imagen.info):
+    if imagen.mode in ("RGBA", "LA") or (
+        imagen.mode == "P" and "transparency" in imagen.info
+    ):
         rgba = imagen.convert("RGBA")
         fondo = Image.new("RGB", rgba.size, (255, 255, 255))
         fondo.paste(rgba, mask=rgba.getchannel("A"))

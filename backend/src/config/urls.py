@@ -20,6 +20,7 @@ from apps.authentication.adapters.views import (
     PasswordResetValidateView,
 )
 from apps.academico.adapters.views import PerfilAcademicoView
+from apps.authentication.adapters.views_perfil import FotoPerfilView, PerfilView
 from apps.expedientes.adapters.views import (
     BandejaExpedienteViewSet,
     ExpedienteViewSet,
@@ -71,6 +72,9 @@ urlpatterns = [
         name="auth-mfa-reset-confirm",
     ),
     path("api/v1/auth/logout/", LogoutView.as_view(), name="auth-logout"),
+    # Perfil personalizable (P4): fotografía y accesorio del usuario autenticado.
+    path("api/v1/auth/perfil/", PerfilView.as_view(), name="auth-perfil"),
+    path("api/v1/auth/perfil/foto/", FotoPerfilView.as_view(), name="auth-perfil-foto"),
     # Recuperación de contraseña (AUTH-RC): públicos, throttle por IP.
     path(
         "api/v1/auth/password-reset/",

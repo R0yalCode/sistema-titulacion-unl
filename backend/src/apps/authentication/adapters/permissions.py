@@ -54,6 +54,20 @@ RBAC_MATRIX = {
             "ADMINISTRADOR": ALLOW,
         },
     },
+    # Perfil personalizable (P4, 2026-12-09): fotografía y accesorio del
+    # propio usuario. Las vistas no aceptan identificadores (alcance own).
+    "auth:perfil": {
+        metodo: {
+            "ESTUDIANTE": SCOPE_OWN,
+            "SECRETARIA_CARRERA": SCOPE_OWN,
+            "SECRETARIO_ABOGADO": SCOPE_OWN,
+            "ANALISTA_APOYO": SCOPE_OWN,
+            "DECANO": SCOPE_OWN,
+            "DIRECTOR_CARRERA": SCOPE_OWN,
+            "ADMINISTRADOR": SCOPE_OWN,
+        }
+        for metodo in ("GET", "PATCH", "PUT", "DELETE")
+    },
     "expedientes:enviar": {"POST": {"ESTUDIANTE": SCOPE_OWN}},
     # Dashboard del estudiante (2026-11-19): resumen de solo lectura de su
     # propio trámite; la vista no acepta identificadores (alcance own).

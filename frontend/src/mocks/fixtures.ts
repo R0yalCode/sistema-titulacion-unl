@@ -235,3 +235,16 @@ export const fixtureMiTramite = {
     ],
   },
 }
+
+/** `GET /api/v1/auth/perfil/` (P4): perfil propio sin fotografía ni accesorio. */
+export const fixturePerfilUsuario = {
+  id: '6f1c2d3e-0000-4000-8000-00000000a001',
+  nombre_completo: 'Ana María Pérez López',
+  nombres: 'Ana María',
+  apellidos: 'Pérez López',
+  email: 'ana.perez@unl.edu.ec',
+  cedula: '1100000001',
+  roles: ['ESTUDIANTE'],
+  accesorio: null,
+  foto: null,
+}

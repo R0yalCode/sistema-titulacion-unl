@@ -307,6 +307,126 @@ paths:
               schema:
                 $ref: '#/components/schemas/Mensaje'
           description: ''
+  /api/v1/auth/perfil/:
+    get:
+      operationId: auth_perfil_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+          description: ''
+    patch:
+      operationId: auth_perfil_partial_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAccesorioRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+          description: ''
+        '429':
+          description: Demasiadas operaciones mutantes en poco tiempo para este usuario
+            (MutantOperationThrottle). Reintente cuando indique la cabecera Retry-After.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                required:
+                - detail
+  /api/v1/auth/perfil/foto/:
+    get:
+      operationId: auth_perfil_foto_retrieve
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    put:
+      operationId: auth_perfil_foto_update
+      tags:
+      - auth
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FotoSubidaRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+          description: ''
+        '429':
+          description: Demasiadas operaciones mutantes en poco tiempo para este usuario
+            (MutantOperationThrottle). Reintente cuando indique la cabecera Retry-After.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                required:
+                - detail
+    delete:
+      operationId: auth_perfil_foto_destroy
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+          description: ''
+        '429':
+          description: Demasiadas operaciones mutantes en poco tiempo para este usuario
+            (MutantOperationThrottle). Reintente cuando indique la cabecera Retry-After.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                required:
+                - detail
   /api/v1/checklist/{id}/:
     put:
       operationId: checklist_update
@@ -1246,6 +1366,30 @@ paths:
                 $ref: '#/components/schemas/ErrorDominio'
 components:
   schemas:
+    AccesorioEnum:
+      enum:
+      - graduacion
+      - navidad
+      - halloween
+      - cupido
+      - cumpleanos
+      - anio_nuevo
+      - corona
+      - academico
+      - san_patricio
+      - divertido
+      type: string
+      description: |-
+        * `graduacion` - Graduación
+        * `navidad` - Navidad
+        * `halloween` - Halloween
+        * `cupido` - Cupido
+        * `cumpleanos` - Cumpleaños
+        * `anio_nuevo` - Año nuevo
+        * `corona` - Corona
+        * `academico` - Académico
+        * `san_patricio` - San Patricio
+        * `divertido` - Divertido
     AuthResult:
       type: object
       description: |-
@@ -1847,6 +1991,24 @@ components:
       - codigo
       - id
       - nombre
+    FotoInfo:
+      type: object
+      properties:
+        version:
+          type: integer
+        url:
+          type: string
+      required:
+      - url
+      - version
+    FotoSubidaRequest:
+      type: object
+      properties:
+        foto:
+          type: string
+          format: binary
+      required:
+      - foto
     FuentePerfil:
       type: object
       properties:
@@ -2069,6 +2231,9 @@ components:
       - peticion
       - peticion_requisito_nombre
       - titulo
+    NullEnum:
+      enum:
+      - null
     ObservacionRegistro:
       type: object
       description: Entrada para POST /api/v1/expedientes/{id}/observar/ (T028).
@@ -2155,6 +2320,58 @@ components:
           maxLength: 254
       required:
       - email
+    PatchedAccesorioRequest:
+      type: object
+      properties:
+        accesorio:
+          type: string
+          nullable: true
+          maxLength: 32
+    Perfil:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre_completo:
+          type: string
+          nullable: true
+        nombres:
+          type: string
+          nullable: true
+        apellidos:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        cedula:
+          type: string
+          nullable: true
+        roles:
+          type: array
+          items:
+            type: string
+        accesorio:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/AccesorioEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        foto:
+          allOf:
+          - $ref: '#/components/schemas/FotoInfo'
+          nullable: true
+      required:
+      - accesorio
+      - apellidos
+      - cedula
+      - email
+      - foto
+      - id
+      - nombre_completo
+      - nombres
+      - roles
     PerfilAcademico:
       type: object
       description: |-

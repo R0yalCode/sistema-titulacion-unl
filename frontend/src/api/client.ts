@@ -13,6 +13,8 @@ type RequestOptions = {
   timeoutMs?: number
   /** Omite el manejador global de 401 (p. ej. el propio endpoint de login). */
   skipAuthHandler?: boolean
+  /** `blob` para contenido binario autenticado (p. ej. la fotografía de perfil). */
+  responseType?: 'json' | 'blob'
 }
 
 let unauthorizedHandler: (() => void) | null = null
@@ -36,7 +38,14 @@ async function parseResponseBody(response: Response): Promise<unknown> {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS, skipAuthHandler = false } = options
+  const {
+    method = 'GET',
+    body,
+    signal,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    skipAuthHandler = false,
+    responseType = 'json',
+  } = options
   const env = getEnv()
   const controller = new AbortController()
   let timedOut = false
@@ -87,6 +96,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw new ApiRequestError(normalizeApiError(response.status, parsedBody))
   }
 
+  if (responseType === 'blob') {
+    return (await response.blob()) as T
+  }
   return (await parseResponseBody(response)) as T
 }
 

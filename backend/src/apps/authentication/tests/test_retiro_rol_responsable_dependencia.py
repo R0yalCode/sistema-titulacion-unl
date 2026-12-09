@@ -103,15 +103,28 @@ def test_migracion_0005_guarda_borrado_y_reversion():
     # La vuelta atrás recrea la fila Role del rol retirado.
     assert Role.objects.filter(name=ROL).exists()
 
-    cuenta = _usuario(ROL)
+    # Con la BD en 0004 la cuenta se crea con el modelo histórico: el modelo
+    # actual tiene columnas de migraciones posteriores (0006, perfil).
+    historico = executor.loader.project_state(anterior).apps
+    numero = next(_CEDULAS)
+    cuenta = historico.get_model("authentication", "User").objects.create(
+        username=f"rr3_{ROL.lower()}_{numero}",
+        cedula=f"{numero:010d}",
+        carrera_id=CARRERA,
+        facultad_id=FACULTAD,
+    )
+    historico.get_model("authentication", "UserRole").objects.create(
+        user_id=cuenta.pk,
+        role=historico.get_model("authentication", "Role").objects.get(name=ROL),
+    )
     with pytest.raises(RuntimeError, match="retirar_cuentas_responsable_dependencia"):
         MigrationExecutor(connection).migrate(actual)
     executor = MigrationExecutor(connection)
     assert actual[0] not in executor.loader.applied_migrations
     assert Role.objects.filter(name=ROL).exists()
-    assert UserRole.objects.filter(user=cuenta, role__name=ROL).exists()
+    assert UserRole.objects.filter(user_id=cuenta.pk, role__name=ROL).exists()
 
-    UserRole.objects.filter(user=cuenta, role__name=ROL).delete()
+    UserRole.objects.filter(user_id=cuenta.pk, role__name=ROL).delete()
     MigrationExecutor(connection).migrate(actual)
     assert not Role.objects.filter(name=ROL).exists()
     assert User.objects.filter(pk=cuenta.pk).exists()

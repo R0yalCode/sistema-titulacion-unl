@@ -6,11 +6,18 @@ import pytest
 from PIL import Image
 
 from apps.authentication.services import foto_perfil
-from apps.authentication.services.foto_perfil import FotoPerfilInvalida, validar_y_normalizar
+from apps.authentication.services.foto_perfil import (
+    FotoPerfilInvalida,
+    validar_y_normalizar,
+)
 
 
-def _imagen(formato: str, tamanio=(300, 200), modo="RGB", exif: bytes | None = None, **opciones) -> bytes:
-    imagen = Image.new(modo, tamanio, (20, 120, 200) if modo == "RGB" else (20, 120, 200, 128))
+def _imagen(
+    formato: str, tamanio=(300, 200), modo="RGB", exif: bytes | None = None, **opciones
+) -> bytes:
+    imagen = Image.new(
+        modo, tamanio, (20, 120, 200) if modo == "RGB" else (20, 120, 200, 128)
+    )
     salida = io.BytesIO()
     if exif is not None:
         opciones["exif"] = exif
@@ -114,7 +121,9 @@ def test_rechaza_extension_o_mime_falsos():
 def test_rechaza_imagen_corrupta_o_truncada():
     completa = _imagen("PNG", tamanio=(300, 300))
     assert _codigo(completa[: len(completa) // 2], "image/png") == "imagen_corrupta"
-    assert _codigo(b"\xff\xd8\xff\xe0" + b"basura" * 20, "image/jpeg") == "imagen_corrupta"
+    assert (
+        _codigo(b"\xff\xd8\xff\xe0" + b"basura" * 20, "image/jpeg") == "imagen_corrupta"
+    )
 
 
 @pytest.mark.parametrize(
@@ -123,16 +132,24 @@ def test_rechaza_imagen_corrupta_o_truncada():
     ids=["diminuta", "demasiado_estrecha", "demasiado_larga"],
 )
 def test_rechaza_dimensiones_extremas(tamanio):
-    assert _codigo(_imagen("PNG", tamanio=tamanio), "image/png") == "dimensiones_no_validas"
+    assert (
+        _codigo(_imagen("PNG", tamanio=tamanio), "image/png")
+        == "dimensiones_no_validas"
+    )
 
 
 def test_rechaza_demasiados_pixeles_antes_de_decodificar(monkeypatch):
     monkeypatch.setattr(foto_perfil, "PIXELES_MAXIMOS", 100 * 100)
-    assert _codigo(_imagen("PNG", tamanio=(200, 200)), "image/png") == "dimensiones_no_validas"
+    assert (
+        _codigo(_imagen("PNG", tamanio=(200, 200)), "image/png")
+        == "dimensiones_no_validas"
+    )
 
 
 def test_imagen_animada_conserva_solo_el_primer_cuadro():
-    cuadros = [Image.new("RGB", (100, 100), color) for color in ((255, 0, 0), (0, 0, 255))]
+    cuadros = [
+        Image.new("RGB", (100, 100), color) for color in ((255, 0, 0), (0, 0, 255))
+    ]
     salida = io.BytesIO()
     cuadros[0].save(salida, format="WEBP", save_all=True, append_images=cuadros[1:])
 
