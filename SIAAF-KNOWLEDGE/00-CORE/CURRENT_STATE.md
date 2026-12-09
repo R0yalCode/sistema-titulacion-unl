@@ -10,9 +10,13 @@ last_verified: 2026-12-03
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
 
+## Previsualización de documentos del 2026-12-09 (rama `feat/previsualizacion-documentos`, apilada y sin integrar)
+
+Vista previa local del PDF con pdf.js (`pdfjs-dist` 6.5.438, autorizada), aviso institucional y casilla «He revisado el documento y confirmo que es el correcto», obligatoria y ligada al archivo exacto, en V-05, V-04 (nuevo botón «Enviar subsanación») y V-08. Commits: P1 Dan1el17 `389e183`, P2 JuanCalopinoo `8cb906d`, P3 JuanCalopinoo `26fa34d`, P4 Dan1el17 `0ba0805`, P5 R0yalCode. Suite 798/798. **Descartado** el borrado o retiro lógico de documentos ya enviados (sin DELETE ni migración). Detalle: `docs/frontend/PLAN_PREVISUALIZACION_DOCUMENTOS_DK010.md` y [[2026-12-09-previsualizacion-documentos]].
+
 ## Microanimaciones de archivos del 2026-12-08 (rama `feat/microanimaciones-archivos`, sin integrar)
 
-Subida con progreso real (`uploadWithProgress`, XMLHttpRequest; M1 JJOC3S `ce90943`), icono que se llena y cuatro estados (`FileUploadProgress`; M2 7777-C `ff9c786`), trituradora para quitar un archivo aún no enviado (`FileShredder`; M3 7777-C `83f8919`) e integración en V-05, V-04 y V-08 (M4 JJOC3S `a56ff0e`); M5 documentación (R0yalCode). Suite 762/762. El backend no tiene DELETE: la eliminación de documentos ya subidos tiene un diseño pendiente de aprobación. Detalle: `docs/frontend/PLAN_MICROANIMACIONES_ARCHIVOS_DK010.md` y [[2026-12-08-microanimaciones-archivos]].
+Subida con progreso real (`uploadWithProgress`, XMLHttpRequest; M1 JJOC3S `ce90943`), icono que se llena y cuatro estados (`FileUploadProgress`; M2 7777-C `ff9c786`), trituradora para quitar un archivo aún no enviado (`FileShredder`; M3 7777-C `83f8919`) e integración en V-05, V-04 y V-08 (M4 JJOC3S `a56ff0e`); M5 documentación (R0yalCode). Suite 762/762. El backend no tiene DELETE; la eliminación de documentos ya subidos se **descartó** el 2026-12-08. Detalle: `docs/frontend/PLAN_MICROANIMACIONES_ARCHIVOS_DK010.md` y [[2026-12-08-microanimaciones-archivos]].
 
 ## Correcciones de RG-001 del 2026-12-08
 
