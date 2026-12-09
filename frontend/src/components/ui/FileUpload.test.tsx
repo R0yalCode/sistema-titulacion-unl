@@ -95,4 +95,94 @@ describe('FileUpload', () => {
 
     expect(dropzone.className).not.toMatch(/dropzoneActive/)
   })
+
+  it('muestra el archivo elegido como pendiente, con su tamaño', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} />)
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf', 2048))
+
+    expect(await screen.findByRole('group', { name: 'Archivo acta.pdf' })).toBeInTheDocument()
+    expect(screen.getByText('Listo para subir')).toBeInTheDocument()
+    expect(screen.getByText('2 KB')).toBeInTheDocument()
+  })
+
+  it('sin onFileRemoved no ofrece "Quitar archivo"', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} />)
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf'))
+
+    await screen.findByText('acta.pdf')
+    expect(screen.queryByRole('button', { name: 'Quitar archivo' })).not.toBeInTheDocument()
+  })
+
+  it('quita el archivo con la trituradora: avisa al consumidor solo al terminar y devuelve el foco', async () => {
+    const user = userEvent.setup()
+    const onFileRemoved = vi.fn()
+    const { container } = render(
+      <FileUpload label="Documento" onFileRemoved={onFileRemoved} onFileSelected={() => undefined} />,
+    )
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf'))
+
+    await user.click(await screen.findByRole('button', { name: 'Quitar archivo' }))
+
+    const trituradora = screen.getByTestId('file-shredder')
+    expect(screen.getByRole('status')).toHaveTextContent('Quitando acta.pdf…')
+    expect(onFileRemoved).not.toHaveBeenCalled()
+    // Mientras se tritura no se puede elegir otro archivo.
+    expect(screen.getByRole('button', { name: 'Seleccionar archivo' })).toBeDisabled()
+
+    const tiras = trituradora.querySelectorAll('span[class*="strip"]')
+    fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)
+
+    expect(onFileRemoved).toHaveBeenCalledOnce()
+    expect(screen.queryByTestId('file-shredder')).not.toBeInTheDocument()
+    expect(screen.queryByText('acta.pdf')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Seleccionar archivo' })).toHaveFocus()
+  })
+
+  it('refleja el progreso real y no permite quitar ni cambiar el archivo mientras sube', async () => {
+    const user = userEvent.setup()
+    const { container, rerender } = render(
+      <FileUpload label="Documento" onFileRemoved={() => undefined} onFileSelected={() => undefined} />,
+    )
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf'))
+    await screen.findByText('acta.pdf')
+
+    rerender(
+      <FileUpload
+        label="Documento"
+        onFileRemoved={() => undefined}
+        onFileSelected={() => undefined}
+        uploadState={{ status: 'cargando', percent: 64 }}
+      />,
+    )
+
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '64')
+    expect(screen.queryByRole('button', { name: 'Quitar archivo' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Seleccionar archivo' })).toBeDisabled()
+  })
+
+  it('en error muestra el mensaje real, permite reintentar y también quitar', async () => {
+    const user = userEvent.setup()
+    const onRetry = vi.fn()
+    const { container, rerender } = render(
+      <FileUpload label="Documento" onFileRemoved={() => undefined} onFileSelected={() => undefined} />,
+    )
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf'))
+    await screen.findByText('acta.pdf')
+
+    rerender(
+      <FileUpload
+        label="Documento"
+        onFileRemoved={() => undefined}
+        onFileSelected={() => undefined}
+        uploadState={{ status: 'error', errorMessage: 'No se pudo conectar con el servidor.', onRetry }}
+      />,
+    )
+
+    expect(screen.getByRole('alert')).toHaveTextContent('No se pudo conectar con el servidor.')
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Quitar archivo' })).toBeEnabled()
+  })
 })

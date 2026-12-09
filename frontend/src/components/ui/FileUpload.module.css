@@ -35,12 +35,6 @@
   background: var(--color-primary-subtle);
 }
 
-.fileInfo {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-text-primary);
-}
-
 .error {
   margin: 0;
   font-size: var(--text-xs);
