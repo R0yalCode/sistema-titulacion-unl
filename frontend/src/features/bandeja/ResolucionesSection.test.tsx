@@ -231,6 +231,59 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
     expect(append.mock.calls.some(([campo]) => campo === 'numero_memorando')).toBe(false)
   })
 
+  it('V-08 lateral: memorando en la columna de carga, visor y aviso en la de revisión, con anuncio accesible', async () => {
+    const user = userEvent.setup()
+    servir('INFORME_EMITIDO')
+    renderAs(['DECANO'])
+
+    await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
+    const revision = within(dialogo).getByRole('group', { name: 'Vista previa del documento' })
+    const columnaCarga = revision.previousElementSibling as HTMLElement
+    expect(within(columnaCarga).getByLabelText('Número de memorando')).toBeInTheDocument()
+    expect(within(revision).getByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+
+    await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    expect(await within(revision).findByRole('region', { name: /Vista previa: memorando\.pdf/ })).toBeInTheDocument()
+    expect(
+      await within(revision).findByText(/Vista previa lista\. Revise el documento y marque la confirmación/),
+    ).toBeInTheDocument()
+    expect(within(revision).getByRole('checkbox', { name: /He revisado el documento/ })).not.toBeChecked()
+    expect(await axe(dialogo)).toHaveNoViolations()
+  })
+
+  it('V-08: Escape en "¿Desea quitar este archivo?" conserva el memorando y no cierra la declaratoria', async () => {
+    const user = userEvent.setup()
+    servir('INFORME_EMITIDO')
+    renderAs(['DECANO'])
+
+    await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
+    await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    await confirmarRevision(user, dialogo)
+    const confirmar = within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })
+    await waitFor(() => expect(confirmar).toBeEnabled())
+
+    await user.click(within(dialogo).getByRole('button', { name: 'Quitar archivo' }))
+    expect(screen.getByRole('alertdialog', { name: '¿Desea quitar este archivo?' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Registrar declaratoria de aptitud' })).toBeInTheDocument()
+    expect(within(dialogo).getByRole('group', { name: 'Archivo memorando.pdf' })).toBeInTheDocument()
+    expect(confirmar).toBeEnabled()
+    expect(within(dialogo).getByRole('button', { name: 'Quitar archivo' })).toHaveFocus()
+
+    // "Sí": tritura el memorando y la declaratoria vuelve a quedar bloqueada.
+    await user.click(within(dialogo).getByRole('button', { name: 'Quitar archivo' }))
+    await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
+    const tiras = within(dialogo).getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
+    tiras[tiras.length - 1]?.dispatchEvent(new Event('animationend'))
+    await waitFor(() => expect(within(dialogo).queryByTestId('file-shredder')).not.toBeInTheDocument())
+    expect(within(dialogo).queryByRole('group', { name: 'Archivo memorando.pdf' })).not.toBeInTheDocument()
+    expect(confirmar).toBeDisabled()
+  })
+
   it('FE-T805: un archivo que no es PDF no habilita el envío', async () => {
     const user = userEvent.setup()
     servir('INFORME_EMITIDO')

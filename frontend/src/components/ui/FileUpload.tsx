@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react'
 import { validatePdfFile } from '@/lib/files'
 import { useRevisionDocumento } from '@/lib/revisionDocumento'
 import { Button } from './Button'
@@ -43,6 +43,12 @@ export type FileUploadProps = {
    * si coincide con el archivo elegido (`puedeEnviarseDocumento`).
    */
   onReviewChange?: (archivoConfirmado: File | null) => void
+  /**
+   * Campos complementarios del formulario (p. ej. el número de memorando en
+   * V-08). Se muestran en la columna de carga, bajo el archivo elegido, para
+   * dejar la columna de revisión solo al documento, el aviso y la casilla.
+   */
+  children?: ReactNode
 }
 
 export function FileUpload({
@@ -54,9 +60,11 @@ export function FileUpload({
   uploadState,
   requireReview = false,
   onReviewChange,
+  children,
 }: FileUploadProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
+  const revisionTituloId = `${inputId}-revision`
   const inputRef = useRef<HTMLInputElement>(null)
   const dropzoneRef = useRef<HTMLDivElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -222,6 +230,7 @@ export function FileUpload({
           {error}
         </p>
       )}
+      {children}
       <ConfirmDialog
         cancelLabel="No, conservar archivo"
         confirmLabel="Sí, quitar archivo"
@@ -243,8 +252,16 @@ export function FileUpload({
       <div className={conRevision ? styles.rejilla : styles.columnaUnica}>
         {carga}
         {conRevision && (
-          <div className={styles.revision}>
-            <span className={styles.label}>Vista previa del documento</span>
+          <div aria-labelledby={revisionTituloId} className={styles.revision} role="group">
+            <span className={styles.label} id={revisionTituloId}>
+              Vista previa del documento
+            </span>
+            {/* Anuncia a los lectores de pantalla cuándo puede confirmarse la revisión. */}
+            <p aria-live="polite" className="sr-only">
+              {archivoEnRevision && revision.vistaPreviaLista && !revision.confirmado
+                ? 'Vista previa lista. Revise el documento y marque la confirmación para habilitar el envío.'
+                : ''}
+            </p>
             {archivoEnRevision ? (
               status !== 'cargando' &&
               (previewCerradaPara === archivoEnRevision ? (

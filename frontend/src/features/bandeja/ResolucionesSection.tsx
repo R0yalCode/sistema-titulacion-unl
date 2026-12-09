@@ -162,7 +162,7 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
         </div>
       </Modal>
 
-      <Modal onClose={cerrar} open={declaratoriaAbierta} title="Registrar declaratoria de aptitud">
+      <Modal onClose={cerrar} open={declaratoriaAbierta} size="xl" title="Registrar declaratoria de aptitud">
         <div className={styles.dialogo}>
           <FileUpload
             hint="Memorando firmado electrónicamente, en PDF de hasta 10 MB."
@@ -181,13 +181,15 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
               errorMessage: errorDelArchivo ? (error ?? undefined) : undefined,
               onRetry: () => void confirmarDeclaratoria(),
             }}
-          />
-          <Input
-            hint="Opcional: si lo deja vacío, el sistema asigna el número."
-            label="Número de memorando"
-            value={numeroMemorando}
-            onChange={(event) => setNumeroMemorando(event.target.value)}
-          />
+          >
+            {/* En la columna de carga: la de revisión queda para el memorando, el aviso y la casilla. */}
+            <Input
+              hint="Opcional: si lo deja vacío, el sistema asigna el número."
+              label="Número de memorando"
+              value={numeroMemorando}
+              onChange={(event) => setNumeroMemorando(event.target.value)}
+            />
+          </FileUpload>
           {/* Con el archivo enviado, el error se muestra en su tarjeta (con "Reintentar"). */}
           {error && !errorDelArchivo && <Alert variant="danger">{error}</Alert>}
           <div className={styles.botones}>

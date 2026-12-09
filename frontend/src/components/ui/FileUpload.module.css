@@ -21,6 +21,23 @@
 
 /* Dos columnas cuando hay espacio: carga a la izquierda (lo justo) y vista
    previa, aviso y confirmación a la derecha (lo amplio). */
+/* Contenedores estrechos (teléfonos, columnas angostas): zona de arrastre
+   más compacta y botón de selección a todo el ancho, fácil de pulsar. */
+@container (max-width: 30rem) {
+  .dropzone {
+    padding: var(--space-4);
+  }
+
+  .dropzone > button {
+    width: 100%;
+  }
+
+  .vacio,
+  .previaCerrada {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
 @container (min-width: 46rem) {
   .rejilla {
     grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr);

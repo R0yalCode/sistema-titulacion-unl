@@ -123,6 +123,14 @@
   }
 }
 
+/* Pantallas táctiles: controles del visor con un área de pulsación cómoda. */
+@media (pointer: coarse) {
+  .barra button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .visor,
   .esqueleto {
