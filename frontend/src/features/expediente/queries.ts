@@ -16,6 +16,7 @@ import {
   type EvaluarChecklistRequest,
   type SubsanacionResponse,
 } from '@/api/endpoints/checklist'
+import type { OpcionesSubida } from '@/api/client'
 import type { ApiRequestError } from '@/api/errors'
 import { BANDEJA_ESTUDIANTE_QUERY_KEY } from '@/features/dashboard'
 import { puedeVerChecklist } from './accionesPorRolEstado'
@@ -79,8 +80,8 @@ export function useEvaluarChecklist(expedienteId: string) {
 
 export function useSubsanarChecklist(expedienteId: string) {
   const queryClient = useQueryClient()
-  return useMutation<SubsanacionResponse, ApiRequestError, { id: string; archivo: File }>({
-    mutationFn: ({ id, archivo }) => subsanarChecklist(id, archivo),
+  return useMutation<SubsanacionResponse, ApiRequestError, { id: string; archivo: File } & OpcionesSubida>({
+    mutationFn: ({ id, archivo, onProgress }) => subsanarChecklist(id, archivo, { onProgress }),
     retry: false,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [CHECKLIST_QUERY_KEY, expedienteId] })

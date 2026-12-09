@@ -5,6 +5,7 @@ import {
   type DocumentoCargado,
   type PeticionSolicitada,
 } from '@/api/endpoints/peticiones'
+import type { OpcionesSubida } from '@/api/client'
 import type { ApiRequestError } from '@/api/errors'
 import { BANDEJA_ESTUDIANTE_QUERY_KEY } from '@/features/dashboard'
 import { EXPEDIENTE_DETALLE_QUERY_KEY } from '@/features/expediente'
@@ -30,8 +31,8 @@ export function useSolicitarEmision(expedienteId: string) {
 /** FE-T503: tras el 201 se invalida el detalle del expediente. */
 export function useCargarDocumento(expedienteId: string) {
   const invalidar = useInvalidarExpediente(expedienteId)
-  return useMutation<DocumentoCargado, ApiRequestError, { peticionId: string; archivo: File }>({
-    mutationFn: ({ peticionId, archivo }) => cargarDocumento(peticionId, archivo),
+  return useMutation<DocumentoCargado, ApiRequestError, { peticionId: string; archivo: File } & OpcionesSubida>({
+    mutationFn: ({ peticionId, archivo, onProgress }) => cargarDocumento(peticionId, archivo, { onProgress }),
     retry: false,
     onSuccess: invalidar,
   })

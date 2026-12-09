@@ -14,6 +14,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Textarea } from '@/components/ui/Textarea'
 import { describeAccionError } from '@/features/expediente'
 import { formatFecha } from '@/lib/dates'
+import { esperarConfirmacion, estadoSubida, useProgresoSubida } from '@/lib/subidas'
 import { checklistCompleto, puedeDeclararAptitud, puedeEmitirInforme } from './accionesResolucion'
 import { useEmitirInforme, useRegistrarDeclaratoria } from './resolucionesQueries'
 import styles from './ResolucionesSection.module.css'
@@ -41,6 +42,9 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
   const [fundamentacion, setFundamentacion] = useState('')
   const [declaratoriaAbierta, setDeclaratoriaAbierta] = useState(false)
   const [archivo, setArchivo] = useState<File | null>(null)
+  const [archivoEnviado, setArchivoEnviado] = useState<File | null>(null)
+  const [declaratoriaCompletada, setDeclaratoriaCompletada] = useState(false)
+  const progresoDeclaratoria = useProgresoSubida()
   const [numeroMemorando, setNumeroMemorando] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [resultado, setResultado] = useState<Resultado | null>(null)
@@ -49,6 +53,10 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
     setInformeAbierto(false)
     setDeclaratoriaAbierta(false)
     setError(null)
+    // El FileUpload se desmonta con el modal: el archivo elegido se descarta
+    // para no enviar uno que el usuario ya no ve al reabrirlo.
+    setArchivo(null)
+    setArchivoEnviado(null)
   }
 
   const mostrarInforme = puedeEmitirInforme(roles, estado)
@@ -57,6 +65,8 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
     return null
   }
   const informeHabilitado = checklistCompleto(checklistQuery.data)
+  // El error del servidor pertenece al memorando enviado, no a uno elegido después.
+  const errorDelArchivo = error !== null && archivo !== null && archivo === archivoEnviado
 
   async function confirmarInforme() {
     setError(null)
@@ -74,12 +84,23 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
   }
 
   async function confirmarDeclaratoria() {
-    if (!archivo) {
+    // Sin archivo o con un envío en curso no se envía nada (evita duplicados).
+    if (!archivo || declaratoriaMutation.isPending) {
       return
     }
     setError(null)
+    setArchivoEnviado(archivo)
+    progresoDeclaratoria.reiniciar()
     try {
-      const declaratoria = await declaratoriaMutation.mutateAsync({ archivo, numeroMemorando })
+      const declaratoria = await declaratoriaMutation.mutateAsync({
+        archivo,
+        numeroMemorando,
+        onProgress: progresoDeclaratoria.onProgress,
+      })
+      // Confirmación visible solo después del 201 real del servidor.
+      setDeclaratoriaCompletada(true)
+      await esperarConfirmacion()
+      setDeclaratoriaCompletada(false)
       cerrar()
       setResultado({
         titulo: 'Declaratoria de aptitud registrada',
@@ -142,8 +163,18 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
           <FileUpload
             hint="Memorando firmado electrónicamente, en PDF de hasta 10 MB."
             label="Memorando firmado"
+            onFileRemoved={() => setArchivo(null)}
             onFileSelected={setArchivo}
             onInvalidFile={() => setArchivo(null)}
+            uploadState={{
+              status: estadoSubida(
+                { isPending: declaratoriaMutation.isPending, isError: errorDelArchivo, isSuccess: false },
+                declaratoriaCompletada,
+              ),
+              percent: progresoDeclaratoria.percent,
+              errorMessage: errorDelArchivo ? (error ?? undefined) : undefined,
+              onRetry: () => void confirmarDeclaratoria(),
+            }}
           />
           <Input
             hint="Opcional: si lo deja vacío, el sistema asigna el número."
@@ -151,10 +182,11 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
             value={numeroMemorando}
             onChange={(event) => setNumeroMemorando(event.target.value)}
           />
-          {error && <Alert variant="danger">{error}</Alert>}
+          {/* Con el archivo enviado, el error se muestra en su tarjeta (con "Reintentar"). */}
+          {error && !errorDelArchivo && <Alert variant="danger">{error}</Alert>}
           <div className={styles.botones}>
             <Button
-              disabled={archivo === null}
+              disabled={archivo === null || declaratoriaCompletada}
               loading={declaratoriaMutation.isPending}
               onClick={() => void confirmarDeclaratoria()}
             >

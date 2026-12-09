@@ -264,4 +264,53 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
     await screen.findByText('Expediente en estado final')
     expect(screen.queryByRole('button', { name: 'Registrar declaratoria de aptitud' })).not.toBeInTheDocument()
   })
+
+  it('M4: un error de la declaratoria se muestra en la tarjeta del memorando y "Reintentar" reenvía', async () => {
+    const user = userEvent.setup()
+    servir('INFORME_EMITIDO')
+    let llamadas = 0
+    server.use(
+      http.post(DECLARATORIAS_URL, () => {
+        llamadas += 1
+        return llamadas === 1
+          ? HttpResponse.json({ detail: 'No se pudo conectar con el repositorio.' }, { status: 503 })
+          : HttpResponse.json(
+              { id: 'dec-2', numero_memorando: 'MEM-162-2026-008', fecha_declaratoria: '2026-11-12T10:00:00Z' },
+              { status: 201 },
+            )
+      }),
+    )
+    renderAs(['DECANO'])
+
+    await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
+    await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    const confirmar = within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })
+    await waitFor(() => expect(confirmar).toBeEnabled())
+    await user.click(confirmar)
+
+    const tarjeta = await within(dialogo).findByRole('group', { name: 'Archivo memorando.pdf' })
+    expect(await within(tarjeta).findByRole('alert')).toHaveTextContent('No se pudo conectar con el repositorio.')
+
+    await user.click(within(tarjeta).getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText(/Memorando MEM-162-2026-008/)).toBeInTheDocument()
+    expect(llamadas).toBe(2)
+  })
+
+  it('M4: al cerrar el modal se descarta el memorando elegido', async () => {
+    const user = userEvent.setup()
+    servir('INFORME_EMITIDO')
+    renderAs(['DECANO'])
+
+    await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
+    let dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
+    await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    await waitFor(() => expect(within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })).toBeEnabled())
+    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
+    dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
+    expect(within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })).toBeDisabled()
+  })
 })

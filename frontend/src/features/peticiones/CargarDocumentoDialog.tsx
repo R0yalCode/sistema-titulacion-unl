@@ -3,6 +3,7 @@ import type { PeticionInicializada } from '@/api/endpoints/expedientes'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { FileUpload } from '@/components/ui/FileUpload'
+import type { UploadStatus } from '@/components/ui/FileUploadProgress'
 import { Modal } from '@/components/ui/Modal'
 import styles from './PeticionDialog.module.css'
 
@@ -10,6 +11,10 @@ type CargarDocumentoDialogProps = {
   peticion: PeticionInicializada | null
   submitting: boolean
   error: string | null
+  /** Porcentaje real enviado (`null` = desconocido), desde `uploadWithProgress`. */
+  uploadPercent?: number | null
+  /** El servidor ya respondió 2xx: se muestra la confirmación antes de cerrar. */
+  completed?: boolean
   onClose: () => void
   onConfirm: (peticion: PeticionInicializada, archivo: File) => void
 }
@@ -17,11 +22,38 @@ type CargarDocumentoDialogProps = {
 /**
  * FE-T503: carga de un PDF validado en el cliente (`lib/files`: extensión,
  * MIME, tamaño ≤ 10 MB y magic bytes). Un archivo inválido nunca se envía.
- * El cliente usa `fetch`, que no expone el progreso de subida: se muestra el
- * estado "Subiendo…" del botón en lugar de un porcentaje inventado.
+ * El progreso mostrado es el real de `uploadWithProgress` (XMLHttpRequest);
+ * "completado" solo llega con la respuesta 201 del servidor.
  */
-export function CargarDocumentoDialog({ peticion, submitting, error, onClose, onConfirm }: CargarDocumentoDialogProps) {
+export function CargarDocumentoDialog({
+  peticion,
+  submitting,
+  error,
+  uploadPercent,
+  completed = false,
+  onClose,
+  onConfirm,
+}: CargarDocumentoDialogProps) {
   const [archivo, setArchivo] = useState<File | null>(null)
+  // El error del servidor pertenece al archivo enviado, no a uno elegido después.
+  const [enviado, setEnviado] = useState<File | null>(null)
+  const errorDelArchivo = error !== null && archivo !== null && archivo === enviado
+  let status: UploadStatus = 'pendiente'
+  if (submitting) {
+    status = 'cargando'
+  } else if (completed) {
+    status = 'completado'
+  } else if (errorDelArchivo) {
+    status = 'error'
+  }
+
+  function enviar() {
+    if (!peticion || !archivo || submitting) {
+      return
+    }
+    setEnviado(archivo)
+    onConfirm(peticion, archivo)
+  }
 
   return (
     <Modal onClose={onClose} open={peticion !== null} title="Cargar documento">
@@ -34,15 +66,23 @@ export function CargarDocumentoDialog({ peticion, submitting, error, onClose, on
           <FileUpload
             hint="Solo archivos PDF de hasta 10 MB."
             label="Documento PDF"
+            onFileRemoved={() => setArchivo(null)}
             onFileSelected={setArchivo}
             onInvalidFile={() => setArchivo(null)}
+            uploadState={{
+              status,
+              percent: uploadPercent,
+              errorMessage: errorDelArchivo ? (error ?? undefined) : undefined,
+              onRetry: enviar,
+            }}
           />
-          {error && <Alert variant="danger">{error}</Alert>}
+          {/* Con un archivo elegido, el error se muestra en su tarjeta (con "Reintentar"). */}
+          {error && !archivo && !enviado && <Alert variant="danger">{error}</Alert>}
           <div className={styles.actions}>
             <Button
-              disabled={archivo === null}
+              disabled={archivo === null || completed}
               loading={submitting}
-              onClick={() => archivo && onConfirm(peticion, archivo)}
+              onClick={enviar}
             >
               {submitting ? 'Subiendo…' : 'Cargar documento'}
             </Button>
