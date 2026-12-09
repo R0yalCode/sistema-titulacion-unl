@@ -1,10 +1,10 @@
 # REGLA GENERAL DE DISTRIBUCIÓN DEL TRABAJO, AUTORÍA Y COMMITS — SGT-SIAAF
 
-**Código:** RG-001  
-**Estado:** Regla general obligatoria  
-**Aplicación:** Todo el desarrollo del proyecto SGT-SIAAF  
-**Referencia:** DK-010 y convenciones de trabajo del repositorio.  
-**Vigencia:** desde el 2026-12-07, por decisión expresa del responsable del repositorio (R0yalCode).  
+**Código:** RG-001\
+**Estado:** Regla general obligatoria\
+**Aplicación:** Todo el desarrollo del proyecto SGT-SIAAF\
+**Referencia:** DK-010 y convenciones de trabajo del repositorio.\
+**Vigencia:** desde el 2026-12-07, por decisión expresa del responsable del repositorio (R0yalCode).\
 **Lectura automática:** `CLAUDE.md` importa este archivo (`@docs/normativa/REGLA_GENERAL_DISTRIBUCION_TRABAJO_Y_AUTORIA.md`), por lo que Claude Code lo carga al iniciar cada sesión en este repositorio. Ver el Anexo A.
 
 ## 1. Objetivo
@@ -254,7 +254,7 @@ Si la regla crece por encima del límite de la salida del hook, el script debe r
 
 | Punto | DK-010 / convenciones vigentes | RG-001 | Cómo se aplican juntas |
 |---|---|---|---|
-| Modalidad | Ordinaria por defecto; centralizada solo con autorización expresa por funcionalidad | Claude ejecuta y atribuye con `--author` (centralizada) | RG-001 es la autorización general y permanente del responsable para la modalidad centralizada en los **trabajos nuevos**. Una decisión expresa distinta para una fase concreta prevalece (§13); p. ej., la fase RR, declarada en modalidad ordinaria el 2026-12-07, sigue así salvo que el responsable la cambie. |
+| Modalidad | Ordinaria por defecto; centralizada solo con autorización expresa por funcionalidad | Claude ejecuta y atribuye con `--author` (centralizada) | RG-001 es la autorización general y permanente del responsable para la modalidad centralizada en los **trabajos nuevos**. Una decisión expresa distinta para una fase concreta prevalece (§13); p. ej., la fase RR (retirada de `RESPONSABLE_DEPENDENCIA`, DK-015) se planificó el 2026-12-07 en modalidad ordinaria, pero ese mismo día el responsable ordenó expresamente ejecutarla en **modalidad centralizada**: Claude Code implementó las tareas, cada commit lleva `--author` del integrante asignado y R0yalCode es el committer (bitácora `SIAAF-KNOWLEDGE/09-SESSION-LOGS/2026/2026-12-07-retirada-responsable-dependencia.md`). |
 | Asignación | La asignación expresa por R0yalCode autoriza el `--author` (enmienda 2026-11-12) | Claude presenta la distribución antes de modificar archivos (§2.7, §11) | La matriz de §11 es la propuesta; pasa a asignada cuando R0yalCode la aprueba. Sin aprobación no se implementa ni se atribuye. |
 | Identidades | Tabla exacta de integrantes | §3, §7 | Se usan solo las identidades de la tabla de `CLAUDE.md`. |
 | Committer | R0yalCode; sin cambiar la configuración Git | §7 y §7.1 | Idéntico. |
