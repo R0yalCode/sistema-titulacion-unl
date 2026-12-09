@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Textarea } from '@/components/ui/Textarea'
 import { presentApiError } from '@/lib/apiErrorPresentation'
+import { puedeEnviarseDocumento } from '@/lib/revisionDocumento'
 import { estadoSubida, useProgresoSubida } from '@/lib/subidas'
 import { puedeEvaluarItem, puedeSubsanarItem, puedeVerChecklist } from './accionesPorRolEstado'
 import { describeAccionError } from './errors'
@@ -92,6 +93,9 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
   const subsanarMutation = useSubsanarChecklist(expedienteId)
   const progresoSubsanacion = useProgresoSubida()
   const [archivoSubsanacion, setArchivoSubsanacion] = useState<File | null>(null)
+  // Archivo elegido y archivo revisado/confirmado (mismo objeto File).
+  const [archivoElegido, setArchivoElegido] = useState<File | null>(null)
+  const [archivoConfirmado, setArchivoConfirmado] = useState<File | null>(null)
   const { confirm, dialog } = useConfirm()
 
   const puedeEvaluar = puedeEvaluarItem(roles, estadoExpediente, item.estado_verificacion)
@@ -132,10 +136,11 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
     }
   }
 
-  // La subsanación se envía al elegir el archivo; su error se muestra en la
-  // tarjeta del archivo, con "Reintentar" (mismo archivo) y "Quitar archivo".
-  async function handleSubsanar(archivo: File) {
-    if (subsanarMutation.isPending) {
+  // La subsanación se envía con "Enviar subsanación", solo tras revisar y
+  // confirmar el archivo; su error se muestra en la tarjeta del archivo, con
+  // "Reintentar" (mismo archivo) y "Quitar archivo".
+  async function handleSubsanar(archivo: File | null) {
+    if (subsanarMutation.isPending || !puedeEnviarseDocumento(archivo, archivoConfirmado)) {
       return
     }
     setError(null)
@@ -148,10 +153,21 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
     }
   }
 
-  function descartarSubsanacion() {
+  function elegirArchivo(archivo: File | null) {
+    setArchivoElegido(archivo)
+    // Un resultado anterior no se aplica a un archivo nuevo.
     setArchivoSubsanacion(null)
     subsanarMutation.reset()
   }
+
+  function descartarSubsanacion() {
+    elegirArchivo(null)
+  }
+
+  const puedeEnviarSubsanacion =
+    puedeEnviarseDocumento(archivoElegido, archivoConfirmado) &&
+    !subsanarMutation.isPending &&
+    !subsanarMutation.isSuccess
 
   return (
     <li className={`${styles.item} ${item.estado_verificacion === 'OBSERVADO' ? styles.observado : ''}`}>
@@ -198,7 +214,10 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
           hint="PDF, máximo 10 MB."
           label="Subsanar con un nuevo documento"
           onFileRemoved={descartarSubsanacion}
-          onFileSelected={(file) => void handleSubsanar(file)}
+          onFileSelected={elegirArchivo}
+          onInvalidFile={() => elegirArchivo(null)}
+          onReviewChange={setArchivoConfirmado}
+          requireReview
           uploadState={{
             status: estadoSubida(subsanarMutation),
             percent: progresoSubsanacion.percent,
@@ -206,6 +225,19 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
             onRetry: archivoSubsanacion ? () => void handleSubsanar(archivoSubsanacion) : undefined,
           }}
         />
+      )}
+
+      {puedeSubsanar && archivoElegido && (
+        <div className={styles.actions}>
+          <Button
+            disabled={!puedeEnviarSubsanacion}
+            loading={subsanarMutation.isPending}
+            onClick={() => void handleSubsanar(archivoElegido)}
+            size="sm"
+          >
+            {subsanarMutation.isPending ? 'Enviando…' : 'Enviar subsanación'}
+          </Button>
+        </div>
       )}
     </li>
   )

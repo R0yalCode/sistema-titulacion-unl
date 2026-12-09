@@ -8,6 +8,7 @@ import type { ChecklistItem } from '@/api/endpoints/checklist'
 import { ApiRequestError } from '@/api/errors'
 import { fixtureChecklist } from '@/mocks/fixtures'
 import { server } from '@/test/server'
+import { confirmarRevision } from '@/test/revision'
 import { ChecklistSection } from './ChecklistSection'
 
 type Query = UseQueryResult<ChecklistItem[], ApiRequestError>
@@ -89,7 +90,7 @@ describe('ChecklistSection', () => {
       return new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31])], nombre, { type: 'application/pdf' })
     }
 
-    it('sube al elegir el archivo, muestra el progreso y confirma solo con el 201', async () => {
+    it('sube tras revisar y confirmar, muestra el progreso y confirma solo con el 201', async () => {
       const user = userEvent.setup()
       server.use(
         http.post(SUBSANAR_URL, async () => {
@@ -100,6 +101,8 @@ describe('ChecklistSection', () => {
       const { container } = renderObservado()
 
       await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('subsanacion.pdf'))
+      await confirmarRevision(user, document.body)
+      await user.click(screen.getByRole('button', { name: 'Enviar subsanación' }))
 
       const tarjeta = await screen.findByRole('group', { name: 'Archivo subsanacion.pdf' })
       expect(await within(tarjeta).findByRole('progressbar')).toBeInTheDocument()
@@ -121,6 +124,8 @@ describe('ChecklistSection', () => {
       const { container } = renderObservado()
 
       await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('subsanacion.pdf'))
+      await confirmarRevision(user, document.body)
+      await user.click(screen.getByRole('button', { name: 'Enviar subsanación' }))
       const tarjeta = await screen.findByRole('group', { name: 'Archivo subsanacion.pdf' })
       expect(await within(tarjeta).findByText('No se pudo subir')).toBeInTheDocument()
       expect(within(tarjeta).getByRole('alert')).not.toBeEmptyDOMElement()
@@ -137,6 +142,8 @@ describe('ChecklistSection', () => {
       const { container } = renderObservado()
 
       await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('subsanacion.pdf'))
+      await confirmarRevision(user, document.body)
+      await user.click(screen.getByRole('button', { name: 'Enviar subsanación' }))
       const tarjeta = await screen.findByRole('group', { name: 'Archivo subsanacion.pdf' })
       await within(tarjeta).findByText('No se pudo subir')
 
@@ -146,6 +153,29 @@ describe('ChecklistSection', () => {
 
       await waitFor(() => expect(screen.queryByText('subsanacion.pdf')).not.toBeInTheDocument())
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('P4: elegir el archivo ya no lo envía; sin confirmación "Enviar subsanación" sigue bloqueado', async () => {
+      const user = userEvent.setup()
+      let llamadas = 0
+      server.use(
+        http.post(SUBSANAR_URL, () => {
+          llamadas += 1
+          return HttpResponse.json({ id: 'doc-9', version: 2, es_vigente: true }, { status: 201 })
+        }),
+      )
+      const { container } = renderObservado()
+
+      await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('subsanacion.pdf'))
+      expect(await screen.findByRole('region', { name: /Vista previa: subsanacion\.pdf/ })).toBeInTheDocument()
+      const enviar = screen.getByRole('button', { name: 'Enviar subsanación' })
+      expect(enviar).toBeDisabled()
+      expect(llamadas).toBe(0)
+
+      await confirmarRevision(user)
+      await waitFor(() => expect(enviar).toBeEnabled())
+      await user.click(enviar)
+      await waitFor(() => expect(llamadas).toBe(1))
     })
   })
 })

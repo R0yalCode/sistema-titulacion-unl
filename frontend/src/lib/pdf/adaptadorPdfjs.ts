@@ -13,10 +13,21 @@ import {
   type PDFDocumentProxy,
   type RenderTask,
 } from 'pdfjs-dist'
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+// Vite empaqueta el worker como un recurso .js propio del sitio: servido con
+// MIME de JavaScript (un .mjs llega como application/octet-stream con el
+// mime.types de nginx 1.24 y el navegador rechaza el worker de módulo).
+import PdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker'
 import type { AdaptadorPdf, DocumentoPdf } from './motorPdf'
 
-GlobalWorkerOptions.workerSrc = workerUrl
+let puerto: Worker | null = null
+
+/** Un único worker, creado al abrir la primera vista previa y reutilizado. */
+function asegurarWorker(): void {
+  if (!puerto) {
+    puerto = new PdfWorker()
+    GlobalWorkerOptions.workerPort = puerto
+  }
+}
 
 function envolver(pdf: PDFDocumentProxy, destruirTarea: () => Promise<void>): DocumentoPdf {
   return {
@@ -54,6 +65,7 @@ function envolver(pdf: PDFDocumentProxy, destruirTarea: () => Promise<void>): Do
 
 export const adaptadorPdfjs: AdaptadorPdf = {
   async abrir(datos) {
+    asegurarWorker()
     const tarea = getDocument({
       data: datos,
       enableXfa: false,

@@ -10,6 +10,7 @@ import type { ChecklistItem } from '@/api/endpoints/checklist'
 import { ToastProvider } from '@/components/feedback/ToastProvider'
 import { fixtureChecklist, fixtureExpedienteDetalle } from '@/mocks/fixtures'
 import { server } from '@/test/server'
+import { confirmarRevision } from '@/test/revision'
 import { checklistCompleto, puedeDeclararAptitud, puedeEmitirInforme } from './accionesResolucion'
 import DetalleFuncionarioPage from './DetalleFuncionarioPage'
 import { BANDEJA_OPERATIVA_QUERY_KEY } from './queries'
@@ -194,6 +195,7 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
     expect(confirmar).toBeDisabled()
     const archivo = makePdf('memorando.pdf')
     await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, archivo)
+    await confirmarRevision(user, dialogo)
     await user.type(within(dialogo).getByLabelText('Número de memorando'), 'MEM-162-2026-007')
     await waitFor(() => expect(confirmar).toBeEnabled())
     await user.click(confirmar)
@@ -220,6 +222,7 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
     await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
     await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    await confirmarRevision(user, dialogo)
     const confirmar = within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })
     await waitFor(() => expect(confirmar).toBeEnabled())
     await user.click(confirmar)
@@ -285,6 +288,7 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
     await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
     const dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
     await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    await confirmarRevision(user, dialogo)
     const confirmar = within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })
     await waitFor(() => expect(confirmar).toBeEnabled())
     await user.click(confirmar)
@@ -306,6 +310,7 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
     await user.click(await screen.findByRole('button', { name: 'Registrar declaratoria de aptitud' }))
     let dialogo = await screen.findByRole('dialog', { name: 'Registrar declaratoria de aptitud' })
     await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('memorando.pdf'))
+    await confirmarRevision(user, dialogo)
     await waitFor(() => expect(within(dialogo).getByRole('button', { name: 'Confirmar declaratoria' })).toBeEnabled())
     await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
 
