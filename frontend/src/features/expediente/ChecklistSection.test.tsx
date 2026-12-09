@@ -148,6 +148,7 @@ describe('ChecklistSection', () => {
       await within(tarjeta).findByText('No se pudo subir')
 
       await user.click(within(tarjeta).getByRole('button', { name: 'Quitar archivo' }))
+      await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
       const tiras = screen.getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
       tiras[tiras.length - 1]?.dispatchEvent(new Event('animationend'))
 

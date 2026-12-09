@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } 
 import { validatePdfFile } from '@/lib/files'
 import { useRevisionDocumento } from '@/lib/revisionDocumento'
 import { Button } from './Button'
+import { ConfirmDialog } from './ConfirmDialog'
 import { ConfirmacionRevision } from './ConfirmacionRevision'
 import { FileShredder } from './FileShredder'
 import { FileTypeIcon } from './FileTypeIcon'
@@ -62,6 +63,8 @@ export function FileUpload({
   const [error, setError] = useState<string | null>(null)
   const [isDragOver, setIsDragOver] = useState(false)
   const [removing, setRemoving] = useState(false)
+  // Diálogo "¿Desea quitar este archivo?" abierto: nada se retira sin el "Sí".
+  const [confirmandoQuitar, setConfirmandoQuitar] = useState(false)
   const focusAfterRemove = useRef(false)
   // Vista previa abierta por defecto para cada archivo nuevo; se recuerda si se cerró.
   const [previewCerradaPara, setPreviewCerradaPara] = useState<File | null>(null)
@@ -117,10 +120,20 @@ export function FileUpload({
   }
 
   function handleRemove() {
-    // Un solo borrado a la vez: los clics repetidos se ignoran.
+    // "Quitar archivo" solo abre la confirmación; los clics repetidos se ignoran.
     if (removing || !canRemove) {
       return
     }
+    setConfirmandoQuitar(true)
+  }
+
+  function confirmarQuitar() {
+    setConfirmandoQuitar(false)
+    // El estado pudo cambiar con el diálogo abierto (p. ej. envío en curso).
+    if (removing || !canRemove) {
+      return
+    }
+    // Tras el "Sí": trituradora y, al terminar, el archivo sale del formulario.
     setRemoving(true)
   }
 
@@ -209,6 +222,17 @@ export function FileUpload({
           {error}
         </p>
       )}
+      <ConfirmDialog
+        cancelLabel="No, conservar archivo"
+        confirmLabel="Sí, quitar archivo"
+        description="El documento seleccionado se retirará del formulario y tendrá que cargarlo nuevamente si desea continuar."
+        neutralCancel
+        onCancel={() => setConfirmandoQuitar(false)}
+        onConfirm={confirmarQuitar}
+        open={confirmandoQuitar && Boolean(selectedFile)}
+        title="¿Desea quitar este archivo?"
+        tone="danger"
+      />
     </div>
   )
 

@@ -398,6 +398,9 @@ describe('PeticionesPage (V-05)', () => {
       const { dialogo, enviar } = await elegirArchivo(user, 'descartar.pdf')
 
       await user.click(within(dialogo).getByRole('button', { name: 'Quitar archivo' }))
+      // La confirmación se apila sobre el modal de carga; "Sí" inicia la trituradora.
+      await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
+      expect(screen.getByRole('dialog', { name: 'Cargar documento' })).toBeInTheDocument()
       const trituradora = within(dialogo).getByTestId('file-shredder')
       const tiras = trituradora.querySelectorAll('span[class*="strip"]')
       fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)

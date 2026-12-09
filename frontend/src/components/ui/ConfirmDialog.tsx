@@ -12,6 +12,8 @@ export type ConfirmOptions = {
   cancelLabel?: string
   /** `danger` para operaciones destructivas o irreversibles. */
   tone?: ConfirmTone
+  /** Botón de cancelar en gris neutro (la opción segura, sin color de marca). */
+  neutralCancel?: boolean
 }
 
 type ConfirmDialogProps = ConfirmOptions & {
@@ -34,6 +36,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
   tone = 'primary',
+  neutralCancel = false,
   busy = false,
   onConfirm,
   onCancel,
@@ -49,7 +52,12 @@ export function ConfirmDialog({
       onClose={busy ? () => undefined : onCancel}
     >
       <div className={styles.actions}>
-        <Button disabled={busy} variant="secondary" onClick={onCancel}>
+        <Button
+          className={neutralCancel ? styles.cancelarNeutro : undefined}
+          disabled={busy}
+          variant="secondary"
+          onClick={onCancel}
+        >
           {cancelLabel}
         </Button>
         <Button loading={busy} variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>

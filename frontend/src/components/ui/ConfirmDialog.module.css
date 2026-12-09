@@ -6,6 +6,19 @@
   margin-top: var(--space-6);
 }
 
+/* Cancelar neutro: gris, sin el realce azul de la variante secundaria. */
+.cancelarNeutro {
+  border-color: var(--color-neutral-border);
+  background: var(--color-neutral-bg);
+  color: var(--color-text-strong);
+}
+
+.cancelarNeutro:hover:not(:disabled) {
+  border-color: var(--color-neutral-solid);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-strong);
+}
+
 @media (max-width: 480px) {
   .actions {
     flex-direction: column-reverse;
