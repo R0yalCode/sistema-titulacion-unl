@@ -1,7 +1,57 @@
+/* Contenedor de consulta: la disposición depende del ancho disponible (modal
+   amplio, sección de expediente o teléfono), no del ancho de la ventana. */
 .field {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
+}
+
+.conRevision {
+  container-type: inline-size;
+}
+
+/* Una columna por defecto (carga y, debajo, la revisión). */
+.rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* Dos columnas cuando hay espacio: carga a la izquierda (lo justo) y vista
+   previa, aviso y confirmación a la derecha (lo amplio). */
+@container (min-width: 46rem) {
+  .rejilla {
+    grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+  }
+
+  .revision {
+    /* Visor amplio, pero con aviso y casilla dentro de la vista. */
+    --pdf-lienzo-max: clamp(280px, 52dvh, 680px);
+    --pdf-lienzo-min: clamp(260px, 40dvh, 520px);
+  }
+}
+
+.columnaUnica {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.carga {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.revision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .label {
@@ -41,12 +91,39 @@
   color: var(--color-danger-text);
 }
 
-.revision {
+/* Estado vacío de la columna de revisión: sin vista previa ficticia. */
+.vacio,
+.previaCerrada {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--pdf-lienzo-min, 180px);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  text-align: center;
 }
 
-.verPrevia {
-  align-self: flex-start;
+.vacio p,
+.previaCerrada p {
+  margin: 0;
+}
+
+.vacioIcono {
+  opacity: 0.55;
+}
+
+.vacioTitulo {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.vacioTexto {
+  max-width: 32ch;
+  font-size: var(--text-xs);
 }

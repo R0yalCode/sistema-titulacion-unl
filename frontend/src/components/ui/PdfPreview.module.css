@@ -69,8 +69,9 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  max-height: min(60vh, 560px);
-  min-height: 220px;
+  /* El contenedor puede fijar la altura (columna de revisión, FileUpload). */
+  max-height: var(--pdf-lienzo-max, min(60vh, 560px));
+  min-height: var(--pdf-lienzo-min, 220px);
   overflow: auto;
   padding: var(--space-3);
   background: var(--color-surface-sunken);

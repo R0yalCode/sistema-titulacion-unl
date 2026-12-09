@@ -4,6 +4,7 @@ import { useRevisionDocumento } from '@/lib/revisionDocumento'
 import { Button } from './Button'
 import { ConfirmacionRevision } from './ConfirmacionRevision'
 import { FileShredder } from './FileShredder'
+import { FileTypeIcon } from './FileTypeIcon'
 import { FileUploadProgress, type UploadStatus } from './FileUploadProgress'
 import { PdfPreview } from './PdfPreview'
 import styles from './FileUpload.module.css'
@@ -139,8 +140,14 @@ export function FileUpload({
     }
   }, [removing])
 
-  return (
-    <div className={styles.field}>
+  // Con revisión obligatoria, la carga y la revisión se disponen en dos
+  // columnas (una sola en anchos estrechos). Tras la respuesta 2xx del
+  // servidor ya no hay nada que revisar: queda solo la columna de carga.
+  const conRevision = requireReview && status !== 'completado'
+  const archivoEnRevision = selectedFile && !error && !removing ? selectedFile : null
+
+  const carga = (
+    <div className={styles.carga}>
       <span className={styles.label} id={`${inputId}-label`}>
         {label}
       </span>
@@ -197,48 +204,69 @@ export function FileUpload({
             status={status}
           />
         ))}
-      {requireReview && selectedFile && !error && !removing && status !== 'completado' && (
-        <div className={styles.revision}>
-          {status !== 'cargando' &&
-            (previewCerradaPara === selectedFile ? (
-              <Button
-                className={styles.verPrevia}
-                onClick={() => setPreviewCerradaPara(null)}
-                size="sm"
-                variant="secondary"
-              >
-                Ver vista previa
-              </Button>
-            ) : (
-              <PdfPreview
-                file={selectedFile}
-                onClose={() => setPreviewCerradaPara(selectedFile)}
-                onEstadoChange={(estado) => {
-                  // Reabrir la vista previa no anula una revisión ya hecha;
-                  // un fallo del visor sí.
-                  if (estado !== 'cargando') {
-                    revision.registrarVistaPrevia(selectedFile, estado)
-                  }
-                }}
-              />
-            ))}
-          <ConfirmacionRevision
-            checked={revision.confirmado}
-            disabled={busy || !revision.vistaPreviaLista}
-            motivoDeshabilitado={
-              busy
-                ? 'El documento se está enviando.'
-                : 'Disponible cuando la vista previa del documento se muestre correctamente.'
-            }
-            onChange={revision.confirmar}
-          />
-        </div>
-      )}
       {error && (
         <p className={styles.error} id={errorId} role="alert">
           {error}
         </p>
       )}
+    </div>
+  )
+
+  // Estructura estable (misma jerarquía con y sin revisión): cambiar de
+  // disposición no debe volver a montar la tarjeta del archivo.
+  return (
+    <div className={[styles.field, requireReview && styles.conRevision].filter(Boolean).join(' ')}>
+      <div className={conRevision ? styles.rejilla : styles.columnaUnica}>
+        {carga}
+        {conRevision && (
+          <div className={styles.revision}>
+            <span className={styles.label}>Vista previa del documento</span>
+            {archivoEnRevision ? (
+              status !== 'cargando' &&
+              (previewCerradaPara === archivoEnRevision ? (
+                <div className={styles.previaCerrada}>
+                  <p>La vista previa está cerrada.</p>
+                  <Button onClick={() => setPreviewCerradaPara(null)} size="sm" variant="secondary">
+                    Ver vista previa
+                  </Button>
+                </div>
+              ) : (
+                <PdfPreview
+                  file={archivoEnRevision}
+                  onClose={() => setPreviewCerradaPara(archivoEnRevision)}
+                  onEstadoChange={(estado) => {
+                    // Reabrir la vista previa no anula una revisión ya hecha;
+                    // un fallo del visor sí.
+                    if (estado !== 'cargando') {
+                      revision.registrarVistaPrevia(archivoEnRevision, estado)
+                    }
+                  }}
+                />
+              ))
+            ) : (
+              <div className={styles.vacio}>
+                <FileTypeIcon className={styles.vacioIcono} fileName="documento.pdf" size={56} />
+                <p className={styles.vacioTitulo}>Todavía no ha seleccionado un documento</p>
+                <p className={styles.vacioTexto}>
+                  La vista previa aparecerá aquí cuando elija un PDF válido.
+                </p>
+              </div>
+            )}
+            <ConfirmacionRevision
+              checked={revision.confirmado}
+              disabled={busy || !revision.vistaPreviaLista}
+              motivoDeshabilitado={
+                busy
+                  ? 'El documento se está enviando.'
+                  : archivoEnRevision
+                    ? 'Disponible cuando la vista previa del documento se muestre correctamente.'
+                    : 'Seleccione un documento PDF para habilitar la confirmación.'
+              }
+              onChange={revision.confirmar}
+            />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

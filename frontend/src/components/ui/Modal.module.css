@@ -38,6 +38,11 @@
   max-width: 760px;
 }
 
+/* Formularios con revisión de documentos: carga y vista previa lado a lado. */
+.xl {
+  max-width: 1120px;
+}
+
 .dialog:focus-visible {
   outline: none;
 }

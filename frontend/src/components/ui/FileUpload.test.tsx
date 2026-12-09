@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { describe, expect, it, vi } from 'vitest'
@@ -197,6 +197,41 @@ describe('FileUpload', () => {
       await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf(nombre))
     }
 
+    it('sin archivo: carga a un lado y, en la columna de revisión, un estado vacío sin vista previa ficticia', () => {
+      const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} requireReview />)
+
+      const rejilla = container.querySelector('[class*="rejilla"]') as HTMLElement
+      const [columnaCarga, columnaRevision] = Array.from(rejilla.children) as HTMLElement[]
+      expect(within(columnaCarga as HTMLElement).getByRole('button', { name: 'Seleccionar archivo' })).toBeInTheDocument()
+      expect(within(columnaRevision as HTMLElement).getByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: /Vista previa/ })).not.toBeInTheDocument()
+      // Aviso y casilla visibles desde el principio, sin marcar y bloqueados.
+      expect(within(columnaRevision as HTMLElement).getByText(/Una vez enviado, el documento no podrá retirarse/)).toBeInTheDocument()
+      expect(casilla()).not.toBeChecked()
+      expect(casilla()).toBeDisabled()
+    })
+
+    it('con un PDF válido la vista previa ocupa la columna derecha y el aviso queda justo debajo del visor', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} requireReview />)
+      await elegir(user, container, 'acta.pdf')
+
+      const rejilla = container.querySelector('[class*="rejilla"]') as HTMLElement
+      const columnaRevision = rejilla.children[1] as HTMLElement
+      const visor = await within(columnaRevision).findByRole('region', { name: /Vista previa: acta\.pdf/ })
+      const bloqueVisor = visor.closest('[class*="visor"]') as HTMLElement
+      // Orden en la columna: título, visor y, a continuación, aviso + casilla.
+      expect(bloqueVisor.nextElementSibling).toHaveTextContent('IMPORTANTE:')
+      expect(bloqueVisor.nextElementSibling).toContainElement(casilla())
+      expect(within(rejilla.children[0] as HTMLElement).getByText(/acta\.pdf/)).toBeInTheDocument()
+    })
+
+    it('sin requireReview conserva una sola columna, sin aviso ni casilla', () => {
+      const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} />)
+      expect(container.querySelector('[class*="rejilla"]')).toBeNull()
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    })
+
     it('muestra la vista previa local y el aviso; la casilla espera a que la vista previa esté lista', async () => {
       const user = userEvent.setup()
       const onReviewChange = vi.fn()
@@ -276,7 +311,11 @@ describe('FileUpload', () => {
       const tiras = screen.getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
       fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)
 
-      await waitFor(() => expect(screen.queryByRole('checkbox')).not.toBeInTheDocument())
+      // El aviso y la casilla siguen a la vista, sin marcar y bloqueados hasta elegir otro PDF.
+      expect(await screen.findByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+      expect(casilla()).not.toBeChecked()
+      expect(casilla()).toBeDisabled()
+      expect(casilla()).toHaveAccessibleDescription('Seleccione un documento PDF para habilitar la confirmación.')
       expect(onReviewChange).toHaveBeenLastCalledWith(null)
     })
 

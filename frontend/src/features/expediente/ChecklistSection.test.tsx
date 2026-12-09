@@ -152,7 +152,9 @@ describe('ChecklistSection', () => {
       tiras[tiras.length - 1]?.dispatchEvent(new Event('animationend'))
 
       await waitFor(() => expect(screen.queryByText('subsanacion.pdf')).not.toBeInTheDocument())
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      // Solo queda el aviso institucional, siempre visible en la columna de revisión.
+      expect(screen.queryByText('Error.')).not.toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('IMPORTANTE:')
     })
 
     it('P4: elegir el archivo ya no lo envía; sin confirmación "Enviar subsanación" sigue bloqueado', async () => {

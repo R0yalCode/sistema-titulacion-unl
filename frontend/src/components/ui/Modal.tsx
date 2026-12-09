@@ -11,8 +11,11 @@ export type ModalProps = {
   children: ReactNode
   /** Texto de apoyo bajo el título; se asocia con `aria-describedby`. */
   description?: string
-  /** Ancho máximo: `sm` para confirmaciones, `md` (por defecto) para formularios. */
-  size?: 'sm' | 'md' | 'lg'
+  /**
+   * Ancho máximo: `sm` para confirmaciones, `md` (por defecto) para
+   * formularios, `xl` para formularios con revisión de documentos.
+   */
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   /** Rol ARIA: `alertdialog` para confirmaciones que requieren respuesta. */
   role?: 'dialog' | 'alertdialog'
   /** Oculta el botón de cierre (p. ej. mientras se procesa una operación). */
