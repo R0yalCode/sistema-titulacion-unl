@@ -10,6 +10,10 @@ last_verified: 2026-12-03
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
 
+## Correcciones de RG-001 del 2026-12-08
+
+Correcciones documentales tras integrar RG-001, en modalidad centralizada: T1 cabecera sin espacios finales (JJOC3S `512f8eb`), T2 modalidad real de la fase RR en el Anexo A.2 (7777-C `02d4eab`), T3 estado de `RESPONSABLE_DEPENDENCIA` en `CLAUDE.md` (Dan1el17 `476a656`) y T4 plan y bitácora (JuanCalopinoo). Detalle: `docs/normativa/PLAN_CORRECCIONES_RG001_DK010.md` y [[2026-12-08-correcciones-rg001]].
+
 ## Fase RR del 2026-12-07 (retirada de `RESPONSABLE_DEPENDENCIA`, DK-015)
 
 Retirada del rol del MVP y aplicación de DEC-02, Opción A, ejecutada en modalidad centralizada (`--author` del integrante asignado; R0yalCode committer). Integradas en `develop`: A (RR-1 R0yalCode `e750d7f` + RR-2 JuanCalopinoo `6af0145`, merge `dc01db6`), B (RR-4 Dan1el17 `73aa297`, `29515ce`, merge `bd97073`), C (RR-3 7777-C `a4eb2b2`, merge `24b05a1`) y D (RR-5 JJOC3S `91cd122`, merge `5813a5d`); E (RR-0 + RR-6) es la rama de documentación. Pendientes: operaciones O1–O8 en `:8000` (respaldo de los 37 PDF de prueba, baja lógica de las 11 cuentas con manifiesto y `migrate`) y limpieza de ramas. Detalle: `docs/auditorias/PLAN_EJECUCION_RR_DK010.md` y [[2026-12-07-retirada-responsable-dependencia]].
