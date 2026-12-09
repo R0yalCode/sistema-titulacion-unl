@@ -210,34 +210,34 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
       )}
 
       {puedeSubsanar && (
-        <FileUpload
-          hint="PDF, máximo 10 MB."
-          label="Subsanar con un nuevo documento"
-          onFileRemoved={descartarSubsanacion}
-          onFileSelected={elegirArchivo}
-          onInvalidFile={() => elegirArchivo(null)}
-          onReviewChange={setArchivoConfirmado}
-          requireReview
-          uploadState={{
-            status: estadoSubida(subsanarMutation),
-            percent: progresoSubsanacion.percent,
-            errorMessage: subsanarMutation.error ? describeAccionError(subsanarMutation.error) : undefined,
-            onRetry: archivoSubsanacion ? () => void handleSubsanar(archivoSubsanacion) : undefined,
-          }}
-        />
-      )}
-
-      {puedeSubsanar && archivoElegido && (
-        <div className={styles.actions}>
-          <Button
-            disabled={!puedeEnviarSubsanacion}
-            loading={subsanarMutation.isPending}
-            onClick={() => void handleSubsanar(archivoElegido)}
-            size="sm"
-          >
-            {subsanarMutation.isPending ? 'Enviando…' : 'Enviar subsanación'}
-          </Button>
-        </div>
+        <section aria-label={`Subsanación: ${item.requisito_nombre}`} className={styles.subsanacion}>
+          <FileUpload
+            hint="PDF, máximo 10 MB."
+            label="Subsanar con un nuevo documento"
+            onFileRemoved={descartarSubsanacion}
+            onFileSelected={elegirArchivo}
+            onInvalidFile={() => elegirArchivo(null)}
+            onReviewChange={setArchivoConfirmado}
+            requireReview
+            uploadState={{
+              status: estadoSubida(subsanarMutation),
+              percent: progresoSubsanacion.percent,
+              errorMessage: subsanarMutation.error ? describeAccionError(subsanarMutation.error) : undefined,
+              onRetry: archivoSubsanacion ? () => void handleSubsanar(archivoSubsanacion) : undefined,
+            }}
+          />
+          {/* Siempre visible, bajo la confirmación: bloqueado hasta revisar y confirmar el PDF elegido. */}
+          <div className={styles.envio}>
+            <Button
+              disabled={!puedeEnviarSubsanacion}
+              loading={subsanarMutation.isPending}
+              onClick={() => void handleSubsanar(archivoElegido)}
+              size="sm"
+            >
+              {subsanarMutation.isPending ? 'Enviando…' : 'Enviar subsanación'}
+            </Button>
+          </div>
+        </section>
       )}
     </li>
   )
