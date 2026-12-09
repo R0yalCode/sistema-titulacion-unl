@@ -25,6 +25,12 @@ export type PdfPreviewProps = {
 export const ZOOM_MIN = 0.5
 export const ZOOM_MAX = 3
 export const ZOOM_PASO = 0.25
+/**
+ * "Ajustar al ancho" puede bajar del 50 % en contenedores muy estrechos
+ * (teléfonos) para no forzar un desplazamiento horizontal. El zoom manual
+ * sigue acotado entre ZOOM_MIN y ZOOM_MAX.
+ */
+export const ZOOM_AJUSTE_MIN = 0.25
 
 function acotar(escala: number): number {
   return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(escala * 100) / 100))
@@ -104,7 +110,13 @@ export function PdfPreview({
     }
     const { ancho } = await documento.tamanioPagina(pagina)
     const disponible = (lienzoRef.current?.clientWidth ?? 0) - 24
-    setEscala(disponible > 0 && ancho > 0 ? acotar(disponible / ancho) : 1)
+    if (!(disponible > 0 && ancho > 0)) {
+      setEscala(1)
+      return
+    }
+    // Redondeo hacia abajo: la página nunca supera el ancho disponible.
+    const ajuste = Math.floor((disponible / ancho) * 100) / 100
+    setEscala(Math.min(ZOOM_MAX, Math.max(ZOOM_AJUSTE_MIN, ajuste)))
   }, [documento, ajustar, pagina])
 
   useEffect(() => {

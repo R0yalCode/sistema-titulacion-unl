@@ -293,18 +293,21 @@ export function FileUpload({
                 </p>
               </div>
             )}
-            <ConfirmacionRevision
-              checked={revision.confirmado}
-              disabled={busy || !revision.vistaPreviaLista}
-              motivoDeshabilitado={
-                busy
-                  ? 'El documento se está enviando.'
-                  : archivoEnRevision
-                    ? 'Disponible cuando la vista previa del documento se muestre correctamente.'
-                    : 'Seleccione un documento PDF para habilitar la confirmación.'
-              }
-              onChange={revision.confirmar}
-            />
+            {/* Fija al pie de la vista en dos columnas: siempre a la vista durante la revisión. */}
+            <div className={styles.confirmacionFija}>
+              <ConfirmacionRevision
+                checked={revision.confirmado}
+                disabled={busy || !revision.vistaPreviaLista}
+                motivoDeshabilitado={
+                  busy
+                    ? 'El documento se está enviando.'
+                    : archivoEnRevision
+                      ? 'Disponible cuando la vista previa del documento se muestre correctamente.'
+                      : 'Seleccione un documento PDF para habilitar la confirmación.'
+                }
+                onChange={revision.confirmar}
+              />
+            </div>
           </div>
         )}
       </div>

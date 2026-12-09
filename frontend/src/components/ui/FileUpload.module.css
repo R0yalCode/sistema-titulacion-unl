@@ -19,8 +19,6 @@
   align-items: start;
 }
 
-/* Dos columnas cuando hay espacio: carga a la izquierda (lo justo) y vista
-   previa, aviso y confirmación a la derecha (lo amplio). */
 /* Contenedores estrechos (teléfonos, columnas angostas): zona de arrastre
    más compacta y botón de selección a todo el ancho, fácil de pulsar. */
 @container (max-width: 30rem) {
@@ -38,6 +36,8 @@
   }
 }
 
+/* Dos columnas cuando hay espacio: carga a la izquierda (lo justo) y vista
+   previa, aviso y confirmación a la derecha (lo amplio). */
 @container (min-width: 46rem) {
   .rejilla {
     grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr);
@@ -45,9 +45,24 @@
   }
 
   .revision {
-    /* Visor amplio, pero con aviso y casilla dentro de la vista. */
-    --pdf-lienzo-max: clamp(280px, 52dvh, 680px);
-    --pdf-lienzo-min: clamp(260px, 40dvh, 520px);
+    /* Visor amplio, dejando sitio al aviso y la casilla en la misma vista. */
+    --pdf-lienzo-max: clamp(260px, 46dvh, 620px);
+    --pdf-lienzo-min: clamp(240px, 36dvh, 480px);
+  }
+
+  /* Aviso y casilla anclados al pie del área visible (modal o página)
+     mientras se revisa el documento; al final quedan justo bajo el visor.
+     Solo en dos columnas: en una, taparían el visor y la zona de carga, y
+     el aviso queda inmediatamente debajo del visor en el flujo normal. */
+  .confirmacionFija {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-3) var(--space-2) var(--space-2);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-surface);
+    box-shadow: 0 -10px 18px -14px rgb(15 23 42 / 35%);
   }
 }
 
@@ -70,6 +85,7 @@
   gap: var(--space-3);
   min-width: 0;
 }
+
 
 .label {
   font-size: var(--text-xs);
