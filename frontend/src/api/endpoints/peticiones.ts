@@ -1,4 +1,4 @@
-import { request } from '../client'
+import { request, uploadWithProgress, type OpcionesSubida } from '../client'
 
 /**
  * Valores reales de `ESTADOS_PETICION_CHOICES`
@@ -66,11 +66,16 @@ export function solicitarEmision(peticionId: string): Promise<PeticionSolicitada
  *   carrera en peticiones asignadas a la Secretaría (VULN-002).
  * - 404 `peticion_no_encontrada`.
  */
-export function cargarDocumento(peticionId: string, archivo: File): Promise<DocumentoCargado> {
+export function cargarDocumento(
+  peticionId: string,
+  archivo: File,
+  opciones: OpcionesSubida = {},
+): Promise<DocumentoCargado> {
   const body = new FormData()
   body.append('archivo', archivo)
-  return request<DocumentoCargado>(`/api/v1/peticiones/${peticionId}/documento/`, {
+  return uploadWithProgress<DocumentoCargado>(`/api/v1/peticiones/${peticionId}/documento/`, {
     method: 'POST',
     body,
+    ...opciones,
   })
 }

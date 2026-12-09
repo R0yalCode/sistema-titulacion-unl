@@ -1,4 +1,4 @@
-import { request } from '../client'
+import { request, uploadWithProgress, type OpcionesSubida } from '../client'
 
 export type EstadoVerificacion = 'PENDIENTE' | 'VERIFICADO' | 'OBSERVADO'
 
@@ -73,11 +73,16 @@ export type SubsanacionResponse = {
  * → **500**, no 400/404. Solo `ValidacionPDFError` da 400 y
  * `UsuarioNoAutorizadoError` da 403.
  */
-export function subsanarChecklist(id: string, archivo: File): Promise<SubsanacionResponse> {
+export function subsanarChecklist(
+  id: string,
+  archivo: File,
+  opciones: OpcionesSubida = {},
+): Promise<SubsanacionResponse> {
   const body = new FormData()
   body.append('archivo', archivo)
-  return request<SubsanacionResponse>(`/api/v1/checklist/${id}/subsanar/`, {
+  return uploadWithProgress<SubsanacionResponse>(`/api/v1/checklist/${id}/subsanar/`, {
     method: 'POST',
     body,
+    ...opciones,
   })
 }

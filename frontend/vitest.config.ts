@@ -11,6 +11,11 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Mismo origen que la API simulada: el XMLHttpRequest de jsdom aplica CORS
+    // (a diferencia de fetch en Node), y en el despliegue real nginx sirve el
+    // frontend y la API desde el mismo origen. Necesario para las subidas con
+    // progreso (`uploadWithProgress`).
+    environmentOptions: { jsdom: { url: 'http://localhost:8000/' } },
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: true,

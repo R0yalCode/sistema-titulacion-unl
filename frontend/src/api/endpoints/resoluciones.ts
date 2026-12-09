@@ -1,4 +1,4 @@
-import { request } from '../client'
+import { request, uploadWithProgress, type OpcionesSubida } from '../client'
 
 /** Salida 201 de `InformeAptitudSerializer` (verificado 2026-11-12). */
 export type InformeAptitud = {
@@ -60,6 +60,7 @@ export function registrarDeclaratoria(
   expedienteId: string,
   archivo: File,
   numeroMemorando: string,
+  opciones: OpcionesSubida = {},
 ): Promise<DeclaratoriaAptitud> {
   const body = new FormData()
   body.append('expediente_id', expedienteId)
@@ -67,5 +68,5 @@ export function registrarDeclaratoria(
   if (numeroMemorando.trim()) {
     body.append('numero_memorando', numeroMemorando.trim())
   }
-  return request<DeclaratoriaAptitud>('/api/v1/declaratorias/', { method: 'POST', body })
+  return uploadWithProgress<DeclaratoriaAptitud>('/api/v1/declaratorias/', { method: 'POST', body, ...opciones })
 }
