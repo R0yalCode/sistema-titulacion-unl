@@ -11,13 +11,24 @@ export type ModalProps = {
   children: ReactNode
   /** Texto de apoyo bajo el título; se asocia con `aria-describedby`. */
   description?: string
-  /** Ancho máximo: `sm` para confirmaciones, `md` (por defecto) para formularios. */
-  size?: 'sm' | 'md' | 'lg'
+  /**
+   * Ancho máximo: `sm` para confirmaciones, `md` (por defecto) para
+   * formularios, `xl` para formularios con revisión de documentos.
+   */
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   /** Rol ARIA: `alertdialog` para confirmaciones que requieren respuesta. */
   role?: 'dialog' | 'alertdialog'
   /** Oculta el botón de cierre (p. ej. mientras se procesa una operación). */
   hideCloseButton?: boolean
 }
+
+/**
+ * Diálogos abiertos, del más antiguo al más reciente. Con diálogos anidados
+ * (p. ej. la confirmación de "Quitar archivo" dentro del modal de carga),
+ * solo el superior atiende Escape y retiene el foco: Escape en la
+ * confirmación no debe cerrar también el formulario que la contiene.
+ */
+const pilaDialogos: object[] = []
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -53,6 +64,8 @@ export function Modal({
     }
 
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const marca = {}
+    pilaDialogos.push(marca)
 
     const dialog = dialogRef.current
     const focusables = dialog ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) : []
@@ -63,6 +76,9 @@ export function Modal({
     document.body.style.overflow = 'hidden'
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (pilaDialogos[pilaDialogos.length - 1] !== marca) {
+        return
+      }
       if (event.key === 'Escape') {
         event.preventDefault()
         onCloseRef.current()
@@ -98,6 +114,7 @@ export function Modal({
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
+      pilaDialogos.splice(pilaDialogos.indexOf(marca), 1)
       document.body.style.overflow = originalOverflow
       // Solo si el elemento que abrió el diálogo sigue en el documento.
       if (previouslyFocused?.isConnected) {

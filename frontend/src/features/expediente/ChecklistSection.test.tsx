@@ -8,6 +8,8 @@ import type { ChecklistItem } from '@/api/endpoints/checklist'
 import { ApiRequestError } from '@/api/errors'
 import { fixtureChecklist } from '@/mocks/fixtures'
 import { server } from '@/test/server'
+import { TEXTO_CONFIRMACION_REVISION } from '@/components/ui/ConfirmacionRevision'
+import { adaptadorPdfjs } from '@/lib/pdf/adaptadorPdfjs'
 import { confirmarRevision } from '@/test/revision'
 import { ChecklistSection } from './ChecklistSection'
 
@@ -148,11 +150,14 @@ describe('ChecklistSection', () => {
       await within(tarjeta).findByText('No se pudo subir')
 
       await user.click(within(tarjeta).getByRole('button', { name: 'Quitar archivo' }))
+      await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
       const tiras = screen.getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
       tiras[tiras.length - 1]?.dispatchEvent(new Event('animationend'))
 
       await waitFor(() => expect(screen.queryByText('subsanacion.pdf')).not.toBeInTheDocument())
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      // Solo queda el aviso institucional, siempre visible en la columna de revisión.
+      expect(screen.queryByText('Error.')).not.toBeInTheDocument()
+      expect(screen.getByRole('alert')).toHaveTextContent('IMPORTANTE:')
     })
 
     it('P4: elegir el archivo ya no lo envía; sin confirmación "Enviar subsanación" sigue bloqueado', async () => {
@@ -176,6 +181,62 @@ describe('ChecklistSection', () => {
       await waitFor(() => expect(enviar).toBeEnabled())
       await user.click(enviar)
       await waitFor(() => expect(llamadas).toBe(1))
+    })
+
+    it('distribución lateral (V-04): estado vacío, visor con aviso debajo y envío bloqueado sin confirmación', async () => {
+      const user = userEvent.setup()
+      const { container } = renderObservado()
+
+      const seccion = screen.getByRole('region', { name: `Subsanación: ${OBSERVADO.requisito_nombre}` })
+      const enviar = within(seccion).getByRole('button', { name: 'Enviar subsanación' })
+      expect(within(seccion).getByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+      expect(within(seccion).getByRole('checkbox', { name: TEXTO_CONFIRMACION_REVISION })).toBeDisabled()
+      expect(enviar).toBeDisabled()
+
+      await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('primero.pdf'))
+      const visor = await within(seccion).findByRole('region', { name: /Vista previa: primero\.pdf/ })
+      const bloqueVisor = visor.closest('[class*="visor"]') as HTMLElement
+      expect(bloqueVisor.nextElementSibling).toHaveTextContent('IMPORTANTE:')
+      await confirmarRevision(user, seccion)
+      await waitFor(() => expect(enviar).toBeEnabled())
+
+      // Otro archivo: la confirmación se reinicia y el envío vuelve a bloquearse.
+      await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('segundo.pdf'))
+      await within(seccion).findByRole('region', { name: /Vista previa: segundo\.pdf/ })
+      expect(within(seccion).getByRole('checkbox', { name: TEXTO_CONFIRMACION_REVISION })).not.toBeChecked()
+      expect(enviar).toBeDisabled()
+    })
+
+    it('quitar en V-04: "No" conserva el archivo; "Sí" lo tritura, libera el visor y reinicia la revisión', async () => {
+      const destruir = vi.fn(async () => undefined)
+      const abrir = vi.spyOn(adaptadorPdfjs, 'abrir').mockResolvedValue({
+        numPaginas: 1,
+        tamanioPagina: async () => ({ ancho: 595, alto: 842 }),
+        renderizarPagina: async () => undefined,
+        destruir,
+      })
+      const user = userEvent.setup()
+      const { container } = renderObservado()
+      const seccion = screen.getByRole('region', { name: `Subsanación: ${OBSERVADO.requisito_nombre}` })
+
+      await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, pdf('subsanacion.pdf'))
+      await confirmarRevision(user, seccion)
+
+      await user.click(within(seccion).getByRole('button', { name: 'Quitar archivo' }))
+      await user.click(screen.getByRole('button', { name: 'No, conservar archivo' }))
+      expect(within(seccion).getByRole('checkbox', { name: TEXTO_CONFIRMACION_REVISION })).toBeChecked()
+      expect(destruir).not.toHaveBeenCalled()
+
+      await user.click(within(seccion).getByRole('button', { name: 'Quitar archivo' }))
+      await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
+      const tiras = screen.getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
+      tiras[tiras.length - 1]?.dispatchEvent(new Event('animationend'))
+
+      await waitFor(() => expect(within(seccion).queryByText('subsanacion.pdf')).not.toBeInTheDocument())
+      await waitFor(() => expect(destruir).toHaveBeenCalled())
+      expect(within(seccion).getByRole('checkbox', { name: TEXTO_CONFIRMACION_REVISION })).not.toBeChecked()
+      expect(within(seccion).getByRole('button', { name: 'Enviar subsanación' })).toBeDisabled()
+      abrir.mockRestore()
     })
   })
 })

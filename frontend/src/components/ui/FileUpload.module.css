@@ -1,8 +1,91 @@
+/* Contenedor de consulta: la disposición depende del ancho disponible (modal
+   amplio, sección de expediente o teléfono), no del ancho de la ventana. */
 .field {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
 }
+
+.conRevision {
+  container-type: inline-size;
+}
+
+/* Una columna por defecto (carga y, debajo, la revisión). */
+.rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* Contenedores estrechos (teléfonos, columnas angostas): zona de arrastre
+   más compacta y botón de selección a todo el ancho, fácil de pulsar. */
+@container (max-width: 30rem) {
+  .dropzone {
+    padding: var(--space-4);
+  }
+
+  .dropzone > button {
+    width: 100%;
+  }
+
+  .vacio,
+  .previaCerrada {
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+/* Dos columnas cuando hay espacio: carga a la izquierda (lo justo) y vista
+   previa, aviso y confirmación a la derecha (lo amplio). */
+@container (min-width: 46rem) {
+  .rejilla {
+    grid-template-columns: minmax(15rem, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+  }
+
+  .revision {
+    /* Visor amplio, dejando sitio al aviso y la casilla en la misma vista. */
+    --pdf-lienzo-max: clamp(260px, 46dvh, 620px);
+    --pdf-lienzo-min: clamp(240px, 36dvh, 480px);
+  }
+
+  /* Aviso y casilla anclados al pie del área visible (modal o página)
+     mientras se revisa el documento; al final quedan justo bajo el visor.
+     Solo en dos columnas: en una, taparían el visor y la zona de carga, y
+     el aviso queda inmediatamente debajo del visor en el flujo normal. */
+  .confirmacionFija {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-3) var(--space-2) var(--space-2);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-surface);
+    box-shadow: 0 -10px 18px -14px rgb(15 23 42 / 35%);
+  }
+}
+
+.columnaUnica {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.carga {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.revision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 
 .label {
   font-size: var(--text-xs);
@@ -41,12 +124,39 @@
   color: var(--color-danger-text);
 }
 
-.revision {
+/* Estado vacío de la columna de revisión: sin vista previa ficticia. */
+.vacio,
+.previaCerrada {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--pdf-lienzo-min, 180px);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  text-align: center;
 }
 
-.verPrevia {
-  align-self: flex-start;
+.vacio p,
+.previaCerrada p {
+  margin: 0;
+}
+
+.vacioIcono {
+  opacity: 0.55;
+}
+
+.vacioTitulo {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.vacioTexto {
+  max-width: 32ch;
+  font-size: var(--text-xs);
 }

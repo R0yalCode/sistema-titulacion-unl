@@ -96,6 +96,21 @@ describe('PdfPreview', () => {
     expect(ajustar).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('"Ajustar al ancho" en un contenedor estrecho baja del 50 % para no desbordar en horizontal', async () => {
+    const ancho = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(271)
+    const user = userEvent.setup()
+    render(<PdfPreview abrirDocumento={async () => documentoFalso(1)} file={pdf()} />)
+    await screen.findByText('Página 1 de 1')
+
+    // (271 − 24) / 595 = 0,415 → 41 %: la página cabe en el lienzo.
+    expect(await screen.findByText('41 %')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Alejar' })).toBeDisabled()
+    // El zoom manual vuelve al rango 50–300 %.
+    await user.click(screen.getByRole('button', { name: 'Acercar' }))
+    expect(screen.getByText('66 %')).toBeInTheDocument()
+    ancho.mockRestore()
+  })
+
   it('limita el zoom entre 50 % y 300 %', async () => {
     const user = userEvent.setup()
     render(<PdfPreview abrirDocumento={async () => documentoFalso(1)} file={pdf()} />)

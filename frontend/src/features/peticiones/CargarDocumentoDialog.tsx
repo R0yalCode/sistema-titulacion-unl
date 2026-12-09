@@ -61,7 +61,7 @@ export function CargarDocumentoDialog({
   }
 
   return (
-    <Modal onClose={onClose} open={peticion !== null} title="Cargar documento">
+    <Modal onClose={onClose} open={peticion !== null} size="xl" title="Cargar documento">
       {peticion && (
         <div className={styles.body}>
           <p>

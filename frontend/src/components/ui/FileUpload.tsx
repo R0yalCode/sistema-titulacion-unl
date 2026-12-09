@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react'
 import { validatePdfFile } from '@/lib/files'
 import { useRevisionDocumento } from '@/lib/revisionDocumento'
 import { Button } from './Button'
+import { ConfirmDialog } from './ConfirmDialog'
 import { ConfirmacionRevision } from './ConfirmacionRevision'
 import { FileShredder } from './FileShredder'
+import { FileTypeIcon } from './FileTypeIcon'
 import { FileUploadProgress, type UploadStatus } from './FileUploadProgress'
 import { PdfPreview } from './PdfPreview'
 import styles from './FileUpload.module.css'
@@ -41,6 +43,12 @@ export type FileUploadProps = {
    * si coincide con el archivo elegido (`puedeEnviarseDocumento`).
    */
   onReviewChange?: (archivoConfirmado: File | null) => void
+  /**
+   * Campos complementarios del formulario (p. ej. el número de memorando en
+   * V-08). Se muestran en la columna de carga, bajo el archivo elegido, para
+   * dejar la columna de revisión solo al documento, el aviso y la casilla.
+   */
+  children?: ReactNode
 }
 
 export function FileUpload({
@@ -52,15 +60,19 @@ export function FileUpload({
   uploadState,
   requireReview = false,
   onReviewChange,
+  children,
 }: FileUploadProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
+  const revisionTituloId = `${inputId}-revision`
   const inputRef = useRef<HTMLInputElement>(null)
   const dropzoneRef = useRef<HTMLDivElement>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isDragOver, setIsDragOver] = useState(false)
   const [removing, setRemoving] = useState(false)
+  // Diálogo "¿Desea quitar este archivo?" abierto: nada se retira sin el "Sí".
+  const [confirmandoQuitar, setConfirmandoQuitar] = useState(false)
   const focusAfterRemove = useRef(false)
   // Vista previa abierta por defecto para cada archivo nuevo; se recuerda si se cerró.
   const [previewCerradaPara, setPreviewCerradaPara] = useState<File | null>(null)
@@ -116,10 +128,20 @@ export function FileUpload({
   }
 
   function handleRemove() {
-    // Un solo borrado a la vez: los clics repetidos se ignoran.
+    // "Quitar archivo" solo abre la confirmación; los clics repetidos se ignoran.
     if (removing || !canRemove) {
       return
     }
+    setConfirmandoQuitar(true)
+  }
+
+  function confirmarQuitar() {
+    setConfirmandoQuitar(false)
+    // El estado pudo cambiar con el diálogo abierto (p. ej. envío en curso).
+    if (removing || !canRemove) {
+      return
+    }
+    // Tras el "Sí": trituradora y, al terminar, el archivo sale del formulario.
     setRemoving(true)
   }
 
@@ -139,8 +161,14 @@ export function FileUpload({
     }
   }, [removing])
 
-  return (
-    <div className={styles.field}>
+  // Con revisión obligatoria, la carga y la revisión se disponen en dos
+  // columnas (una sola en anchos estrechos). Tras la respuesta 2xx del
+  // servidor ya no hay nada que revisar: queda solo la columna de carga.
+  const conRevision = requireReview && status !== 'completado'
+  const archivoEnRevision = selectedFile && !error && !removing ? selectedFile : null
+
+  const carga = (
+    <div className={styles.carga}>
       <span className={styles.label} id={`${inputId}-label`}>
         {label}
       </span>
@@ -197,48 +225,92 @@ export function FileUpload({
             status={status}
           />
         ))}
-      {requireReview && selectedFile && !error && !removing && status !== 'completado' && (
-        <div className={styles.revision}>
-          {status !== 'cargando' &&
-            (previewCerradaPara === selectedFile ? (
-              <Button
-                className={styles.verPrevia}
-                onClick={() => setPreviewCerradaPara(null)}
-                size="sm"
-                variant="secondary"
-              >
-                Ver vista previa
-              </Button>
-            ) : (
-              <PdfPreview
-                file={selectedFile}
-                onClose={() => setPreviewCerradaPara(selectedFile)}
-                onEstadoChange={(estado) => {
-                  // Reabrir la vista previa no anula una revisión ya hecha;
-                  // un fallo del visor sí.
-                  if (estado !== 'cargando') {
-                    revision.registrarVistaPrevia(selectedFile, estado)
-                  }
-                }}
-              />
-            ))}
-          <ConfirmacionRevision
-            checked={revision.confirmado}
-            disabled={busy || !revision.vistaPreviaLista}
-            motivoDeshabilitado={
-              busy
-                ? 'El documento se está enviando.'
-                : 'Disponible cuando la vista previa del documento se muestre correctamente.'
-            }
-            onChange={revision.confirmar}
-          />
-        </div>
-      )}
       {error && (
         <p className={styles.error} id={errorId} role="alert">
           {error}
         </p>
       )}
+      {children}
+      <ConfirmDialog
+        cancelLabel="No, conservar archivo"
+        confirmLabel="Sí, quitar archivo"
+        description="El documento seleccionado se retirará del formulario y tendrá que cargarlo nuevamente si desea continuar."
+        neutralCancel
+        onCancel={() => setConfirmandoQuitar(false)}
+        onConfirm={confirmarQuitar}
+        open={confirmandoQuitar && Boolean(selectedFile)}
+        title="¿Desea quitar este archivo?"
+        tone="danger"
+      />
+    </div>
+  )
+
+  // Estructura estable (misma jerarquía con y sin revisión): cambiar de
+  // disposición no debe volver a montar la tarjeta del archivo.
+  return (
+    <div className={[styles.field, requireReview && styles.conRevision].filter(Boolean).join(' ')}>
+      <div className={conRevision ? styles.rejilla : styles.columnaUnica}>
+        {carga}
+        {conRevision && (
+          <div aria-labelledby={revisionTituloId} className={styles.revision} role="group">
+            <span className={styles.label} id={revisionTituloId}>
+              Vista previa del documento
+            </span>
+            {/* Anuncia a los lectores de pantalla cuándo puede confirmarse la revisión. */}
+            <p aria-live="polite" className="sr-only">
+              {archivoEnRevision && revision.vistaPreviaLista && !revision.confirmado
+                ? 'Vista previa lista. Revise el documento y marque la confirmación para habilitar el envío.'
+                : ''}
+            </p>
+            {archivoEnRevision ? (
+              status !== 'cargando' &&
+              (previewCerradaPara === archivoEnRevision ? (
+                <div className={styles.previaCerrada}>
+                  <p>La vista previa está cerrada.</p>
+                  <Button onClick={() => setPreviewCerradaPara(null)} size="sm" variant="secondary">
+                    Ver vista previa
+                  </Button>
+                </div>
+              ) : (
+                <PdfPreview
+                  file={archivoEnRevision}
+                  onClose={() => setPreviewCerradaPara(archivoEnRevision)}
+                  onEstadoChange={(estado) => {
+                    // Reabrir la vista previa no anula una revisión ya hecha;
+                    // un fallo del visor sí.
+                    if (estado !== 'cargando') {
+                      revision.registrarVistaPrevia(archivoEnRevision, estado)
+                    }
+                  }}
+                />
+              ))
+            ) : (
+              <div className={styles.vacio}>
+                <FileTypeIcon className={styles.vacioIcono} fileName="documento.pdf" size={56} />
+                <p className={styles.vacioTitulo}>Todavía no ha seleccionado un documento</p>
+                <p className={styles.vacioTexto}>
+                  La vista previa aparecerá aquí cuando elija un PDF válido.
+                </p>
+              </div>
+            )}
+            {/* Fija al pie de la vista en dos columnas: siempre a la vista durante la revisión. */}
+            <div className={styles.confirmacionFija}>
+              <ConfirmacionRevision
+                checked={revision.confirmado}
+                disabled={busy || !revision.vistaPreviaLista}
+                motivoDeshabilitado={
+                  busy
+                    ? 'El documento se está enviando.'
+                    : archivoEnRevision
+                      ? 'Disponible cuando la vista previa del documento se muestre correctamente.'
+                      : 'Seleccione un documento PDF para habilitar la confirmación.'
+                }
+                onChange={revision.confirmar}
+              />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

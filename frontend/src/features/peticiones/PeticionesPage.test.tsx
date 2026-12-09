@@ -9,6 +9,7 @@ import { AuthContext, type AuthContextValue, type AuthUser } from '@/auth/AuthCo
 import { ToastProvider } from '@/components/feedback/ToastProvider'
 import { fixtureExpedienteBorrador, fixtureExpedienteDetalle } from '@/mocks/fixtures'
 import { server } from '@/test/server'
+import { TEXTO_CONFIRMACION_REVISION } from '@/components/ui/ConfirmacionRevision'
 import { confirmarRevision } from '@/test/revision'
 import PeticionesPage from './PeticionesPage'
 
@@ -322,6 +323,19 @@ describe('PeticionesPage (V-05)', () => {
       return { dialogo, enviar }
     }
 
+    it('distribución lateral: sin archivo, estado vacío a la derecha con el aviso y la casilla bloqueada', async () => {
+      const user = userEvent.setup()
+      servirDetalle(EXPEDIENTE_BORRADOR)
+      renderAs(['ESTUDIANTE'])
+      await user.click(primero(await screen.findAllByRole('button', { name: `Cargar documento: ${PRIMERA.requisito_nombre}` })))
+      const dialogo = await screen.findByRole('dialog', { name: 'Cargar documento' })
+
+      expect(within(dialogo).getByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+      expect(within(dialogo).getByText(/Una vez enviado, el documento no podrá retirarse/)).toBeInTheDocument()
+      expect(within(dialogo).getByRole('checkbox', { name: TEXTO_CONFIRMACION_REVISION })).toBeDisabled()
+      expect(within(dialogo).getByRole('button', { name: 'Cargar documento' })).toBeDisabled()
+    })
+
     it('muestra la subida en curso y solo confirma tras el 201 real del servidor', async () => {
       const user = userEvent.setup()
       servirDetalle(EXPEDIENTE_BORRADOR)
@@ -384,6 +398,9 @@ describe('PeticionesPage (V-05)', () => {
       const { dialogo, enviar } = await elegirArchivo(user, 'descartar.pdf')
 
       await user.click(within(dialogo).getByRole('button', { name: 'Quitar archivo' }))
+      // La confirmación se apila sobre el modal de carga; "Sí" inicia la trituradora.
+      await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
+      expect(screen.getByRole('dialog', { name: 'Cargar documento' })).toBeInTheDocument()
       const trituradora = within(dialogo).getByTestId('file-shredder')
       const tiras = trituradora.querySelectorAll('span[class*="strip"]')
       fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)

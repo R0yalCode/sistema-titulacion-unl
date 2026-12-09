@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { describe, expect, it, vi } from 'vitest'
@@ -126,6 +126,7 @@ describe('FileUpload', () => {
     await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf'))
 
     await user.click(await screen.findByRole('button', { name: 'Quitar archivo' }))
+    await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
 
     const trituradora = screen.getByTestId('file-shredder')
     expect(screen.getByRole('status')).toHaveTextContent('Quitando acta.pdf…')
@@ -140,6 +141,84 @@ describe('FileUpload', () => {
     expect(screen.queryByTestId('file-shredder')).not.toBeInTheDocument()
     expect(screen.queryByText('acta.pdf')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Seleccionar archivo' })).toHaveFocus()
+  })
+
+  describe('confirmación antes de quitar el archivo', () => {
+    async function elegirConQuitar(user: ReturnType<typeof userEvent.setup>) {
+      const onFileRemoved = vi.fn()
+      const utils = render(
+        <FileUpload label="Documento" onFileRemoved={onFileRemoved} onFileSelected={() => undefined} />,
+      )
+      await user.upload(utils.container.querySelector('input[type="file"]') as HTMLInputElement, makePdf('acta.pdf'))
+      const quitar = await screen.findByRole('button', { name: 'Quitar archivo' })
+      return { ...utils, onFileRemoved, quitar }
+    }
+
+    it('"Quitar archivo" abre un alertdialog con el texto y los botones en el orden No → Sí', async () => {
+      const user = userEvent.setup()
+      const { quitar } = await elegirConQuitar(user)
+
+      await user.click(quitar)
+
+      const dialogo = screen.getByRole('alertdialog', { name: '¿Desea quitar este archivo?' })
+      expect(dialogo).toHaveAccessibleDescription(
+        'El documento seleccionado se retirará del formulario y tendrá que cargarlo nuevamente si desea continuar.',
+      )
+      const botones = within(dialogo).getAllByRole('button')
+      expect(botones.map((boton) => boton.textContent)).toEqual(['No, conservar archivo', 'Sí, quitar archivo'])
+      expect(botones[0]?.className).toMatch(/cancelarNeutro/)
+      expect(botones[1]?.className).toMatch(/danger/)
+      // El foco empieza en la opción segura.
+      expect(botones[0]).toHaveFocus()
+      expect(screen.queryByTestId('file-shredder')).not.toBeInTheDocument()
+      expect(await axe(dialogo)).toHaveNoViolations()
+    })
+
+    it('"No, conservar archivo" cierra el diálogo, conserva el archivo y devuelve el foco', async () => {
+      const user = userEvent.setup()
+      const { quitar, onFileRemoved } = await elegirConQuitar(user)
+
+      await user.click(quitar)
+      await user.click(screen.getByRole('button', { name: 'No, conservar archivo' }))
+
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('file-shredder')).not.toBeInTheDocument()
+      expect(screen.getByText('acta.pdf')).toBeInTheDocument()
+      expect(onFileRemoved).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: 'Quitar archivo' })).toHaveFocus()
+    })
+
+    it('Escape equivale a "No": nunca retira el archivo por accidente', async () => {
+      const user = userEvent.setup()
+      const { quitar, onFileRemoved } = await elegirConQuitar(user)
+
+      await user.click(quitar)
+      await user.keyboard('{Escape}')
+
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(screen.getByText('acta.pdf')).toBeInTheDocument()
+      expect(onFileRemoved).not.toHaveBeenCalled()
+    })
+
+    it('con teclado: Tab recorre solo el diálogo y Enter en "Sí" inicia la trituradora', async () => {
+      const user = userEvent.setup()
+      const { quitar, onFileRemoved } = await elegirConQuitar(user)
+
+      quitar.focus()
+      await user.keyboard('{Enter}')
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Sí, quitar archivo' })).toHaveFocus()
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'No, conservar archivo' })).toHaveFocus()
+      await user.tab({ shift: true })
+      await user.keyboard('{Enter}')
+
+      const trituradora = screen.getByTestId('file-shredder')
+      expect(onFileRemoved).not.toHaveBeenCalled()
+      const tiras = trituradora.querySelectorAll('span[class*="strip"]')
+      fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)
+      expect(onFileRemoved).toHaveBeenCalledOnce()
+    })
   })
 
   it('refleja el progreso real y no permite quitar ni cambiar el archivo mientras sube', async () => {
@@ -196,6 +275,41 @@ describe('FileUpload', () => {
     async function elegir(user: ReturnType<typeof userEvent.setup>, container: HTMLElement, nombre: string) {
       await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf(nombre))
     }
+
+    it('sin archivo: carga a un lado y, en la columna de revisión, un estado vacío sin vista previa ficticia', () => {
+      const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} requireReview />)
+
+      const rejilla = container.querySelector('[class*="rejilla"]') as HTMLElement
+      const [columnaCarga, columnaRevision] = Array.from(rejilla.children) as HTMLElement[]
+      expect(within(columnaCarga as HTMLElement).getByRole('button', { name: 'Seleccionar archivo' })).toBeInTheDocument()
+      expect(within(columnaRevision as HTMLElement).getByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: /Vista previa/ })).not.toBeInTheDocument()
+      // Aviso y casilla visibles desde el principio, sin marcar y bloqueados.
+      expect(within(columnaRevision as HTMLElement).getByText(/Una vez enviado, el documento no podrá retirarse/)).toBeInTheDocument()
+      expect(casilla()).not.toBeChecked()
+      expect(casilla()).toBeDisabled()
+    })
+
+    it('con un PDF válido la vista previa ocupa la columna derecha y el aviso queda justo debajo del visor', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} requireReview />)
+      await elegir(user, container, 'acta.pdf')
+
+      const rejilla = container.querySelector('[class*="rejilla"]') as HTMLElement
+      const columnaRevision = rejilla.children[1] as HTMLElement
+      const visor = await within(columnaRevision).findByRole('region', { name: /Vista previa: acta\.pdf/ })
+      const bloqueVisor = visor.closest('[class*="visor"]') as HTMLElement
+      // Orden en la columna: título, visor y, a continuación, aviso + casilla.
+      expect(bloqueVisor.nextElementSibling).toHaveTextContent('IMPORTANTE:')
+      expect(bloqueVisor.nextElementSibling).toContainElement(casilla())
+      expect(within(rejilla.children[0] as HTMLElement).getByText(/acta\.pdf/)).toBeInTheDocument()
+    })
+
+    it('sin requireReview conserva una sola columna, sin aviso ni casilla', () => {
+      const { container } = render(<FileUpload label="Documento" onFileSelected={() => undefined} />)
+      expect(container.querySelector('[class*="rejilla"]')).toBeNull()
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    })
 
     it('muestra la vista previa local y el aviso; la casilla espera a que la vista previa esté lista', async () => {
       const user = userEvent.setup()
@@ -273,10 +387,15 @@ describe('FileUpload', () => {
       expect(casilla()).toBeChecked()
 
       await user.click(screen.getByRole('button', { name: 'Quitar archivo' }))
+      await user.click(screen.getByRole('button', { name: 'Sí, quitar archivo' }))
       const tiras = screen.getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
       fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)
 
-      await waitFor(() => expect(screen.queryByRole('checkbox')).not.toBeInTheDocument())
+      // El aviso y la casilla siguen a la vista, sin marcar y bloqueados hasta elegir otro PDF.
+      expect(await screen.findByText('Todavía no ha seleccionado un documento')).toBeInTheDocument()
+      expect(casilla()).not.toBeChecked()
+      expect(casilla()).toBeDisabled()
+      expect(casilla()).toHaveAccessibleDescription('Seleccione un documento PDF para habilitar la confirmación.')
       expect(onReviewChange).toHaveBeenLastCalledWith(null)
     })
 

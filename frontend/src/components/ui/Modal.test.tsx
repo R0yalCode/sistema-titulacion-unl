@@ -347,5 +347,47 @@ describe('Modal: estabilidad frente a re-renders del consumidor (FE transversal)
 
     expect(await axe(baseElement)).toHaveNoViolations()
   })
-})
 
+  it('con diálogos anidados, Escape y la retención del foco solo afectan al superior', async () => {
+    const user = userEvent.setup()
+    const cerrarExterior = vi.fn()
+
+    function Anidados() {
+      const [interiorAbierto, setInteriorAbierto] = useState(false)
+      return (
+        <Modal onClose={cerrarExterior} open title="Cargar documento">
+          <button onClick={() => setInteriorAbierto(true)} type="button">
+            Quitar archivo
+          </button>
+          <Modal
+            hideCloseButton
+            onClose={() => setInteriorAbierto(false)}
+            open={interiorAbierto}
+            role="alertdialog"
+            title="¿Quitar?"
+          >
+            <button type="button">No</button>
+            <button type="button">Sí</button>
+          </Modal>
+        </Modal>
+      )
+    }
+
+    render(<Anidados />)
+    await user.click(screen.getByRole('button', { name: 'Quitar archivo' }))
+    expect(screen.getByRole('button', { name: 'No' })).toHaveFocus()
+
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'No' })).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(cerrarExterior).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Quitar archivo' })).toHaveFocus()
+
+    // Sin el interior, Escape vuelve a corresponder al exterior.
+    await user.keyboard('{Escape}')
+    expect(cerrarExterior).toHaveBeenCalledOnce()
+  })
+})
