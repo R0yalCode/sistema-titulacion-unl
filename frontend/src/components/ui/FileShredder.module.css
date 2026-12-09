@@ -1,0 +1,158 @@
+.shredder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 84px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+/* Escenario de 80 × 104 px: hoja arriba, ranura en y = 52 px, tiras debajo. */
+.stage {
+  position: relative;
+  flex-shrink: 0;
+  width: 80px;
+  height: 104px;
+}
+
+/* La hoja solo es visible por encima de la ranura: al bajar "entra" en ella. */
+.paperWindow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 54px;
+  overflow: hidden;
+}
+
+.paper {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  animation: sgt-hoja-a-ranura 700ms 60ms cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
+}
+
+.machine {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  width: 80px;
+  height: 30px;
+  overflow: visible;
+}
+
+.body {
+  fill: var(--color-brand);
+}
+
+.slot {
+  fill: var(--color-brand-strong);
+  stroke: var(--color-accent);
+  stroke-width: 0.8;
+}
+
+.led {
+  fill: var(--color-accent);
+  animation: sgt-led 280ms ease-in-out 4 alternate;
+}
+
+.teeth {
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.strips {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  display: flex;
+  gap: 3px;
+  transform: translateX(-50%);
+}
+
+.strip {
+  width: 4px;
+  height: 18px;
+  border: 1px solid var(--color-border-control);
+  border-radius: 1px;
+  background: var(--color-surface);
+  opacity: 0;
+  transform-origin: top center;
+  animation: sgt-tira-cae 560ms var(--ease-out) forwards;
+}
+
+.strip:nth-child(even) {
+  height: 14px;
+}
+
+.caption {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: sgt-texto-se-va 900ms var(--ease-standard) forwards;
+}
+
+@keyframes sgt-hoja-a-ranura {
+  0% {
+    transform: translateY(0);
+  }
+
+  15% {
+    transform: translateY(-3px);
+  }
+
+  100% {
+    transform: translateY(58px);
+  }
+}
+
+@keyframes sgt-led {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes sgt-tira-cae {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.2);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(16px) rotate(var(--giro, 6deg));
+  }
+}
+
+.strip:nth-child(odd) {
+  --giro: -7deg;
+}
+
+@keyframes sgt-texto-se-va {
+  to {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .led,
+  .strip,
+  .caption {
+    animation: none;
+  }
+}

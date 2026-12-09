@@ -1,6 +1,6 @@
-import { HttpResponse, http } from 'msw'
+import { HttpResponse, delay, http } from 'msw'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -304,5 +304,88 @@ describe('PeticionesPage (V-05)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Peticiones documentales' })).toBeInTheDocument()
     expect(llamadas).toBe(2)
+  })
+
+  describe('microanimaciones de carga (M4)', () => {
+    async function elegirArchivo(user: ReturnType<typeof userEvent.setup>, nombre = 'record.pdf') {
+      await user.click(primero(await screen.findAllByRole('button', { name: `Cargar documento: ${PRIMERA.requisito_nombre}` })))
+      const dialogo = await screen.findByRole('dialog', { name: 'Cargar documento' })
+      const input = dialogo.querySelector('input[type="file"]') as HTMLInputElement
+      await user.upload(input, makePdf(nombre))
+      const enviar = within(dialogo).getByRole('button', { name: 'Cargar documento' })
+      await waitFor(() => expect(enviar).toBeEnabled())
+      return { dialogo, enviar }
+    }
+
+    it('muestra la subida en curso y solo confirma tras el 201 real del servidor', async () => {
+      const user = userEvent.setup()
+      servirDetalle(EXPEDIENTE_BORRADOR)
+      server.use(
+        http.post(DOCUMENTO_URL, async ({ params }) => {
+          await delay(150)
+          return HttpResponse.json({ id: 'doc-1', peticion: params.id, version: 3, es_vigente: true }, { status: 201 })
+        }),
+      )
+      renderAs(['ESTUDIANTE'])
+      const { dialogo, enviar } = await elegirArchivo(user)
+
+      await user.click(enviar)
+
+      expect(await within(dialogo).findByRole('progressbar')).toBeInTheDocument()
+      expect(within(dialogo).queryByText('Subido correctamente')).not.toBeInTheDocument()
+      expect(await within(dialogo).findByText('Subido correctamente')).toBeInTheDocument()
+      expect(await screen.findByText('Documento cargado (versión 3).')).toBeInTheDocument()
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Cargar documento' })).not.toBeInTheDocument())
+    })
+
+    it('un error se muestra en la tarjeta del archivo y "Reintentar" reenvía el mismo PDF', async () => {
+      const user = userEvent.setup()
+      servirDetalle(EXPEDIENTE_BORRADOR)
+      let llamadas = 0
+      server.use(
+        http.post(DOCUMENTO_URL, async ({ params }) => {
+          llamadas += 1
+          if (llamadas === 1) {
+            return HttpResponse.json({ detail: 'El servicio de almacenamiento no respondió.' }, { status: 503 })
+          }
+          return HttpResponse.json({ id: 'doc-2', peticion: params.id, version: 2, es_vigente: true }, { status: 201 })
+        }),
+      )
+      renderAs(['ESTUDIANTE'])
+      const { dialogo, enviar } = await elegirArchivo(user, 'reintento.pdf')
+
+      await user.click(enviar)
+      const tarjeta = await within(dialogo).findByRole('group', { name: 'Archivo reintento.pdf' })
+      expect(await within(tarjeta).findByText('No se pudo subir')).toBeInTheDocument()
+      expect(within(tarjeta).getByRole('alert')).toHaveTextContent('El servicio de almacenamiento no respondió.')
+
+      await user.click(within(tarjeta).getByRole('button', { name: 'Reintentar' }))
+
+      expect(await screen.findByText('Documento cargado (versión 2).')).toBeInTheDocument()
+      expect(llamadas).toBe(2)
+    })
+
+    it('"Quitar archivo" tritura el PDF elegido y ya no se puede enviar', async () => {
+      const user = userEvent.setup()
+      servirDetalle(EXPEDIENTE_BORRADOR)
+      let llamadas = 0
+      server.use(
+        http.post(DOCUMENTO_URL, () => {
+          llamadas += 1
+          return HttpResponse.json({}, { status: 201 })
+        }),
+      )
+      renderAs(['ESTUDIANTE'])
+      const { dialogo, enviar } = await elegirArchivo(user, 'descartar.pdf')
+
+      await user.click(within(dialogo).getByRole('button', { name: 'Quitar archivo' }))
+      const trituradora = within(dialogo).getByTestId('file-shredder')
+      const tiras = trituradora.querySelectorAll('span[class*="strip"]')
+      fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)
+
+      await waitFor(() => expect(within(dialogo).queryByText('descartar.pdf')).not.toBeInTheDocument())
+      expect(enviar).toBeDisabled()
+      expect(llamadas).toBe(0)
+    })
   })
 })

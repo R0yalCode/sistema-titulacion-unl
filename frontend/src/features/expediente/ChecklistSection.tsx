@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Textarea } from '@/components/ui/Textarea'
 import { presentApiError } from '@/lib/apiErrorPresentation'
+import { estadoSubida, useProgresoSubida } from '@/lib/subidas'
 import { puedeEvaluarItem, puedeSubsanarItem, puedeVerChecklist } from './accionesPorRolEstado'
 import { describeAccionError } from './errors'
 import { useEvaluarChecklist, useSubsanarChecklist } from './queries'
@@ -89,6 +90,8 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
   const [error, setError] = useState<string | null>(null)
   const evaluarMutation = useEvaluarChecklist(expedienteId)
   const subsanarMutation = useSubsanarChecklist(expedienteId)
+  const progresoSubsanacion = useProgresoSubida()
+  const [archivoSubsanacion, setArchivoSubsanacion] = useState<File | null>(null)
   const { confirm, dialog } = useConfirm()
 
   const puedeEvaluar = puedeEvaluarItem(roles, estadoExpediente, item.estado_verificacion)
@@ -129,13 +132,25 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
     }
   }
 
+  // La subsanación se envía al elegir el archivo; su error se muestra en la
+  // tarjeta del archivo, con "Reintentar" (mismo archivo) y "Quitar archivo".
   async function handleSubsanar(archivo: File) {
-    setError(null)
-    try {
-      await subsanarMutation.mutateAsync({ id: item.id, archivo })
-    } catch (mutationError) {
-      setError(describeAccionError(mutationError))
+    if (subsanarMutation.isPending) {
+      return
     }
+    setError(null)
+    setArchivoSubsanacion(archivo)
+    progresoSubsanacion.reiniciar()
+    try {
+      await subsanarMutation.mutateAsync({ id: item.id, archivo, onProgress: progresoSubsanacion.onProgress })
+    } catch {
+      // El mensaje real se lee de subsanarMutation.error.
+    }
+  }
+
+  function descartarSubsanacion() {
+    setArchivoSubsanacion(null)
+    subsanarMutation.reset()
   }
 
   return (
@@ -182,7 +197,14 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
         <FileUpload
           hint="PDF, máximo 10 MB."
           label="Subsanar con un nuevo documento"
+          onFileRemoved={descartarSubsanacion}
           onFileSelected={(file) => void handleSubsanar(file)}
+          uploadState={{
+            status: estadoSubida(subsanarMutation),
+            percent: progresoSubsanacion.percent,
+            errorMessage: subsanarMutation.error ? describeAccionError(subsanarMutation.error) : undefined,
+            onRetry: archivoSubsanacion ? () => void handleSubsanar(archivoSubsanacion) : undefined,
+          }}
         />
       )}
     </li>

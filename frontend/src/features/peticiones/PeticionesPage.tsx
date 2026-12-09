@@ -12,6 +12,7 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { DocumentIcon } from '@/components/ui/icons'
 import { OPERATIONAL_ROLES } from '@/auth/roles'
 import { describeAccionError, useExpedienteDetalle } from '@/features/expediente'
+import { esperarConfirmacion, useProgresoSubida } from '@/lib/subidas'
 import { CargarDocumentoDialog } from './CargarDocumentoDialog'
 import { PeticionesTabla } from './PeticionesTabla'
 import { SolicitarEmisionDialog } from './SolicitarEmisionDialog'
@@ -39,6 +40,8 @@ export default function PeticionesPage() {
   const detalleQuery = useExpedienteDetalle(id ?? '')
   const solicitarMutation = useSolicitarEmision(id ?? '')
   const cargarMutation = useCargarDocumento(id ?? '')
+  const progresoCarga = useProgresoSubida()
+  const [cargaCompletada, setCargaCompletada] = useState(false)
 
   if (!id) {
     return <NotFoundState description="No se indicó un expediente." title="Expediente no encontrado" />
@@ -71,6 +74,8 @@ export default function PeticionesPage() {
 
   function abrirCarga(peticion: PeticionInicializada) {
     setCargarError(null)
+    setCargaCompletada(false)
+    progresoCarga.reiniciar()
     setACargar(peticion)
   }
 
@@ -86,9 +91,21 @@ export default function PeticionesPage() {
   }
 
   async function confirmarCarga(peticion: PeticionInicializada, archivo: File) {
+    // Evita un segundo envío si ya hay uno en curso (doble clic o "Reintentar").
+    if (cargarMutation.isPending) {
+      return
+    }
     setCargarError(null)
+    progresoCarga.reiniciar()
     try {
-      const documento = await cargarMutation.mutateAsync({ peticionId: peticion.id, archivo })
+      const documento = await cargarMutation.mutateAsync({
+        peticionId: peticion.id,
+        archivo,
+        onProgress: progresoCarga.onProgress,
+      })
+      // Confirmación visible solo después del 201 real del servidor.
+      setCargaCompletada(true)
+      await esperarConfirmacion()
       setACargar(null)
       toast?.showToast(`Documento cargado (versión ${documento.version}).`, 'success')
     } catch (error) {
@@ -144,7 +161,9 @@ export default function PeticionesPage() {
         key={aCargar?.id ?? 'cerrado'}
         error={cargarError}
         peticion={aCargar}
+        completed={cargaCompletada}
         submitting={cargarMutation.isPending}
+        uploadPercent={progresoCarga.percent}
         onClose={() => setACargar(null)}
         onConfirm={(peticion, archivo) => void confirmarCarga(peticion, archivo)}
       />

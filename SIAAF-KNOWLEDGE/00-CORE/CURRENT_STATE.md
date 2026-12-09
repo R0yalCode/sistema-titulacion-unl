@@ -10,6 +10,10 @@ last_verified: 2026-12-03
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
 
+## Microanimaciones de archivos del 2026-12-08 (rama `feat/microanimaciones-archivos`, sin integrar)
+
+Subida con progreso real (`uploadWithProgress`, XMLHttpRequest; M1 JJOC3S `ce90943`), icono que se llena y cuatro estados (`FileUploadProgress`; M2 7777-C `ff9c786`), trituradora para quitar un archivo aún no enviado (`FileShredder`; M3 7777-C `83f8919`) e integración en V-05, V-04 y V-08 (M4 JJOC3S `a56ff0e`); M5 documentación (R0yalCode). Suite 762/762. El backend no tiene DELETE: la eliminación de documentos ya subidos tiene un diseño pendiente de aprobación. Detalle: `docs/frontend/PLAN_MICROANIMACIONES_ARCHIVOS_DK010.md` y [[2026-12-08-microanimaciones-archivos]].
+
 ## Correcciones de RG-001 del 2026-12-08
 
 Correcciones documentales tras integrar RG-001, en modalidad centralizada: T1 cabecera sin espacios finales (JJOC3S `512f8eb`), T2 modalidad real de la fase RR en el Anexo A.2 (7777-C `02d4eab`), T3 estado de `RESPONSABLE_DEPENDENCIA` en `CLAUDE.md` (Dan1el17 `476a656`) y T4 plan y bitácora (JuanCalopinoo). Detalle: `docs/normativa/PLAN_CORRECCIONES_RG001_DK010.md` y [[2026-12-08-correcciones-rg001]].
