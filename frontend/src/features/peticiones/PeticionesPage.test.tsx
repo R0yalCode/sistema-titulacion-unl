@@ -9,6 +9,7 @@ import { AuthContext, type AuthContextValue, type AuthUser } from '@/auth/AuthCo
 import { ToastProvider } from '@/components/feedback/ToastProvider'
 import { fixtureExpedienteBorrador, fixtureExpedienteDetalle } from '@/mocks/fixtures'
 import { server } from '@/test/server'
+import { confirmarRevision } from '@/test/revision'
 import PeticionesPage from './PeticionesPage'
 
 const DETALLE_URL = '*/api/v1/expedientes/:id/'
@@ -186,6 +187,7 @@ describe('PeticionesPage (V-05)', () => {
 
     const input = (dialogo.querySelector('input[type="file"]') ?? container.querySelector('input[type="file"]')) as HTMLInputElement
     await user.upload(input, makePdf('record.pdf'))
+    await confirmarRevision(user, dialogo)
     await waitFor(() => expect(enviar).toBeEnabled())
     await user.click(enviar)
 
@@ -212,6 +214,7 @@ describe('PeticionesPage (V-05)', () => {
     const enviar = within(dialogo).getByRole('button', { name: 'Cargar documento' })
 
     await user.upload(input, makePdf('valido.pdf'))
+    await confirmarRevision(user, dialogo)
     await waitFor(() => expect(enviar).toBeEnabled())
     await user.upload(input, new File(['no es un pdf'], 'falso.pdf', { type: 'application/pdf' }))
 
@@ -233,6 +236,7 @@ describe('PeticionesPage (V-05)', () => {
     await user.click(primero(await screen.findAllByRole('button', { name: `Cargar documento: ${PRIMERA.requisito_nombre}` })))
     const dialogo = await screen.findByRole('dialog', { name: 'Cargar documento' })
     await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('record.pdf'))
+    await confirmarRevision(user, dialogo)
     const enviar = within(dialogo).getByRole('button', { name: 'Cargar documento' })
     await waitFor(() => expect(enviar).toBeEnabled())
     await user.click(enviar)
@@ -312,6 +316,7 @@ describe('PeticionesPage (V-05)', () => {
       const dialogo = await screen.findByRole('dialog', { name: 'Cargar documento' })
       const input = dialogo.querySelector('input[type="file"]') as HTMLInputElement
       await user.upload(input, makePdf(nombre))
+      await confirmarRevision(user, dialogo)
       const enviar = within(dialogo).getByRole('button', { name: 'Cargar documento' })
       await waitFor(() => expect(enviar).toBeEnabled())
       return { dialogo, enviar }
@@ -387,5 +392,41 @@ describe('PeticionesPage (V-05)', () => {
       expect(enviar).toBeDisabled()
       expect(llamadas).toBe(0)
     })
+  })
+
+  it('P4: sin revisar y confirmar el documento no se puede enviar, y cambiar de archivo exige confirmar de nuevo', async () => {
+    const user = userEvent.setup()
+    servirDetalle(EXPEDIENTE_BORRADOR)
+    let llamadas = 0
+    server.use(
+      http.post(DOCUMENTO_URL, ({ params }) => {
+        llamadas += 1
+        return HttpResponse.json({ id: 'doc-5', peticion: params.id, version: 1, es_vigente: true }, { status: 201 })
+      }),
+    )
+    renderAs(['ESTUDIANTE'])
+    await user.click(primero(await screen.findAllByRole('button', { name: `Cargar documento: ${PRIMERA.requisito_nombre}` })))
+    const dialogo = await screen.findByRole('dialog', { name: 'Cargar documento' })
+    const input = dialogo.querySelector('input[type="file"]') as HTMLInputElement
+    const enviar = within(dialogo).getByRole('button', { name: 'Cargar documento' })
+
+    await user.upload(input, makePdf('equivocado.pdf'))
+    expect(await within(dialogo).findByRole('region', { name: /Vista previa: equivocado\.pdf/ })).toBeInTheDocument()
+    expect(enviar).toBeDisabled()
+
+    await confirmarRevision(user, dialogo)
+    await waitFor(() => expect(enviar).toBeEnabled())
+
+    await user.upload(input, makePdf('correcto.pdf'))
+    await within(dialogo).findByRole('region', { name: /Vista previa: correcto\.pdf/ })
+    expect(within(dialogo).getByRole('checkbox')).not.toBeChecked()
+    expect(enviar).toBeDisabled()
+    expect(llamadas).toBe(0)
+
+    await confirmarRevision(user, dialogo)
+    await waitFor(() => expect(enviar).toBeEnabled())
+    await user.click(enviar)
+    expect(await screen.findByText('Documento cargado (versión 1).')).toBeInTheDocument()
+    expect(llamadas).toBe(1)
   })
 })

@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { validatePdfFile } from '@/lib/files'
+import { useRevisionDocumento } from '@/lib/revisionDocumento'
 import { Button } from './Button'
+import { ConfirmacionRevision } from './ConfirmacionRevision'
 import { FileShredder } from './FileShredder'
 import { FileUploadProgress, type UploadStatus } from './FileUploadProgress'
+import { PdfPreview } from './PdfPreview'
 import styles from './FileUpload.module.css'
 
 /** Estado real de la subida del archivo elegido, controlado por el consumidor. */
@@ -27,6 +30,17 @@ export type FileUploadProps = {
   onFileRemoved?: () => void
   /** Progreso real de la subida; sin él, el archivo elegido se muestra como pendiente. */
   uploadState?: FileUploadState
+  /**
+   * Exige revisar el documento antes del envío: vista previa local, aviso
+   * institucional y casilla de confirmación (sin marcar por defecto).
+   */
+  requireReview?: boolean
+  /**
+   * Con `requireReview`: recibe el archivo confirmado (el mismo objeto `File`)
+   * o `null` cuando no hay confirmación válida. El consumidor solo debe enviar
+   * si coincide con el archivo elegido (`puedeEnviarseDocumento`).
+   */
+  onReviewChange?: (archivoConfirmado: File | null) => void
 }
 
 export function FileUpload({
@@ -36,6 +50,8 @@ export function FileUpload({
   onInvalidFile,
   onFileRemoved,
   uploadState,
+  requireReview = false,
+  onReviewChange,
 }: FileUploadProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
@@ -46,6 +62,17 @@ export function FileUpload({
   const [isDragOver, setIsDragOver] = useState(false)
   const [removing, setRemoving] = useState(false)
   const focusAfterRemove = useRef(false)
+  // Vista previa abierta por defecto para cada archivo nuevo; se recuerda si se cerró.
+  const [previewCerradaPara, setPreviewCerradaPara] = useState<File | null>(null)
+  const revision = useRevisionDocumento(requireReview ? selectedFile : null)
+  const archivoConfirmado = revision.confirmadoPara
+  const onReviewChangeRef = useRef(onReviewChange)
+  useEffect(() => {
+    onReviewChangeRef.current = onReviewChange
+  }, [onReviewChange])
+  useEffect(() => {
+    onReviewChangeRef.current?.(archivoConfirmado)
+  }, [archivoConfirmado])
 
   const status: UploadStatus = uploadState?.status ?? 'pendiente'
   const busy = status === 'cargando' || removing
@@ -170,6 +197,43 @@ export function FileUpload({
             status={status}
           />
         ))}
+      {requireReview && selectedFile && !error && !removing && status !== 'completado' && (
+        <div className={styles.revision}>
+          {status !== 'cargando' &&
+            (previewCerradaPara === selectedFile ? (
+              <Button
+                className={styles.verPrevia}
+                onClick={() => setPreviewCerradaPara(null)}
+                size="sm"
+                variant="secondary"
+              >
+                Ver vista previa
+              </Button>
+            ) : (
+              <PdfPreview
+                file={selectedFile}
+                onClose={() => setPreviewCerradaPara(selectedFile)}
+                onEstadoChange={(estado) => {
+                  // Reabrir la vista previa no anula una revisión ya hecha;
+                  // un fallo del visor sí.
+                  if (estado !== 'cargando') {
+                    revision.registrarVistaPrevia(selectedFile, estado)
+                  }
+                }}
+              />
+            ))}
+          <ConfirmacionRevision
+            checked={revision.confirmado}
+            disabled={busy || !revision.vistaPreviaLista}
+            motivoDeshabilitado={
+              busy
+                ? 'El documento se está enviando.'
+                : 'Disponible cuando la vista previa del documento se muestre correctamente.'
+            }
+            onChange={revision.confirmar}
+          />
+        </div>
+      )}
       {error && (
         <p className={styles.error} id={errorId} role="alert">
           {error}

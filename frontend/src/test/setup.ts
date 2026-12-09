@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { afterAll, afterEach, beforeAll, expect } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, vi } from 'vitest'
 import * as vitestAxeMatchersModule from 'vitest-axe/matchers'
 import { server } from './server'
 
@@ -17,3 +17,17 @@ expect.extend({ toHaveNoViolations })
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
+
+// pdf.js no puede dibujar en jsdom (sin canvas): en la suite, la vista previa
+// usa un PDF simulado de una página. Las pruebas del motor inyectan su propio
+// adaptador (incluido el pdf.js real en Node, motorPdf.pdfjs.test.ts).
+vi.mock('@/lib/pdf/adaptadorPdfjs', () => ({
+  adaptadorPdfjs: {
+    abrir: async () => ({
+      numPaginas: 1,
+      tamanioPagina: async () => ({ ancho: 595, alto: 842 }),
+      renderizarPagina: async () => undefined,
+      destruir: async () => undefined,
+    }),
+  },
+}))

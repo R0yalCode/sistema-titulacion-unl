@@ -63,9 +63,9 @@ Orden: M1 ∥ M2 ∥ M3 → M4 → M5. Committer de todos los commits: R0yalCode
 
 Limitaciones: jsdom solo emite un evento de progreso (100 %), por lo que el avance gradual se verifica en un navegador real (con limitación de red en DevTools). No se subieron archivos al entorno `:8000` para no modificar sus datos. Los límites son coherentes: `client_max_body_size 15M` en nginx y 10 MB en la aplicación.
 
-## 7. Propuesta pendiente de aprobación: eliminación real de documentos subidos (backend)
+## 7. Propuesta descartada: eliminación real de documentos subidos (backend)
 
-No se implementa sin una aprobación expresa de este diseño.
+> **Descartada por el responsable el 2026-12-08.** No se implementa ni el DELETE, ni el retiro lógico, ni la migración. Se sustituye por la previsualización y confirmación antes del envío (`docs/frontend/PLAN_PREVISUALIZACION_DOCUMENTOS_DK010.md`). Se conserva el diseño solo como registro.
 
 - **Endpoint:** `DELETE /api/v1/peticiones/{id}/documento/{version}/` (misma ruta que la descarga por versión).
 - **Qué se elimina:** solo la versión **vigente** de una petición documental. Quedan fuera las subsanaciones ya evaluadas y la declaratoria (los documentos de resoluciones son inmutables).

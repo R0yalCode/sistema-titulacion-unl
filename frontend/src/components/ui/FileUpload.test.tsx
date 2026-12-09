@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { describe, expect, it, vi } from 'vitest'
+import { adaptadorPdfjs } from '@/lib/pdf/adaptadorPdfjs'
+import { TEXTO_CONFIRMACION_REVISION } from './ConfirmacionRevision'
 import { FileUpload } from './FileUpload'
 
 function makePdf(name: string, size = 100): File {
@@ -184,5 +186,115 @@ describe('FileUpload', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(onRetry).toHaveBeenCalledOnce()
     expect(screen.getByRole('button', { name: 'Quitar archivo' })).toBeEnabled()
+  })
+
+  describe('revisión obligatoria antes del envío (requireReview)', () => {
+    function casilla() {
+      return screen.getByRole('checkbox', { name: TEXTO_CONFIRMACION_REVISION })
+    }
+
+    async function elegir(user: ReturnType<typeof userEvent.setup>, container: HTMLElement, nombre: string) {
+      await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, makePdf(nombre))
+    }
+
+    it('muestra la vista previa local y el aviso; la casilla espera a que la vista previa esté lista', async () => {
+      const user = userEvent.setup()
+      const onReviewChange = vi.fn()
+      const { container } = render(
+        <FileUpload label="Documento" onFileSelected={() => undefined} onReviewChange={onReviewChange} requireReview />,
+      )
+      await elegir(user, container, 'acta.pdf')
+
+      expect(await screen.findByRole('region', { name: /Vista previa: acta\.pdf/ })).toBeInTheDocument()
+      expect(screen.getByText(/Una vez enviado, el documento no podrá retirarse/)).toBeInTheDocument()
+      expect(casilla()).not.toBeChecked()
+      await waitFor(() => expect(casilla()).toBeEnabled())
+
+      await user.click(casilla())
+      expect(casilla()).toBeChecked()
+      await waitFor(() => expect(onReviewChange).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'acta.pdf' })))
+    })
+
+    it('al elegir otro archivo la confirmación se desmarca y se exige una nueva revisión', async () => {
+      const user = userEvent.setup()
+      const onReviewChange = vi.fn()
+      const { container } = render(
+        <FileUpload label="Documento" onFileSelected={() => undefined} onReviewChange={onReviewChange} requireReview />,
+      )
+      await elegir(user, container, 'primero.pdf')
+      await waitFor(() => expect(casilla()).toBeEnabled())
+      await user.click(casilla())
+
+      await elegir(user, container, 'segundo.pdf')
+
+      expect(await screen.findByRole('region', { name: /Vista previa: segundo\.pdf/ })).toBeInTheDocument()
+      expect(casilla()).not.toBeChecked()
+      expect(onReviewChange).toHaveBeenLastCalledWith(null)
+    })
+
+    it('si el PDF no se puede previsualizar (protegido) no se puede confirmar', async () => {
+      const error = new Error('protegido')
+      error.name = 'PasswordException'
+      const abrir = vi.spyOn(adaptadorPdfjs, 'abrir').mockRejectedValueOnce(error)
+      const user = userEvent.setup()
+      const onReviewChange = vi.fn()
+      const { container } = render(
+        <FileUpload label="Documento" onFileSelected={() => undefined} onReviewChange={onReviewChange} requireReview />,
+      )
+      await elegir(user, container, 'protegido.pdf')
+
+      expect(await screen.findByText(/protegido con contraseña/)).toBeInTheDocument()
+      expect(casilla()).toBeDisabled()
+      expect(casilla()).toHaveAccessibleDescription(/vista previa del documento se muestre correctamente/)
+      expect(onReviewChange).not.toHaveBeenCalledWith(expect.any(File))
+      abrir.mockRestore()
+    })
+
+    it('cerrar y reabrir la vista previa conserva la revisión; quitar el archivo la anula', async () => {
+      const user = userEvent.setup()
+      const onReviewChange = vi.fn()
+      const { container } = render(
+        <FileUpload
+          label="Documento"
+          onFileRemoved={() => undefined}
+          onFileSelected={() => undefined}
+          onReviewChange={onReviewChange}
+          requireReview
+        />,
+      )
+      await elegir(user, container, 'acta.pdf')
+      await waitFor(() => expect(casilla()).toBeEnabled())
+      await user.click(casilla())
+
+      await user.click(screen.getByRole('button', { name: 'Cerrar vista previa' }))
+      expect(screen.queryByRole('region', { name: /Vista previa/ })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Ver vista previa' }))
+      expect(await screen.findByText('Página 1 de 1')).toBeInTheDocument()
+      expect(casilla()).toBeChecked()
+
+      await user.click(screen.getByRole('button', { name: 'Quitar archivo' }))
+      const tiras = screen.getByTestId('file-shredder').querySelectorAll('span[class*="strip"]')
+      fireEvent.animationEnd(tiras[tiras.length - 1] as HTMLElement)
+
+      await waitFor(() => expect(screen.queryByRole('checkbox')).not.toBeInTheDocument())
+      expect(onReviewChange).toHaveBeenLastCalledWith(null)
+    })
+
+    it('durante la subida la casilla queda bloqueada y la vista previa se oculta', async () => {
+      const user = userEvent.setup()
+      const { container, rerender } = render(
+        <FileUpload label="Documento" onFileSelected={() => undefined} requireReview />,
+      )
+      await elegir(user, container, 'acta.pdf')
+      await waitFor(() => expect(casilla()).toBeEnabled())
+      await user.click(casilla())
+
+      rerender(
+        <FileUpload label="Documento" onFileSelected={() => undefined} requireReview uploadState={{ status: 'cargando', percent: 40 }} />,
+      )
+      expect(casilla()).toBeDisabled()
+      expect(casilla()).toBeChecked()
+      expect(screen.queryByRole('region', { name: /Vista previa/ })).not.toBeInTheDocument()
+    })
   })
 })

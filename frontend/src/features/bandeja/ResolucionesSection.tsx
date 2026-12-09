@@ -14,6 +14,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Textarea } from '@/components/ui/Textarea'
 import { describeAccionError } from '@/features/expediente'
 import { formatFecha } from '@/lib/dates'
+import { puedeEnviarseDocumento } from '@/lib/revisionDocumento'
 import { esperarConfirmacion, estadoSubida, useProgresoSubida } from '@/lib/subidas'
 import { checklistCompleto, puedeDeclararAptitud, puedeEmitirInforme } from './accionesResolucion'
 import { useEmitirInforme, useRegistrarDeclaratoria } from './resolucionesQueries'
@@ -43,6 +44,7 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
   const [declaratoriaAbierta, setDeclaratoriaAbierta] = useState(false)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [archivoEnviado, setArchivoEnviado] = useState<File | null>(null)
+  const [archivoConfirmado, setArchivoConfirmado] = useState<File | null>(null)
   const [declaratoriaCompletada, setDeclaratoriaCompletada] = useState(false)
   const progresoDeclaratoria = useProgresoSubida()
   const [numeroMemorando, setNumeroMemorando] = useState('')
@@ -57,6 +59,7 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
     // para no enviar uno que el usuario ya no ve al reabrirlo.
     setArchivo(null)
     setArchivoEnviado(null)
+    setArchivoConfirmado(null)
   }
 
   const mostrarInforme = puedeEmitirInforme(roles, estado)
@@ -85,7 +88,8 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
 
   async function confirmarDeclaratoria() {
     // Sin archivo o con un envío en curso no se envía nada (evita duplicados).
-    if (!archivo || declaratoriaMutation.isPending) {
+    // Tampoco sin la revisión confirmada del memorando exacto que se envía.
+    if (!archivo || declaratoriaMutation.isPending || !puedeEnviarseDocumento(archivo, archivoConfirmado)) {
       return
     }
     setError(null)
@@ -166,6 +170,8 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
             onFileRemoved={() => setArchivo(null)}
             onFileSelected={setArchivo}
             onInvalidFile={() => setArchivo(null)}
+            onReviewChange={setArchivoConfirmado}
+            requireReview
             uploadState={{
               status: estadoSubida(
                 { isPending: declaratoriaMutation.isPending, isError: errorDelArchivo, isSuccess: false },
@@ -186,7 +192,7 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
           {error && !errorDelArchivo && <Alert variant="danger">{error}</Alert>}
           <div className={styles.botones}>
             <Button
-              disabled={archivo === null || declaratoriaCompletada}
+              disabled={!puedeEnviarseDocumento(archivo, archivoConfirmado) || declaratoriaCompletada}
               loading={declaratoriaMutation.isPending}
               onClick={() => void confirmarDeclaratoria()}
             >

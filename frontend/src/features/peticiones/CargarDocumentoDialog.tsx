@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { FileUpload } from '@/components/ui/FileUpload'
 import type { UploadStatus } from '@/components/ui/FileUploadProgress'
+import { puedeEnviarseDocumento } from '@/lib/revisionDocumento'
 import { Modal } from '@/components/ui/Modal'
 import styles from './PeticionDialog.module.css'
 
@@ -35,6 +36,9 @@ export function CargarDocumentoDialog({
   onConfirm,
 }: CargarDocumentoDialogProps) {
   const [archivo, setArchivo] = useState<File | null>(null)
+  // Archivo revisado y confirmado por el usuario (mismo objeto File).
+  const [archivoConfirmado, setArchivoConfirmado] = useState<File | null>(null)
+  const confirmado = puedeEnviarseDocumento(archivo, archivoConfirmado)
   // El error del servidor pertenece al archivo enviado, no a uno elegido después.
   const [enviado, setEnviado] = useState<File | null>(null)
   const errorDelArchivo = error !== null && archivo !== null && archivo === enviado
@@ -48,7 +52,8 @@ export function CargarDocumentoDialog({
   }
 
   function enviar() {
-    if (!peticion || !archivo || submitting) {
+    // También en el flujo de envío: sin revisión confirmada del archivo exacto no se envía.
+    if (!peticion || !archivo || submitting || !puedeEnviarseDocumento(archivo, archivoConfirmado)) {
       return
     }
     setEnviado(archivo)
@@ -69,6 +74,8 @@ export function CargarDocumentoDialog({
             onFileRemoved={() => setArchivo(null)}
             onFileSelected={setArchivo}
             onInvalidFile={() => setArchivo(null)}
+            onReviewChange={setArchivoConfirmado}
+            requireReview
             uploadState={{
               status,
               percent: uploadPercent,
@@ -80,7 +87,7 @@ export function CargarDocumentoDialog({
           {error && !archivo && !enviado && <Alert variant="danger">{error}</Alert>}
           <div className={styles.actions}>
             <Button
-              disabled={archivo === null || completed}
+              disabled={!confirmado || completed}
               loading={submitting}
               onClick={enviar}
             >
