@@ -1,0 +1,87 @@
+.icon {
+  --icon-accent: var(--color-text-secondary);
+  --icon-fill: var(--color-primary-muted);
+  --icon-label: var(--color-text-strong);
+
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.neutral {
+  --icon-accent: var(--color-border-control);
+}
+
+.progress {
+  --icon-accent: var(--color-primary);
+  --icon-fill: var(--color-primary-muted);
+}
+
+.success {
+  --icon-accent: var(--color-success-border);
+  --icon-fill: var(--color-success-bg);
+  --icon-label: var(--color-success-text);
+}
+
+.danger {
+  --icon-accent: var(--color-danger-border);
+  --icon-fill: var(--color-danger-bg);
+  --icon-label: var(--color-danger-text);
+}
+
+.sheet {
+  fill: var(--color-surface);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--icon-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: stroke var(--duration-base) var(--ease-standard);
+}
+
+.fold {
+  fill: none;
+  stroke: var(--icon-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* El relleno sube desde la base: translateY(100%) = vacío, 0 = lleno. */
+.fill {
+  fill: var(--icon-fill);
+  transform-box: fill-box;
+  transition:
+    transform 320ms var(--ease-out),
+    fill var(--duration-base) var(--ease-standard);
+}
+
+/* Progreso desconocido: oleaje suave, nunca un porcentaje inventado. */
+.indeterminate {
+  animation: sgt-icono-oleaje 1.4s var(--ease-standard) infinite alternate;
+}
+
+.label {
+  fill: var(--icon-label);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: var(--font-weight-semibold, 600);
+  letter-spacing: 0.04em;
+}
+
+@keyframes sgt-icono-oleaje {
+  from {
+    transform: translateY(85%);
+  }
+
+  to {
+    transform: translateY(45%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indeterminate {
+    animation: none;
+    transform: translateY(50%);
+  }
+}
