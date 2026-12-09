@@ -23,7 +23,7 @@ describe('perfil: disponibilidad', () => {
     const { wrapper } = envoltorio()
     const { result } = renderHook(() => usePerfil(), { wrapper })
     await waitFor(() => expect(result.current.disponibilidad).toBe('disponible'))
-    expect(result.current.data?.nombre_completo).toBe('Ana María Pérez López')
+    expect(result.current.data?.nombre_completo).toBe(fixturePerfilUsuario.nombre_completo)
   })
 
   it('no_disponible solo con 404 (servidor sin la personalización)', async () => {
