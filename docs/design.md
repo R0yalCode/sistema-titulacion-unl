@@ -61,6 +61,83 @@ No se presentan como vigentes decisiones que no se hayan comprobado.
 5. [Artefactos del APE 07](#5-artefactos-del-ape-07)
 6. [Referencias](#6-referencias)
 
+## 1. Diseño centrado en el usuario
+
+Se sigue el enfoque de diseño centrado en las personas de ISO 9241-210: entender el contexto de uso, especificar requisitos de los usuarios, producir soluciones de diseño y evaluarlas contra esos requisitos.
+
+### 1.1 UI, UX y CX en SGT-SIAAF
+
+| Nivel | Qué abarca | Cómo se concreta en el sistema |
+|---|---|---|
+| **UI** (interfaz) | Elementos visibles y operables: tipografía, color, botones, campos, tarjetas, diálogos | Componentes de `frontend/src/components/ui` con tokens de `tokens.css` (§2) |
+| **UX** (experiencia de uso) | Facilidad para completar una tarea: recorrido, número de pasos, claridad de los estados y de los errores | Flujo «cargar documento»: el estudiante encuentra la petición, elige el PDF, lo revisa, confirma y ve el progreso real hasta la confirmación del servidor |
+| **CX** (experiencia del cliente) | Percepción global del servicio de titulación de la UNL, en todos los puntos de contacto | Coherencia con la identidad institucional y el acceso SAC, notificaciones internas, trazabilidad del trámite y mensajes en lenguaje institucional y no técnico |
+
+**[Vigente]** La UI está al servicio de la UX: ningún componente se añade solo por estética si no aclara una tarea o un estado real.
+
+### 1.2 Principios de usabilidad aplicados
+
+| Principio | Acuerdo | Estado |
+|---|---|---|
+| Visibilidad del estado del sistema | Toda operación remota muestra carga (`Skeleton`, `Spinner`, `aria-busy`), resultado (toast, `Alert`) y estado del trámite (`StatusBadge`, `Timeline`) | [Vigente] |
+| Correspondencia con el mundo real | Etiquetas en el lenguaje del trámite («Mi trámite», «Documentos», «Solicitar emisión»); el estudiante ve estados en lenguaje claro («En preparación», «Con observaciones») | [Vigente] |
+| Control y libertad del usuario | Diálogos cancelables con Escape; quitar un archivo pide confirmación; los envíos importantes usan `ConfirmDialog` | [Vigente] |
+| Consistencia y estándares | Un único shell (`AppShell`), un único catálogo de estados (`lib/estados.ts`) y los mismos componentes en todos los portales | [Vigente] |
+| Prevención de errores | Validación previa del PDF en el cliente (extensión, MIME, firma `%PDF`, máximo 10 MB); botón de envío deshabilitado hasta revisar y confirmar el archivo; sin dobles envíos | [Vigente] |
+| Reconocer antes que recordar | Navegación lateral con las secciones autorizadas del rol; migas de pan en rutas profundas | [Vigente] |
+| Mensajes de error útiles | El mensaje explica qué pasó y qué hacer; nunca muestra trazas ni mensajes técnicos del servidor | [Vigente] |
+| Diseño minimalista | No se muestran cifras, porcentajes ni datos que el backend no proporcione | [Vigente] |
+
+### 1.3 Usuarios y roles
+
+Los roles son los definidos en el backend (`backend/src/apps/authentication/adapters/models.py`). No existen otros perfiles en el sistema.
+
+| Rol | Portal | Necesidades principales |
+|---|---|---|
+| `ESTUDIANTE` | Portal del estudiante (`/estudiante`) | Saber en qué etapa está su trámite, qué le falta y qué debe hacer; solicitar emisiones y cargar PDF; subsanar observaciones; recibir avisos |
+| `SECRETARIA_CARRERA` | Gestión de titulación (`/bandeja`) | Ver los expedientes de su carrera, admitirlos, emitir y cargar certificados que le corresponden |
+| `SECRETARIO_ABOGADO` | `/bandeja` | Verificar el checklist de requisitos, registrar observaciones y emitir el informe de aptitud |
+| `ANALISTA_APOYO` | `/bandeja` | Apoyar la verificación del checklist |
+| `DECANO` | `/bandeja` | Revisar el informe y registrar la declaratoria de aptitud firmada |
+| `DIRECTOR_CARRERA` | `/bandeja` | Supervisar los trámites de su carrera |
+| `ADMINISTRADOR` | `/bandeja` (variante «SIAAF Modern») | Supervisar el sistema, ver indicadores reales y acceder a la consola de administración |
+
+**[Vigente]** El rol «Responsable de dependencia» se retiró del sistema (fase RR, 2026-12-07) y no tiene vistas. Los roles «Docente» y «Tutor» de los prototipos de referencia no existen y no se implementan.
+
+### 1.4 Organización de los flujos de interacción
+
+**[Vigente]** Después del inicio de sesión (credenciales y segundo factor), cada usuario llega al inicio de su rol (`auth/redirect.ts`): el estudiante a `/estudiante` y los roles operativos a `/bandeja`.
+
+Flujos principales:
+
+| Flujo | Actor | Recorrido |
+|---|---|---|
+| Iniciar el trámite | Estudiante | Inicio → Nueva solicitud → expediente en borrador |
+| **Cargar un documento** (flujo del APE 07) | Estudiante | Inicio o menú → Documentos (`/expedientes/:id/peticiones`) → «Cargar documento» → elegir PDF → revisar y confirmar → «Cargar documento» → progreso → confirmación |
+| Seguir una petición | Estudiante | Documentos → «Ver seguimiento» (`/expedientes/:id/peticiones/:peticionId`) |
+| Revisar expedientes | Roles operativos | Bandeja → filtro → detalle (`/bandeja/:id`) → checklist, observaciones o resoluciones según el rol |
+
+El detalle del flujo de carga está en `docs/ape-07/user-flow/`.
+
+### 1.5 Retroalimentación y estados de la interfaz
+
+**[Vigente]** Cada vista contempla, cuando aplica, estos estados:
+
+| Estado | Componente | Comportamiento |
+|---|---|---|
+| Carga | `Skeleton`, `Spinner`, botón con `loading` | Forma del contenido o indicador dentro del control; el botón no admite un segundo clic |
+| Vacío | `EmptyState` | Explica por qué no hay datos y, si existe, ofrece la acción siguiente |
+| Éxito | `ToastProvider`, estado «completado» de `FileUploadProgress` | Confirmación solo tras la respuesta real del servidor (p. ej. «Documento cargado (versión N).») |
+| Error de validación (400/422) | `Alert`, error del campo | Mensaje junto al campo o en la tarjeta del archivo, con «Reintentar» si es seguro |
+| Sin permiso (403) | `ForbiddenState` | Se muestra dentro de la vista; no se ofrece la acción |
+| No encontrado (404) | `NotFoundState` / página 404 | Recurso inexistente o ajeno |
+| Sesión expirada (401) | Página `/sesion-expirada` | Se cierra la sesión y se pide volver a ingresar |
+| Error del servicio (500/503, red) | `ErrorState`, `QueryErrorView` | Mensaje comprensible y reintento real |
+
+**[Vigente]** Los textos de error se redactan para el usuario: dicen qué ocurrió y cómo seguir, sin códigos internos ni trazas.
+
+**[Propuesto APE 07]** Cada nueva vista documentará sus estados (carga, vacío, éxito, error) en su especificación antes de implementarse, usando la tabla anterior como lista de comprobación.
+
 ## 5. Artefactos del APE 07
 
 | Artefacto | Ubicación |
