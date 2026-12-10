@@ -1,0 +1,94 @@
+{
+ "ruta": "/bandeja",
+ "modo": "escritorio",
+ "pointerCoarse": false,
+ "desbordeHorizontal": false,
+ "mains": 1,
+ "encabezados": [
+  "1 Panel de administración",
+  "2 5 expedientes con el plazo vencido",
+  "2 Expedientes en la bandeja",
+  "2 Plazo vencido",
+  "2 Vencen hoy",
+  "2 Avisos sin leer",
+  "2 Distribución por estado",
+  "2 Atención prioritaria",
+  "2 Actividad reciente",
+  "2 Accesos rápidos",
+  "2 Administración del sistema",
+  "2 Expedientes"
+ ],
+ "saltosDeNivel": {
+  "h1": 1,
+  "saltos": 0
+ },
+ "botonesSinNombre": 0,
+ "camposSinEtiqueta": [],
+ "tab": [
+  {
+   "tag": "a",
+   "nombre": "Saltar al contenido principal",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "button",
+   "nombre": "Contraer menú",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "a",
+   "nombre": "Bandeja de trabajo",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "a",
+   "nombre": "Notificaciones",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "a",
+   "nombre": "Mi perfil",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "a",
+   "nombre": "Consola de administración",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  }
+ ],
+ "primerFoco": {
+  "tag": "a",
+  "nombre": "Saltar al contenido principal",
+  "enDialogo": false,
+  "focoVisible": true,
+  "outline": "2px solid"
+ },
+ "trasSaltar": "main-content",
+ "axe": {
+  "violaciones": [
+   {
+    "id": "label-content-name-mismatch",
+    "impacto": "serious",
+    "nodos": 2,
+    "ejemplo": "._trigger_1o8fj_1"
+   }
+  ],
+  "aprobadas": 30,
+  "incompletas": [
+   "color-contrast",
+   "label-content-name-mismatch"
+  ]
+ }
+}

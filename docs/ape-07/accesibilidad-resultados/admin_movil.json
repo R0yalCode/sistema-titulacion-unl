@@ -1,0 +1,97 @@
+{
+ "ruta": "/bandeja",
+ "modo": "movil",
+ "pointerCoarse": true,
+ "desbordeHorizontal": false,
+ "mains": 1,
+ "encabezados": [
+  "1 Panel de administración",
+  "2 5 expedientes con el plazo vencido",
+  "2 Expedientes en la bandeja",
+  "2 Plazo vencido",
+  "2 Vencen hoy",
+  "2 Avisos sin leer",
+  "2 Distribución por estado",
+  "2 Atención prioritaria",
+  "2 Actividad reciente",
+  "2 Accesos rápidos",
+  "2 Administración del sistema",
+  "2 Expedientes"
+ ],
+ "saltosDeNivel": {
+  "h1": 1,
+  "saltos": 0
+ },
+ "botonesSinNombre": 0,
+ "camposSinEtiqueta": [],
+ "objetivosTactilesMenores44": [
+  "Ver en el listado",
+  "Ver listado",
+  "Ver avisos",
+  "EXP-2026-0003",
+  "EXP-2026-0004",
+  "EXP-2026-0005",
+  "EXP-2026-0006",
+  "EXP-2026-0007"
+ ],
+ "tab": [
+  {
+   "tag": "a",
+   "nombre": "Saltar al contenido principal",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "button",
+   "nombre": "Abrir menú",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "button",
+   "nombre": "Buscar secciones y expedientes",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "a",
+   "nombre": "Notificaciones",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "button",
+   "nombre": "Menú de usuario: Administración, C.I. 1100000",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  },
+  {
+   "tag": "button",
+   "nombre": "Actualizar",
+   "enDialogo": false,
+   "focoVisible": true,
+   "outline": "2px solid"
+  }
+ ],
+ "primerFoco": {
+  "tag": "a",
+  "nombre": "Saltar al contenido principal",
+  "enDialogo": false,
+  "focoVisible": true,
+  "outline": "2px solid"
+ },
+ "trasSaltar": "main-content",
+ "axe": {
+  "violaciones": [],
+  "aprobadas": 29,
+  "incompletas": [
+   "color-contrast",
+   "label-content-name-mismatch"
+  ]
+ }
+}
