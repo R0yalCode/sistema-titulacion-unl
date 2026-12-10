@@ -235,6 +235,98 @@ Tendencias adoptadas con criterio funcional:
 - **[Vigente]** La variante «SIAAF Modern» del administrador solo cambia la identidad (`data-visual="siaaf-modern"`); los estados y el borde de los controles son los globales, y una prueba (`contraste.test.ts`) impide redefinirlos.
 - **[Propuesto APE 07]** Ninguna feature define colores propios: si necesita un color nuevo, se propone primero como token en `tokens.css` y se documenta en esta sección.
 
+## 3. Diseño responsivo, accesibilidad y calidad
+
+### 3.1 Adaptación a escritorio, tableta y móvil
+
+**[Vigente]** Diseño *mobile-aware* con puntos de corte en CSS (`@media`) sobre los mismos componentes; no hay versiones separadas de las pantallas.
+
+| Ancho | Dispositivo de referencia | Comportamiento |
+|---|---|---|
+| > 1280 px | Escritorio | KPI en 4 columnas; contenido a dos columnas |
+| ≤ 1280 px | Portátil | KPI en 2 columnas |
+| ≤ 1024 px | Tableta | La barra lateral pasa a panel deslizante («Abrir menú»; se cierra con Escape o tocando el fondo); contenido a una columna |
+| ≤ 768 px | Tableta vertical / móvil grande | Campos a 16 px (evita el zoom automático de iOS); `h1` a 24 px; línea de tiempo vertical |
+| ≤ 640 px | Móvil | `DataList` en tarjetas verticales; acciones a todo el ancho |
+| ≤ 480 px | Móvil pequeño | KPI a 1 columna; los diálogos se muestran como hoja inferior |
+
+### 3.2 Comportamiento de los componentes en pantallas pequeñas
+
+| Componente | Escritorio | Móvil | Estado |
+|---|---|---|---|
+| `AppShell` | Barra lateral fija y contraíble | Panel lateral bajo demanda; barra superior compacta | [Vigente] |
+| `DataList` | Filas con datos en columnas | Tarjetas con estado, datos y acciones apiladas | [Vigente] |
+| `Modal` | Diálogo centrado | Hoja inferior a todo el ancho (≤ 480 px) | [Vigente] |
+| Carga y revisión de documentos | Dos columnas: archivo y vista previa | Una columna: la vista previa debajo del archivo | [Vigente] |
+| Controles táctiles | 40 px de alto | 44 px con `@media (pointer: coarse)` | [Vigente] |
+
+**[Vigente]** Ninguna acción depende del *hover*: todo lo que se ofrece en escritorio está disponible en pantallas táctiles.
+
+**[Propuesto APE 07]** Cada vista nueva se revisa al menos en 390 × 844 y 1440 × 900 sin desplazamiento horizontal antes de integrarse (los resultados de este APE están en `docs/ape-07/accesibilidad.md`).
+
+### 3.3 Contraste
+
+**[Vigente]**
+
+- Texto normal: al menos 4,5:1; texto grande y componentes de interfaz (bordes de campos, iconos con significado): al menos 3:1.
+- Los pares de color se verifican automáticamente en `frontend/src/styles/contraste.test.ts`, que lee `tokens.css` y comprueba cada estado en cuatro modos (general, administrador, alto contraste y fondo claro).
+- Prohibido: dorado `#c8a333` como texto sobre fondo claro y `#e5e7eb` como borde de un control.
+
+### 3.4 Navegación por teclado y foco visible
+
+**[Vigente]**
+
+- Primer elemento enfocable: enlace «Saltar al contenido» (`SkipLink`) hacia el único `<main>`.
+- Orden de tabulación igual al orden visual; sin `tabindex` positivos.
+- Foco visible en todos los controles: `:focus-visible` con contorno de 2 px y separación de 2 px (`global.css`); 3 px negros en el modo de alto contraste (`a11y.css`).
+- `Modal` y `ConfirmDialog`: retienen el foco dentro del diálogo, lo devuelven al control que los abrió y se cierran con Escape.
+- El panel lateral móvil se cierra con Escape.
+
+### 3.5 Etiquetas, formularios y mensajes de error
+
+**[Vigente]**
+
+- Cada campo tiene una etiqueta visible asociada (`<label for>` o `aria-labelledby`); el marcador de texto no sustituye a la etiqueta.
+- El error se asocia al campo con `aria-describedby` y el campo se marca con `aria-invalid`.
+- Los botones que repiten el mismo texto en un listado llevan un nombre accesible único (p. ej. «Cargar documento: Récord académico»).
+- Los mensajes de error dicen qué ocurrió y cómo seguir («El archivo debe pesar como máximo 10 MB.»), sin códigos ni trazas del servidor.
+- Los avisos de estado usan regiones vivas (`role="status"`, `aria-live="polite"`) y los de error `role="alert"`.
+
+### 3.6 Preferencias del usuario
+
+**[Vigente]**
+
+- `prefers-reduced-motion`: se anulan animaciones y desplazamientos.
+- `prefers-reduced-transparency`: las superficies de vidrio pasan a opacas.
+- `forced-colors`: se conservan bordes reales.
+- Panel de accesibilidad propio (`features/accesibilidad`): escala de texto (90 % a 160 %), modos de color (escala de grises, alto contraste, contraste negativo, fondo claro), subrayado de enlaces y lectura en voz alta.
+
+### 3.7 Criterios WCAG 2.2 aplicables
+
+Criterios de nivel A y AA que el equipo toma como referencia para las pantallas de titulación. **No se declara conformidad completa con WCAG 2.2**: la conformidad exige una auditoría de todas las páginas, con tecnologías de apoyo, que no se ha realizado.
+
+| Criterio | Aplicación en SGT-SIAAF |
+|---|---|
+| 1.3.1 Información y relaciones (A) | Encabezados jerárquicos, listas semánticas en `DataList`, etiquetas asociadas |
+| 1.4.1 Uso del color (A) | Estados con texto e icono además del color |
+| 1.4.3 Contraste mínimo (AA) | Texto ≥ 4,5:1, verificado por prueba automática |
+| 1.4.10 Reajuste del contenido (AA) | Objetivo: sin desplazamiento horizontal a 320 px de ancho (comprobado por vista en las revisiones registradas) |
+| 1.4.11 Contraste no textual (AA) | Bordes de controles ≥ 3:1 (`#78818f`) |
+| 2.1.1 Teclado (A) | Todas las acciones operables con teclado |
+| 2.4.1 Evitar bloques (A) | Enlace «Saltar al contenido» |
+| 2.4.3 Orden del foco (A) | Orden de tabulación igual al visual; foco atrapado en diálogos |
+| 2.4.7 Foco visible (AA) | `:focus-visible` en todos los controles |
+| 2.4.11 Foco no oculto, mínimo (AA, nuevo en 2.2) | Las tarjetas usan `scroll-margin-top` para quedar bajo la barra superior fija; no hay un `scroll-padding-top` global, así que el resto de controles se revisa manualmente |
+| 2.5.8 Tamaño del objetivo, mínimo (AA, nuevo en 2.2) | Controles de 40 px (44 px en táctil), por encima de 24 × 24 px |
+| 3.3.1 Identificación de errores (A) | Error en texto junto al campo |
+| 3.3.2 Etiquetas o instrucciones (A) | Etiqueta y pista visibles («Solo archivos PDF de hasta 10 MB.») |
+| 4.1.2 Nombre, función y valor (A) | Componentes nativos o con ARIA probados con `vitest-axe` |
+| 4.1.3 Mensajes de estado (AA) | Toasts y progreso en regiones vivas |
+
+### 3.8 Calidad y verificación
+
+**[Vigente]** Antes de integrar un cambio de interfaz se ejecutan `npm run lint` (incluye `eslint-plugin-jsx-a11y`), `npm run typecheck`, `npm run test` (incluye pruebas `vitest-axe`) y `npm run build`. Las comprobaciones manuales del APE 07 y sus resultados están en `docs/ape-07/accesibilidad.md`.
+
 ## 5. Artefactos del APE 07
 
 | Artefacto | Ubicación |
