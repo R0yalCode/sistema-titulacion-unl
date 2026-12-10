@@ -10,7 +10,15 @@ last_verified: 2026-12-09
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
 
-## Carga y revisión en dos columnas del 2026-12-09 (rama `feat/layout-documentos-lateral`, sin integrar)
+## Perfil personalizable y avatar temático del 2026-12-09 (rama `feat/perfil-avatar-tematico`, sin integrar)
+
+«Mi perfil» único para todos los roles (identidad visual, datos de la cuenta de solo lectura, personalización y seguridad), fotografía validada y normalizada en el servidor (JPEG/PNG/WebP, ≤ 5 MB, WebP 512 sin metadatos, almacenada en `media/private/perfiles/`) y diez accesorios temáticos. `UserAvatar` compone el avatar y `AvatarUsuarioActual` lo muestra en el menú, los paneles y el asistente; se actualiza sin cerrar sesión. API propia sin identificadores: `GET/PATCH /api/v1/auth/perfil/` y `GET/PUT/DELETE /api/v1/auth/perfil/foto/`. Migración `authentication.0006` creada y probada en PostgreSQL desechable, **no aplicada** a la BD activa: en `:8000` la personalización aparece como no disponible (404).
+
+- Commits: P3 7777-C `079fbbb`, P4 7777-C `d6ab990`, P5 Dan1el17 `3abe1f0`, P2 JJOC3S `2d50e7e`, P1 JJOC3S `70e3fea`, P6 JuanCalopinoo `79317bd`, P7 R0yalCode.
+- Suite frontend 875/875; backend sin regresiones frente a `develop`.
+- Detalle: `docs/frontend/PLAN_PERFIL_AVATAR_TEMATICO_DK010.md` y [[2026-12-09-perfil-avatar-tematico]].
+
+## Carga y revisión en dos columnas del 2026-12-09 (integrada en `develop` `c56e0a8`)
 
 V-05, V-04 y V-08 tienen la carga a la izquierda y, a la derecha, la vista previa con el aviso y la casilla bajo el visor, anclados al pie mientras se revisa. Por debajo de 46rem de ancho del contenedor hay una sola columna. «Quitar archivo» pide confirmación («No, conservar archivo» / «Sí, quitar archivo») antes de la trituradora, y `Modal` apila los diálogos anidados.
 
