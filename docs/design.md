@@ -327,6 +327,103 @@ Criterios de nivel A y AA que el equipo toma como referencia para las pantallas 
 
 **[Vigente]** Antes de integrar un cambio de interfaz se ejecutan `npm run lint` (incluye `eslint-plugin-jsx-a11y`), `npm run typecheck`, `npm run test` (incluye pruebas `vitest-axe`) y `npm run build`. Las comprobaciones manuales del APE 07 y sus resultados están en `docs/ape-07/accesibilidad.md`.
 
+## 4. Arquitectura frontend, Design Systems y design.md
+
+### 4.1 Tecnología real
+
+**[Vigente]** El frontend de SGT-SIAAF está construido con **React 19 + TypeScript (modo estricto) + Vite 8**, React Router 7 (rutas con carga diferida), TanStack Query 5 (datos del servidor), CSS Modules con tokens, y Vitest + Testing Library + MSW + `vitest-axe` para las pruebas.
+
+El enunciado del APE 07 menciona Angular. **El proyecto no usa Angular** y no se introduce: la tabla de §4.3 muestra cómo cada responsabilidad que Angular organiza (módulos, componentes, servicios, *guards*, *interceptors*, rutas) tiene su equivalente en la arquitectura real.
+
+### 4.2 Organización por features
+
+```
+frontend/src/
+├── app/            # Arranque: App, proveedores, router, páginas 404 y 401
+├── api/            # Acceso a la API: client.ts (request con fetch + JWT + tiempo límite,
+│   │               #   uploadWithProgress con XMLHttpRequest), errors.ts
+│   ├── endpoints/  # Un módulo por recurso: auth, expedientes, peticiones,
+│   │               #   checklist, notificaciones, resoluciones, miTramite, perfilAcademico
+│   └── types/      # Modelos (tipos TypeScript) del contrato
+├── auth/           # Sesión: AuthContext, jwt, storage, guards, redirección por rol, roles
+├── components/
+│   ├── ui/         # Design System: componentes reutilizables sin lógica de negocio
+│   ├── layout/     # AppShell, StudentLayout, AppLayout, SkipLink, MenuPerfil
+│   ├── errors/     # Vistas de error unificadas y clasificación de errores
+│   └── feedback/   # ErrorBoundary, ToastProvider
+├── features/       # 11 features verticales: accesibilidad, asistente, auth, bandeja,
+│                   #   cuenta, dashboard, expediente, landing, no-habilitado,
+│                   #   peticiones, solicitud (+ index.ts)
+├── lib/            # Utilidades puras: validación de archivos, estados, fechas, errores
+├── mocks/          # Manejadores MSW (solo pruebas)
+├── styles/         # tokens.css, global.css, a11y.css, glass.css, siaaf-modern.css
+└── test/           # Configuración de pruebas
+```
+
+Cada feature agrupa sus páginas (`*Page.tsx`), sus componentes propios, sus consultas (`queries.ts`, TanStack Query) y sus reglas de presentación (p. ej. `accionesPeticion.ts`). Expone su API pública mediante `index.ts`.
+
+**[Vigente]** ESLint prohíbe importar módulos internos de otra feature (`no-restricted-imports` con el patrón `@/features/*/*`): una feature solo consume lo que otra exporta en su `index.ts`.
+
+### 4.3 Responsabilidades y correspondencia con Angular
+
+| Responsabilidad | Angular (enunciado) | SGT-SIAAF (real) |
+|---|---|---|
+| Módulo de funcionalidad | *Feature module* / carpeta de feature | `features/<feature>/` con `index.ts` |
+| Página | Componente enrutado | `features/*/…Page.tsx` (carga diferida en `router.tsx`) |
+| Componente compartido | *Shared module* | `components/ui`, `components/layout` |
+| Servicio de acceso a API | `@Injectable` con `HttpClient` | `api/endpoints/*.ts` (funciones) + `features/*/queries.ts` (caché, invalidación) |
+| Interceptor HTTP | `HttpInterceptor` | `api/client.ts`: añade `Authorization: Bearer`, tiempo límite y manejador global de 401 |
+| Guard | `CanActivate` | `auth/guards.tsx`: `RequireAuth`, `RequireRole`, `RedirectIfAuthenticated` |
+| Modelos | Interfaces | `api/types/api.ts` y tipos exportados por cada endpoint |
+| Rutas | `Routes` | `app/router.tsx` |
+| Estado global | Servicios con *signals* o NgRx | `AuthContext` (sesión), TanStack Query (datos del servidor), `AccesibilidadContext` (preferencias) |
+
+### 4.4 Servicios y comunicación con la API
+
+**[Vigente]**
+
+- Las llamadas pasan por `api/client.ts`: `request` (JSON) y `uploadWithProgress` (subidas con progreso real mediante XMLHttpRequest). La única excepción es `lib/download.ts`, que usa `fetch` con el mismo token para las descargas autenticadas de PDF. Ningún componente llama a `fetch` directamente.
+- La URL base se toma de `VITE_API_BASE_URL` y se valida al arrancar (`lib/env.ts`).
+- Las respuestas de error se normalizan en `ApiError` (`api/errors.ts`) y se traducen a mensajes y estados de interfaz en `lib/apiErrorPresentation.ts`.
+- Los envíos de archivos usan `multipart/form-data` con el campo `archivo`, sin fijar `Content-Type` a mano.
+
+### 4.5 Separación de responsabilidades y autoridad del backend
+
+**[Vigente]**
+
+| Capa | Responsabilidad | No hace |
+|---|---|---|
+| Componente de interfaz | Presentar, capturar acciones, mostrar estados | No llama a la API ni decide permisos |
+| Página / feature | Orquestar consultas y mutaciones, componer componentes | No contiene estilos sueltos ni valores literales |
+| Servicio (`api/endpoints`) | Construir la petición HTTP según el contrato | No conoce la interfaz |
+| Backend (DRF) | Autorización efectiva (RBAC + ámbito), reglas de negocio, validación definitiva | — |
+
+Las reglas de interfaz (`accionesPeticion.ts`, `accionesPorRolEstado.ts`) solo ocultan acciones que el backend rechazaría; **no sustituyen** su autorización. Si la interfaz y el backend discrepan, gana el backend y la diferencia se documenta (p. ej. la regla de carga de documentos de la Secretaría en `accionesPeticion.ts`).
+
+### 4.6 Layout reutilizable: `AppShell`
+
+**[Vigente]** `frontend/src/components/layout/AppShell.tsx` es el layout común de toda la aplicación autenticada.
+
+- **Responsabilidad:** estructura de página accesible: `SkipLink`, `<aside>` con la navegación (`<nav aria-label="Navegación principal">`), `<header>` con notificaciones y menú de usuario, y un único `<main id="main-content">` donde se renderiza la ruta (`<Outlet />`).
+- **Funcionalidad:** barra lateral contraíble en escritorio (preferencia guardada en `localStorage`), panel deslizante en ≤ 1024 px, contador de notificaciones no leídas, menú de perfil y cierre de sesión con confirmación.
+- **Reutilización:** se configura por propiedades (`portalLabel`, `navItems`, `profileTo`, `notificationsTo`, `unreadCount`, `userName`, `userRole`, `visual`, `glass`, `topbarSlot`). Lo usan:
+  - `StudentLayout`: «Portal del estudiante» con Inicio, Mi trámite, Documentos, Notificaciones y Mi perfil.
+  - `AppLayout`: «Gestión de titulación» para los seis roles operativos, con la bandeja, notificaciones, perfil y, para el administrador, la variante «SIAAF Modern» y la consola de administración.
+- **Verificación:** `AppShell.test.tsx` (6 pruebas), `StudentLayout.test.tsx` (10) y `AppLayout.test.tsx` (11) pasan en la rama del APE 07.
+
+Componente reutilizable complementario: `components/ui/FileUpload.tsx` (24 pruebas), usado en la carga de peticiones (`features/peticiones`), la subsanación del checklist (`features/expediente`) y las declaratorias (`features/bandeja`).
+
+### 4.7 Relación entre el Design System y la arquitectura
+
+- Los **tokens** (`styles/tokens.css`) son la capa más baja: definen el lenguaje visual.
+- Los **componentes** de `components/ui` y `components/layout` solo consumen tokens y no conocen la API.
+- Las **features** componen esos componentes con datos reales obtenidos por los **servicios**.
+- Este `design.md` documenta los acuerdos de las tres capas; las especificaciones (`specs/003-frontend-titulacion`, `diseno-ui/.../especificaciones`) definen qué vista existe y con qué datos.
+
+**[Propuesto APE 07]** Todo componente nuevo de `components/ui` se registra en §2.5 en el mismo cambio que lo introduce, con su nota de accesibilidad.
+
+**[Propuesto APE 07]** `docs/02-arquitectura/arquitectura-frontend.md` describe todavía la fase F0–F1 (vistas como *stubs*, 9 features); debe actualizarse con la estructura de §4.2.
+
 ## 5. Artefactos del APE 07
 
 | Artefacto | Ubicación |
