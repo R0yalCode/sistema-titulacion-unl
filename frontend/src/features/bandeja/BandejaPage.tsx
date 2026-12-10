@@ -5,6 +5,8 @@ import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { ForbiddenState } from '@/components/ui/ForbiddenState'
+import { useNombreVisible } from '@/components/layout/useNombreVisible'
+import { AvatarUsuarioActual } from '@/components/perfil/AvatarUsuarioActual'
 import { HeroPanel } from '@/components/ui/HeroPanel'
 import { InboxIcon, ShieldIcon } from '@/components/ui/icons'
 import { Pagination } from '@/components/ui/Pagination'
@@ -32,6 +34,7 @@ const FILTROS_INICIALES: FiltrosBandeja = { estado: '', numero: '' }
  * añade acciones de escritura ni búsqueda global (BE-09).
  */
 export default function BandejaPage() {
+  const nombreVisible = useNombreVisible()
   const auth = useContext(AuthContext)
   const roles = auth?.user?.roles ?? []
   const [page, setPage] = useState(1)
@@ -114,6 +117,7 @@ export default function BandejaPage() {
         <>
           <HeroPanel
             aside={sinBandeja ? undefined : <AlertaPlazos />}
+            avatar={<AvatarUsuarioActual nombre={nombreVisible.nombre} tamano="lg" />}
             description={contexto.subtitulo}
             eyebrow={contexto.titulo}
             meta={roles.map((rol) => ({ id: rol, icon: <ShieldIcon size={14} />, label: nombreRol(rol) }))}

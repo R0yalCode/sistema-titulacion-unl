@@ -4,6 +4,8 @@ import { Badge, type BadgeVariant } from '@/components/ui/Badge'
 import { BarChart } from '@/components/ui/BarChart'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { useNombreVisible } from '@/components/layout/useNombreVisible'
+import { AvatarUsuarioActual } from '@/components/perfil/AvatarUsuarioActual'
 import { HeroPanel } from '@/components/ui/HeroPanel'
 import { ErrorState } from '@/components/ui/ErrorState'
 import {
@@ -65,6 +67,7 @@ type AdminDashboardProps = {
  * ofrece un servicio de estadísticas.
  */
 export function AdminDashboard({ apiBaseUrl, accionesRapidas, onFiltrarEstado }: AdminDashboardProps) {
+  const nombreVisible = useNombreVisible()
   const queryClient = useQueryClient()
   const query = useResumenBandeja()
   const notificaciones = useNotificaciones()
@@ -85,6 +88,7 @@ export function AdminDashboard({ apiBaseUrl, accionesRapidas, onFiltrarEstado }:
   return (
     <div className={styles.dashboard}>
       <HeroPanel
+        avatar={<AvatarUsuarioActual nombre={nombreVisible.nombre} tamano="lg" />}
         actions={
           <>
             <Button disabled={query.isFetching} size="sm" variant="secondary" onClick={actualizar}>

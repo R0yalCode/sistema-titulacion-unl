@@ -39,29 +39,11 @@
   outline-offset: 2px;
 }
 
+/* Avatar global (UserAvatar): aquí solo el espacio para que el accesorio
+   temático pueda sobresalir del círculo sin recortarse. */
 .avatar,
 .avatarGrande {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border: 2px solid var(--color-accent);
-  border-radius: var(--radius-full);
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-  font-weight: var(--font-weight-bold);
-}
-
-.avatar {
-  width: 34px;
-  height: 34px;
-  font-size: var(--text-xs);
-}
-
-.avatarGrande {
-  width: 44px;
-  height: 44px;
-  font-size: var(--text-sm);
+  margin-top: 0.35rem;
 }
 
 .texto {
@@ -115,7 +97,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-6) var(--space-3) var(--space-3);
 }
 
 .identidad {

@@ -20,6 +20,8 @@ export type HeroPanelProps = {
   /** Acciones en la cabecera (botones). */
   actions?: ReactNode
   headingLevel?: 1 | 2
+  /** Avatar del usuario junto al título (paneles personales). */
+  avatar?: ReactNode
   className?: string
 }
 
@@ -36,6 +38,7 @@ export function HeroPanel({
   aside,
   actions,
   headingLevel = 1,
+  avatar,
   className,
 }: HeroPanelProps) {
   const titleId = useId()
@@ -45,6 +48,7 @@ export function HeroPanel({
       <span aria-hidden="true" className={styles.glowA} />
       <span aria-hidden="true" className={styles.glowB} />
       <div className={styles.inner}>
+        {avatar && <div className={styles.avatar}>{avatar}</div>}
         <div className={styles.main}>
           {eyebrow && <p className={`${styles.eyebrow} glass-on-brand`}>{eyebrow}</p>}
           <Heading className={styles.title} id={titleId}>

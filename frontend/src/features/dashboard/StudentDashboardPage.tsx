@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { AvatarUsuarioActual } from '@/components/perfil/AvatarUsuarioActual'
+import { useNombreVisible } from '@/components/layout/useNombreVisible'
 import { HeroPanel, type HeroMetaItem } from '@/components/ui/HeroPanel'
 import { CalendarIcon, ClockIcon, DocumentIcon, FlagIcon, ListCheckIcon } from '@/components/ui/icons'
 import { formatFecha } from '@/lib/dates'
@@ -52,6 +54,7 @@ export default function StudentDashboardPage() {
   const query = useMiTramite()
   const datos = query.data
   const expediente = datos?.expediente ?? null
+  const nombreVisible = useNombreVisible()
   const nombre = datos?.estudiante.nombre_completo ?? null
   const acciones = expediente ? construirAccionesPendientes(expediente) : []
   const hito = expediente ? calcularProximoHito(expediente) : null
@@ -105,6 +108,8 @@ export default function StudentDashboardPage() {
   return (
     <div className={styles.page}>
       <HeroPanel
+        // El nombre ya está en el saludo: el avatar es decorativo.
+        avatar={<AvatarUsuarioActual decorativo={Boolean(nombre)} nombre={nombre ?? nombreVisible.nombre} tamano="lg" />}
         aside={query.isSuccess ? <AccionPrioritaria acciones={acciones} expediente={expediente} /> : undefined}
         description="Consulta tu avance, pendientes y próximos pasos."
         eyebrow={

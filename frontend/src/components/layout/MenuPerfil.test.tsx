@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -5,22 +6,37 @@ import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { MenuPerfil, RUTA_CAMBIAR_CONTRASENA } from './MenuPerfil'
 
-function renderMenu({ perfilTo = '/estudiante/perfil' as string | null, onCerrarSesion = vi.fn() } = {}) {
+function renderMenu({
+  perfilTo = '/estudiante/perfil' as string | null,
+  onCerrarSesion = vi.fn(),
+} = {}) {
+  // El avatar lee el perfil propio de la caché compartida (P6).
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
-    <MemoryRouter initialEntries={['/estudiante']}>
-      <header>
-        <MenuPerfil detalle="Estudiante" nombre="Ana Ruiz" perfilTo={perfilTo} onCerrarSesion={onCerrarSesion} />
-      </header>
-      <main>
-        <Routes>
-          <Route element={<h1>Inicio</h1>} path="/estudiante" />
-          <Route element={<h1>Perfil</h1>} path="/estudiante/perfil" />
-          <Route element={<h1>Recuperar contraseña</h1>} path={RUTA_CAMBIAR_CONTRASENA} />
-        </Routes>
-      </main>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={['/estudiante']}>
+        <header>
+          <MenuPerfil
+            detalle="Estudiante"
+            nombre="Ana Ruiz"
+            perfilTo={perfilTo}
+            onCerrarSesion={onCerrarSesion}
+          />
+        </header>
+        <main>
+          <Routes>
+            <Route element={<h1>Inicio</h1>} path="/estudiante" />
+            <Route element={<h1>Perfil</h1>} path="/estudiante/perfil" />
+            <Route element={<h1>Recuperar contraseña</h1>} path={RUTA_CAMBIAR_CONTRASENA} />
+          </Routes>
+        </main>
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
-  return { onCerrarSesion, boton: screen.getByRole('button', { name: 'Menú de usuario: Ana Ruiz, Estudiante' }) }
+  return {
+    onCerrarSesion,
+    boton: screen.getByRole('button', { name: 'Menú de usuario: Ana Ruiz, Estudiante' }),
+  }
 }
 
 describe('MenuPerfil (AX-C)', () => {
@@ -46,10 +62,20 @@ describe('MenuPerfil (AX-C)', () => {
 
     expect(screen.getAllByText('Ana Ruiz').length).toBeGreaterThan(0)
     const opciones = screen.getAllByRole('menuitem')
-    expect(opciones.map((opcion) => opcion.textContent)).toEqual(['Mi perfil', 'Cambiar contraseña', 'Cerrar sesión'])
-    expect(screen.getByRole('menuitem', { name: 'Mi perfil' })).toHaveAttribute('href', '/estudiante/perfil')
+    expect(opciones.map((opcion) => opcion.textContent)).toEqual([
+      'Mi perfil',
+      'Cambiar contraseña',
+      'Cerrar sesión',
+    ])
+    expect(screen.getByRole('menuitem', { name: 'Mi perfil' })).toHaveAttribute(
+      'href',
+      '/estudiante/perfil',
+    )
     // Sin cambio de contraseña con sesión en la API: se usa la recuperación existente.
-    expect(screen.getByRole('menuitem', { name: 'Cambiar contraseña' })).toHaveAttribute('href', '/recuperar-contrasena')
+    expect(screen.getByRole('menuitem', { name: 'Cambiar contraseña' })).toHaveAttribute(
+      'href',
+      '/recuperar-contrasena',
+    )
     // Sin datos en la API para estos campos: no se muestran.
     expect(screen.queryByText(/último (acceso|inicio)/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/cuenta (activa|verificada)/i)).not.toBeInTheDocument()

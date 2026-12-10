@@ -42,6 +42,12 @@
   gap: var(--space-6);
 }
 
+.avatar {
+  flex-shrink: 0;
+  /* Sitio para el accesorio temático, que sobresale del círculo. */
+  padding-top: 2.75rem;
+}
+
 .main {
   display: flex;
   flex: 1;
@@ -131,6 +137,10 @@
 
   .aside {
     width: 100%;
+  }
+
+  .avatar {
+    padding-top: 2.25rem;
   }
 }
 
