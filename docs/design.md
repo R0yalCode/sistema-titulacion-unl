@@ -418,7 +418,7 @@ Componente reutilizable complementario: `components/ui/FileUpload.tsx` (24 prueb
 - Los **tokens** (`styles/tokens.css`) son la capa más baja: definen el lenguaje visual.
 - Los **componentes** de `components/ui` y `components/layout` solo consumen tokens y no conocen la API.
 - Las **features** componen esos componentes con datos reales obtenidos por los **servicios**.
-- Este `design.md` documenta los acuerdos de las tres capas; las especificaciones (`specs/003-frontend-titulacion`, `diseno-ui/.../especificaciones`) definen qué vista existe y con qué datos.
+- Este `design.md` documenta los acuerdos de las tres capas; las especificaciones (`sgt-siaaf/specs/003-frontend-titulacion`, `diseno-ui/ui/titulacion-v2/especificaciones`) definen qué vista existe y con qué datos.
 
 **[Propuesto APE 07]** Todo componente nuevo de `components/ui` se registra en §2.5 en el mismo cambio que lo introduce, con su nota de accesibilidad.
 
@@ -432,7 +432,8 @@ Componente reutilizable complementario: `components/ui/FileUpload.tsx` (24 prueb
 | Prototipo de dos estados conectados (escritorio y móvil) | `docs/ape-07/prototipo/` |
 | Revisión básica de accesibilidad | `docs/ape-07/accesibilidad.md` |
 | Matriz de trazabilidad | `docs/ape-07/trazabilidad.md` |
-| Evidencias de ejecución (capturas reales) | `docs/ape-07/evidencias/` |
+| Evidencias de ejecución (capturas reales: escritorio, móvil, tres roles y estados de error) | `docs/ape-07/evidencias/` |
+| Índice de artefactos y reparto | `docs/ape-07/README.md` |
 
 ## 6. Referencias
 
