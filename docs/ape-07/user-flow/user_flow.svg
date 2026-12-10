@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1630" viewBox="0 0 1500 1630" font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker><marker id="flechaRoja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker></defs>
+<rect width="1500" height="1630" fill="#ffffff"/>
+<text x="40" y="46" font-size="26" font-weight="700" fill="#13294b">User flow · Cargar un documento de titulación (SGT-SIAAF)</text>
+<text x="40" y="76" font-size="15" fill="#1f2937"><tspan font-weight="700">Actor:</tspan> Estudiante (rol ESTUDIANTE)   <tspan font-weight="700">Objetivo:</tspan> registrar el PDF de un requisito como nueva versión vigente de su petición documental</text>
+<text x="40" y="100" font-size="15" fill="#1f2937"><tspan font-weight="700">Punto de entrada:</tspan> portal del estudiante → menú «Documentos» (/expedientes/:id/peticiones)   <tspan font-weight="700">Feature:</tspan> FE-04 / vista V-05</text>
+<rect x="60" y="121" width="28" height="22" rx="5" fill="#eef5fa" stroke="#004c7b" stroke-width="2"/>
+<text x="98" y="137" font-size="14" fill="#1f2937">Acción del estudiante</text>
+<rect x="282.2" y="121" width="28" height="22" rx="5" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<text x="320.2" y="137" font-size="14" fill="#1f2937">Respuesta del sistema</text>
+<rect x="504.4" y="121" width="28" height="22" rx="5" fill="#ffffff" stroke="#004c7b" stroke-width="3"/>
+<text x="542.4" y="137" font-size="14" fill="#1f2937">Pantalla</text>
+<polygon points="634.0,120 648.0,132 634.0,144 620.0,132" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="658.0" y="137" font-size="14" fill="#1f2937">Decisión</text>
+<rect x="735.6" y="121" width="28" height="22" rx="5" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<text x="773.6" y="137" font-size="14" fill="#1f2937">Estado de error</text>
+<rect x="908.6" y="121" width="28" height="22" rx="5" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/>
+<text x="946.6" y="137" font-size="14" fill="#1f2937">Estado de éxito</text>
+<rect x="1081.6" y="122" width="92" height="20" rx="10" fill="#dbeafe"/><text x="1127.6" y="136.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Estado: carga</text>
+<rect x="50.0" y="168" width="400" height="1430" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="250" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#13294b">Estudiante (acciones)</text>
+<rect x="505.0" y="168" width="460" height="1430" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="735" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#13294b">Sistema (interfaz + API)</text>
+<rect x="1015.0" y="168" width="420" height="1430" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="1225" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#13294b">Estados alternativos y de error</text>
+<path d="M250,274.0 L250,288.0 L735,288.0 L735,302.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M735,366.0 L735,380.0 L250,380.0 L250,394.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M250,458.0 L250,472.0 L735,472.0 L735,486.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M735,550.0 L735,570.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M735,650.0 L735,670.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="741.4" y="649.0" width="23.2" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="753" y="663.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Sí</text>
+<path d="M843,610.0 L1035.0,610.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="927.4" y="585.0" width="23.2" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="939.0" y="599.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">No</text>
+<path d="M735,734.0 L735,754.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M843,794.0 L1035.0,794.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="927.4" y="769.0" width="23.2" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="939.0" y="783.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">No</text>
+<path d="M735,834.0 L735,844.0 L250,844.0 L250,854.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="480.9" y="833.0" width="23.2" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="492.5" y="847.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Sí</text>
+<path d="M250,918.0 L250,932.0 L735,932.0 L735,946.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M735,1010.0 L735,1024.0 L250,1024.0 L250,1038.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M250,1102.0 L250,1110.5 L735,1110.5 L735,1119.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M843,1162.0 L1035.0,1162.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="927.4" y="1137.0" width="23.2" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="939.0" y="1151.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">No</text>
+<path d="M735,1202.0 L735,1212.0 L250,1212.0 L250,1222.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="480.9" y="1201.0" width="23.2" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="492.5" y="1215.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Sí</text>
+<path d="M1415.0,1162.0 L1472,1162.0 L1472,1056.0 L430.0,1056.0" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#flechaRoja)"/><rect x="546.3" y="1045.0" width="152.4" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="622.5" y="1059.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Elegir otro archivo</text>
+<path d="M250,1286.0 L250,1300.0 L735,1300.0 L735,1314.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M735,1378.0 L735,1398.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+<path d="M843,1438.0 L1035.0,1438.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="916.0" y="1413.0" width="46.0" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="939.0" y="1427.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Error</text>
+<path d="M735,1478.0 L735,1498.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="737.6" y="1477.0" width="30.799999999999997" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="753" y="1491.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">201</text>
+<path d="M789.0,1458.0 L990.0,1458.0 L990.0,1530.0 L1035.0,1530.0" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><rect x="974.6" y="1487.0" width="30.799999999999997" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="990.0" y="1501.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">401</text>
+<path d="M1415.0,1438.0 L1472,1438.0 L1472,1240.0 L430.0,1240.0" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#flechaRoja)"/><rect x="580.5" y="1229.0" width="84.0" height="19" rx="4" fill="#ffffff" stroke="#cbd5e1"/><text x="622.5" y="1243.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#13294b">Reintentar</text>
+<rect x="70.0" y="210.0" width="360" height="64" rx="32" fill="#13294b" stroke="#13294b" stroke-width="2"/>
+<text x="250" y="238.2" text-anchor="middle" font-size="15" font-weight="400" fill="#ffffff">Inicia sesión</text>
+<text x="250" y="256.2" text-anchor="middle" font-size="15" font-weight="400" fill="#ffffff">(credenciales + segundo factor)</text>
+<rect x="525.0" y="302.0" width="420" height="64" rx="10" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<text x="735" y="330.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">Redirige al portal del estudiante</text>
+<text x="735" y="348.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">/estudiante (AppShell)</text>
+<rect x="70.0" y="394.0" width="360" height="64" rx="10" fill="#eef5fa" stroke="#004c7b" stroke-width="2"/>
+<text x="250" y="422.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">Elige «Documentos»</text>
+<text x="250" y="440.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">en el menú lateral</text>
+<rect x="525.0" y="486.0" width="420" height="64" rx="10" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<text x="735" y="514.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">GET /api/v1/expedientes/{id}/</text>
+<text x="735" y="532.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">Skeleton «Cargando peticiones…»</text>
+<rect x="831.3" y="474.0" width="103.7" height="20" rx="10" fill="#dbeafe"/><text x="883.15" y="488.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Estado: carga</text>
+<polygon points="735,570.0 843,610.0 735,650.0 627,610.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="735" y="606.4" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">¿Respuesta</text>
+<text x="735" y="623.4" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">correcta?</text>
+<rect x="1035.0" y="575.0" width="380" height="70" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<text x="1225" y="597.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">QueryErrorView: sin permiso (403),</text>
+<text x="1225" y="614.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">no encontrado (404) o servicio</text>
+<text x="1225" y="631.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">no disponible (5xx) + «Reintentar»</text>
+<rect x="1301.3" y="566.0" width="103.7" height="20" rx="10" fill="#b91c1c"/><text x="1353.1499999999999" y="580.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Estado: error</text>
+<rect x="525.0" y="670.0" width="420" height="64" rx="10" fill="#ffffff" stroke="#004c7b" stroke-width="3"/>
+<text x="735" y="698.2" text-anchor="middle" font-size="15" font-weight="700" fill="#13294b">PANTALLA 1 · Peticiones documentales</text>
+<text x="735" y="716.2" text-anchor="middle" font-size="15" font-weight="400" fill="#13294b">DataList + StatusBadge por requisito</text>
+<polygon points="735,754.0 843,794.0 735,834.0 627,794.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="735" y="790.4" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">¿Estado admite</text>
+<text x="735" y="807.4" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">carga?</text>
+<rect x="1035.0" y="762.0" width="380" height="64" rx="10" fill="#f8fafc" stroke="#78818f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1225" y="790.2" text-anchor="middle" font-size="15" font-weight="400" fill="#4b5563">Solo «Ver seguimiento»</text>
+<text x="1225" y="808.2" text-anchor="middle" font-size="15" font-weight="400" fill="#4b5563">(estado Legalizado o Verificado)</text>
+<rect x="70.0" y="854.0" width="360" height="64" rx="10" fill="#eef5fa" stroke="#004c7b" stroke-width="2"/>
+<text x="250" y="882.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">Pulsa «Cargar documento:</text>
+<text x="250" y="900.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">&lt;requisito&gt;»</text>
+<rect x="525.0" y="946.0" width="420" height="64" rx="10" fill="#ffffff" stroke="#004c7b" stroke-width="3"/>
+<text x="735" y="974.2" text-anchor="middle" font-size="15" font-weight="700" fill="#13294b">PANTALLA 2 · Diálogo «Cargar documento»</text>
+<text x="735" y="992.2" text-anchor="middle" font-size="15" font-weight="400" fill="#13294b">Modal + FileUpload (solo PDF ≤ 10 MB)</text>
+<rect x="70.0" y="1038.0" width="360" height="64" rx="10" fill="#eef5fa" stroke="#004c7b" stroke-width="2"/>
+<text x="250" y="1066.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">Arrastra o selecciona</text>
+<text x="250" y="1084.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">un archivo PDF</text>
+<polygon points="735,1122.0 843,1162.0 735,1202.0 627,1162.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="735" y="1149.9" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">¿PDF válido?</text>
+<text x="735" y="1166.9" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">(tipo, firma y</text>
+<text x="735" y="1183.9" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">tamaño ≤ 10 MB)</text>
+<rect x="1035.0" y="1127.0" width="380" height="70" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<text x="1225" y="1149.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">Error junto al archivo, p. ej.</text>
+<text x="1225" y="1166.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">«El archivo debe pesar como</text>
+<text x="1225" y="1183.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">máximo 10 MB.» No se envía nada</text>
+<rect x="1301.3" y="1118.0" width="103.7" height="20" rx="10" fill="#b91c1c"/><text x="1353.1499999999999" y="1132.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Estado: error</text>
+<rect x="70.0" y="1222.0" width="360" height="64" rx="10" fill="#eef5fa" stroke="#004c7b" stroke-width="2"/>
+<text x="250" y="1250.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">Revisa la vista previa, confirma</text>
+<text x="250" y="1268.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">y pulsa «Cargar documento»</text>
+<rect x="525.0" y="1314.0" width="420" height="64" rx="10" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+<text x="735" y="1342.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">POST /api/v1/peticiones/{id}/documento/</text>
+<text x="735" y="1360.2" text-anchor="middle" font-size="15" font-weight="400" fill="#1f2937">multipart (archivo) · progreso real</text>
+<rect x="831.3" y="1302.0" width="103.7" height="20" rx="10" fill="#dbeafe"/><text x="883.15" y="1316.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Estado: carga</text>
+<polygon points="735,1398.0 843,1438.0 735,1478.0 627,1438.0" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+<text x="735" y="1434.4" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">¿Respuesta del</text>
+<text x="735" y="1451.4" text-anchor="middle" font-size="14" font-weight="400" fill="#1f2937">servidor?</text>
+<rect x="1035.0" y="1403.0" width="380" height="70" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<text x="1225" y="1425.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">400 / 403 / 404 / 5xx: mensaje</text>
+<text x="1225" y="1442.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">en la tarjeta del archivo</text>
+<text x="1225" y="1459.9" text-anchor="middle" font-size="14" font-weight="400" fill="#991b1b">+ «Reintentar»</text>
+<rect x="1301.3" y="1394.0" width="103.7" height="20" rx="10" fill="#b91c1c"/><text x="1353.1499999999999" y="1408.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Estado: error</text>
+<rect x="525.0" y="1498.0" width="420" height="64" rx="32" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/>
+<text x="735" y="1526.2" text-anchor="middle" font-size="15" font-weight="400" fill="#065f46">201 · «Documento cargado (versión N).»</text>
+<text x="735" y="1544.2" text-anchor="middle" font-size="15" font-weight="400" fill="#065f46">La petición pasa a «Cargado»</text>
+<rect x="831.3" y="1486.0" width="103.7" height="20" rx="10" fill="#15803d"/><text x="883.15" y="1500.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Estado: éxito</text>
+<rect x="1035.0" y="1498.0" width="380" height="64" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<text x="1225" y="1526.2" text-anchor="middle" font-size="15" font-weight="400" fill="#991b1b">401: sesión expirada →</text>
+<text x="1225" y="1544.2" text-anchor="middle" font-size="15" font-weight="400" fill="#991b1b">/sesion-expirada (volver a ingresar)</text>
+<rect x="1301.3" y="1486.0" width="103.7" height="20" rx="10" fill="#b91c1c"/><text x="1353.1499999999999" y="1500.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Estado: error</text>
+</svg>
