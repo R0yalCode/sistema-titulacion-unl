@@ -138,6 +138,103 @@ El detalle del flujo de carga está en `docs/ape-07/user-flow/`.
 
 **[Propuesto APE 07]** Cada nueva vista documentará sus estados (carga, vacío, éxito, error) en su especificación antes de implementarse, usando la tabla anterior como lista de comprobación.
 
+## 2. Tendencias modernas de diseño y componentes
+
+### 2.1 Identidad visual
+
+**[Vigente]** La identidad parte de la imagen institucional de la UNL y del acceso SAC:
+
+- **Azul marino institucional** `#13294b` (`--color-brand`): barra lateral, títulos y cabeceras.
+- **Azul de interacción** `#004c7b` (`--color-primary`): botones primarios, enlaces, foco y progreso.
+- **Dorado** `#c8a333` (`--color-accent`): solo sobre azul marino (elemento activo, contadores, foco en la barra lateral). Sobre fondos claros se usa el dorado oscuro `#8a6a12` (`--color-accent-text`), porque el dorado normal solo alcanza 2,40:1.
+
+Tendencias adoptadas con criterio funcional:
+
+| Tendencia | Uso en SGT-SIAAF | Límite acordado |
+|---|---|---|
+| Diseño basado en tokens | Todo color, tamaño, radio, sombra y duración sale de `tokens.css` | Ningún componente usa valores literales de color o tamaño |
+| Superficies translúcidas («Liquid Glass») | Barra lateral, barra superior, encabezado (*hero*), tarjetas de acción y KPI destacados | **Nunca** en tablas, formularios, documentos ni textos largos; respaldo opaco con `prefers-reduced-transparency` |
+| Tarjetas y listas adaptables | `Card`, `DataList`, `KpiCard` | Las tablas rígidas se sustituyen por `DataList`, que pasa a tarjetas en móvil |
+| Microinteracciones | Progreso real de carga, animación al quitar un archivo, entrada suave de paneles | Duración de 150 a 250 ms; se anulan con `prefers-reduced-motion` |
+
+### 2.2 Tipografía
+
+**[Vigente]** Familia **Inter** (licencia SIL OFL 1.1), autoalojada en `frontend/public/assets/fonts/inter/`, pesos 400, 500, 600 y 700. No hay recursos tipográficos externos en tiempo de ejecución.
+
+| Token | Tamaño | Uso |
+|---|---|---|
+| `--text-xs` | 12 px | Etiquetas, badges, metadatos |
+| `--text-sm` | 14 px | Texto base de la aplicación |
+| `--text-md` | 16 px | Títulos de tarjeta (`h3`), campos en móvil |
+| `--text-lg` | 20 px | Títulos de sección (`h2`), diálogos |
+| `--text-xl` | 24 px | `h1` en móvil |
+| `--text-2xl` | 30 px | `h1` y cifras KPI |
+
+### 2.3 Paleta cromática y tokens semánticos
+
+**[Vigente]** Neutros: fondo de página `#f2f5f8`, superficie `#ffffff`, texto `#1f2937`, títulos `#13294b`, texto atenuado `#4b5563`, texto secundario `#646d7c` y borde de controles `#78818f`.
+
+**[Vigente]** Cada estado semántico tiene la misma tríada en todo el sistema (fondo suave, fondo de chip, borde, texto y color sólido):
+
+| Tono | Texto | Sólido | Significado |
+|---|---|---|---|
+| `success` (éxito) | `#065f46` | `#15803d` | Concluido o validado |
+| `info` (información) | `#1e40af` | `#004c7b` | En curso o en manos de la institución |
+| `warning` (advertencia) | `#92400e` | `#b45309` | Requiere corrección o atención |
+| `danger` (error) | `#991b1b` | `#b91c1c` | Cancelado, vencido, error o acción destructiva |
+| `neutral` | `#4b5563` | `#646d7c` | Sin iniciar o pendiente |
+
+**[Vigente]** El color nunca es el único indicador: todo estado lleva texto y, en badges, alertas y avisos, un icono.
+
+**[Vigente]** Los estados reales del backend se presentan siempre con la correspondencia de `frontend/src/lib/estados.ts`. Por ejemplo, la petición `CARGADO` se muestra como «Cargado» en tono `success` y `OBSERVADO` como «Observado» en tono `warning`.
+
+### 2.4 Jerarquía visual y espaciado
+
+**[Vigente]**
+
+- Un `h1` por pantalla y jerarquía `h1 → h2 → h3` sin saltos.
+- Una sola acción primaria por zona; las demás son secundarias o *ghost*.
+- Escala de espaciado de 4 px (`--space-1` a `--space-16`), radios de 4 a 16 px y tres niveles de elevación (tarjeta, elevado y superpuesto).
+
+### 2.5 Componentes reutilizables
+
+**[Vigente]** Catálogo en `frontend/src/components/ui` (exportado por `index.ts`); `AppShell` y `SkipLink` están en `frontend/src/components/layout`. Detalle completo en `docs/frontend/DESIGN_SYSTEM.md` §7.
+
+| Familia | Componentes |
+|---|---|
+| Acciones | `Button` (`primary`, `secondary`, `ghost`, `danger`), `ConfirmDialog` / `useConfirm` |
+| Formularios | `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `FileUpload`, `FileUploadProgress`, `PdfPreview` |
+| Presentación de datos | `Card`, `DataList`, `Table`, `KpiCard`, `KpiGrid`, `BarChart`, `Timeline`, `StatusBadge`, `Badge` |
+| Navegación | `AppShell` (layout), `Breadcrumbs`, `Pagination`, `SkipLink` |
+| Retroalimentación | `Alert`, `ToastProvider`, `Spinner`, `Skeleton`, `ProgressBar`, `EmptyState`, `ErrorState`, `ForbiddenState`, `NotFoundState` |
+| Superpuestos | `Modal`, `ConfirmDialog` |
+
+### 2.6 Formularios, tablas, tarjetas y navegación
+
+| Patrón | Acuerdo | Justificación | Estado |
+|---|---|---|---|
+| Formularios | Etiqueta visible siempre asociada; pista debajo; error junto al campo con `aria-describedby`; asterisco visual más `required` | El usuario sabe qué escribir y qué corregir sin depender del color | [Vigente] |
+| Carga de archivos | `FileUpload` con zona de arrastre y botón, validación previa, vista previa, confirmación de revisión y progreso real | Evita enviar un PDF equivocado o inválido | [Vigente] |
+| Listados | `DataList`: filas en escritorio y tarjetas en móvil; estado con `StatusBadge`; acciones al final de cada elemento | Una tabla rígida desborda en pantallas pequeñas | [Vigente] |
+| Tarjetas | `Card` con título, icono opcional y acciones | Agrupa información relacionada y crea secciones navegables | [Vigente] |
+| Navegación | `AppShell`: barra lateral con las secciones autorizadas del rol, barra superior con notificaciones y menú de usuario, migas de pan en rutas profundas | Mismo esquema mental en todos los portales | [Vigente] |
+
+### 2.7 Estados visuales de los controles
+
+**[Vigente]**
+
+- *hover*: fondo sutil o borde primario;
+- *active*: desplazamiento de 1 px;
+- *focus*: contorno de 2 px en `--color-primary` (dorado en la barra lateral);
+- *disabled*: opacidad reducida y `cursor: not-allowed`;
+- *loading*: `aria-busy`, spinner y control deshabilitado.
+
+### 2.8 Consistencia entre módulos
+
+- **[Vigente]** Un solo shell, un solo catálogo de componentes y un solo mapa de estados para todos los portales.
+- **[Vigente]** La variante «SIAAF Modern» del administrador solo cambia la identidad (`data-visual="siaaf-modern"`); los estados y el borde de los controles son los globales, y una prueba (`contraste.test.ts`) impide redefinirlos.
+- **[Propuesto APE 07]** Ninguna feature define colores propios: si necesita un color nuevo, se propone primero como token en `tokens.css` y se documenta en esta sección.
+
 ## 5. Artefactos del APE 07
 
 | Artefacto | Ubicación |
