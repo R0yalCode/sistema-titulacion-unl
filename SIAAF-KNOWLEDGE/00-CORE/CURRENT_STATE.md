@@ -10,15 +10,17 @@ last_verified: 2026-12-11
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
 
-## Refinamiento de «Mi perfil» del 2026-12-11 (rama `feat/perfil-avatar-tematico`, sin integrar)
+## Refinamiento de «Mi perfil» del 2026-12-11 (integrado en `develop`; sin activar en `:8000`)
 
 Sustituye la disposición y los diez accesorios descritos en el apartado siguiente. La vista principal es solo informativa; `/estudiante/perfil/editar` y `/perfil/editar` reúnen fotografía, accesorio y banner (cada uno «Sin accesorio» o «Graduación») con un único guardado. Banner persistido en `banner_perfil` (migración `authentication.0007`), aplicada solo en la copia de prueba de `:8001`.
 
 - Commits: N1 JuanCalopinoo `d7fc721`, N2 7777-C `40f50f1`, N3 JJOC3S `1ec7575`, N4 Dan1el17 `6b61dc3`, N5 R0yalCode.
 - Suite frontend 878/878; backend en SQLite 1060/1060.
+- Cierre: C1 7777-C `85e9c30`, C2 JJOC3S `bf199ad`, C3 Dan1el17 `5936aa2`, C4 JuanCalopinoo `0fc70e5`, C6 Dan1el17 `1b995ce`, C5 R0yalCode. Accesorios antiguos retirados del backend (migración `0008`) y volumen `media_data` corregido a `/app/backend/src/media`.
+- **`:8000` sin migrar** (`authentication.0003`) por decisión del responsable: `0005` exige dar de baja 11 cuentas. Allí «Editar perfil» está deshabilitado.
 - Detalle: `docs/perfil/REFINAMIENTO_MI_PERFIL.md` y [[2026-12-11-refinamiento-mi-perfil]].
 
-## Perfil personalizable y avatar temático del 2026-12-09 (rama `feat/perfil-avatar-tematico`, sin integrar)
+## Perfil personalizable y avatar temático del 2026-12-09 (integrado en `develop` el 2026-12-11)
 
 «Mi perfil» único para todos los roles (identidad visual, datos de la cuenta de solo lectura, personalización y seguridad), fotografía validada y normalizada en el servidor (JPEG/PNG/WebP, ≤ 5 MB, WebP 512 sin metadatos, almacenada en `media/private/perfiles/`) y diez accesorios temáticos. `UserAvatar` compone el avatar y `AvatarUsuarioActual` lo muestra en el menú, los paneles y el asistente; se actualiza sin cerrar sesión. API propia sin identificadores: `GET/PATCH /api/v1/auth/perfil/` y `GET/PUT/DELETE /api/v1/auth/perfil/foto/`. Migración `authentication.0006` creada y probada en PostgreSQL desechable, **no aplicada** a la BD activa: en `:8000` la personalización aparece como no disponible (404).
 

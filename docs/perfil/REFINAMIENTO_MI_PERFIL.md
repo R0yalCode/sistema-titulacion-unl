@@ -1,6 +1,8 @@
-# Refinamiento de «Mi perfil» (N1–N5)
+# Refinamiento de «Mi perfil» (N1–N5) y cierre (C1–C6)
 
-Fecha: 2026-12-11. Estado: implementado y publicado en la rama; **pendiente de la revisión del responsable**. Sin integrar en `develop` ni en `main`.
+Fecha: 2026-12-11. Estado: aprobado por el responsable e integrado en `develop` (sección 16). **Sin activar en `:8000`**: faltan migraciones no autorizadas. `main` no cambia.
+
+> Las secciones 1–15 describen el refinamiento antes del cierre. Donde difieran, manda la sección 16.
 
 ## 1. Objetivo
 
@@ -55,7 +57,7 @@ JPEG, PNG o WebP de hasta 5 MB; se comprueban tipo, tamaño y firma en el navega
 
 ## 9. Accesorio del avatar
 
-Solo «Sin accesorio» y «Graduación», con el avatar real del usuario en cada tarjeta. Los otros nueve se eliminaron del código del frontend. El catálogo del backend los conserva (ver sección 14); una cuenta que tenga uno guardado se muestra sin accesorio.
+Solo «Sin accesorio» y «Graduación», con el avatar real del usuario en cada tarjeta. Los otros nueve se eliminaron del código del frontend. El backend también los rechaza desde el cierre (sección 16).
 
 ## 10. Banner
 
@@ -101,9 +103,9 @@ Acumulado desde RG-001 en esta línea de trabajo: los cinco integrantes pasan de
 ## 14. Problemas encontrados y pendientes
 
 - **Corregidos durante la revisión visual:** laurel del banner cortado, birretes superpuestos en la vista compacta y correo partido en dos líneas.
-- **Catálogo del backend:** sigue aceptando los nueve accesorios retirados. Reducirlo exige decidir qué hacer con las cuentas que los tengan guardados.
+- **Catálogo del backend:** resuelto en el cierre (sección 16).
 - **Activación en `:8000`:** requiere autorización, respaldo y este orden: (1) `retirar_cuentas_responsable_dependencia` con el código de `develop`, porque la migración `0005` se niega mientras haya cuentas con ese rol y con el código de esta rama el comando falla por columnas inexistentes; (2) `migrate` con el código de esta rama. Cuidado con los PDF que viven en la capa del contenedor del backend.
-- **Integración** en `develop`: solo tras la aprobación expresa del responsable.
+- **Integración** en `develop`: aprobada y realizada (sección 16).
 
 ## 15. Cómo continuar en otra sesión
 
@@ -114,4 +116,66 @@ Acumulado desde RG-001 en esta línea de trabajo: los cinco integrantes pasan de
 4. El backend de prueba lee el código del worktree. Tras cambiar el **frontend**, reconstruir solo su imagen:
    `docker build --target web --build-arg VITE_API_BASE_URL=http://127.0.0.1:8001 -t sgt-siaaf-nginx:prueba-perfil ../sgt-siaaf-perfil-avatar/frontend` y después `docker compose --env-file .env -f ~/.config/sgt-siaaf/prueba-perfil.compose.yml up -d --no-deps nginx`.
 5. Verificar: en `frontend/`, `npm run lint && npm run typecheck && npm test && npm run build`; en el backend, `pytest`.
-6. Siguiente paso: aplicar las observaciones del responsable o, con su aprobación, integrar en `develop` con `--no-ff`.
+6. Siguiente paso: activar el perfil en `:8000` (sección 16.6), solo con autorización expresa.
+
+## 16. Cierre (2026-12-11)
+
+### 16.1 Accesorios antiguos
+
+- **Valores permitidos** en accesorio y en banner: `graduacion` o «sin accesorio» (`null` o vacío). Cualquier otro da 400 (`accesorio_no_valido` / `banner_no_valido`) y no cambia nada.
+- Retirados del backend: `navidad`, `halloween`, `cupido`, `cumpleanos`, `anio_nuevo`, `corona`, `academico`, `san_patricio`, `divertido`. Solo siguen nombrados en la migración histórica `0006`, en la `0008` que los convierte y en las pruebas de rechazo.
+- Sin vías alternativas: la subida de foto ignora el accesorio, el modelo lo valida en `choices` y el admin no expone estos campos.
+
+### 16.2 Migraciones y datos
+
+| Migración (`authentication`) | Efecto | Copia de `:8001` | `:8000` |
+|---|---|---|---|
+| `0006_perfil_foto_accesorio` | Columnas de foto y accesorio | Aplicada | **No aplicada** |
+| `0007_perfil_banner` | Columna del banner | Aplicada | **No aplicada** |
+| `0008_retirar_accesorios_antiguos` | Los nueve valores pasan a «sin accesorio»; sin DDL | Aplicada | **No aplicada** |
+
+- **Datos antiguos:** no había ninguna cuenta con un accesorio retirado. La copia de `:8001` solo tenía «sin accesorio» y «graduación», y la base de `:8000` no tiene la columna.
+- `0008` conserva todos los demás campos (probado). Al revertirla vuelve el esquema, pero no la elección original de cada cuenta, que no se guarda.
+
+### 16.3 Volumen de archivos
+
+- **Defecto:** `media_data` se montaba en `/app/backend/media`, pero Django escribe en `/app/backend/src/media`. Los PDF y las fotos vivían en la capa del contenedor y se perdían al recrearlo.
+- **Ruta definitiva:** volumen `media_data` en `/app/backend/src/media`. En Docker se llama `sgt-siaaf_media_data`. Producción ya era correcta.
+- **Verificación en `:8000`:** 6910 archivos y 805 958 874 bytes; SHA-256, tamaños, permisos y propietario idénticos antes de copiar, en el volumen y tras dos recreaciones del contenedor. Un archivo nuevo sobrevivió a la recreación. Los documentos de las 33 peticiones con PDF se descargan por la API (200) con un hash presente en el volumen.
+- **Fotos:** comprobado en `:8001`; foto, accesorio y banner siguen tras recrear el backend.
+- El backend de `:8000` se recreó con **su misma imagen**. Reconstruirlo con el código de `develop` sin migrar lo dejaría sin funcionar.
+- Equipos con un contenedor anterior: pasos en `docs/08-infraestructura/docker.md`.
+
+### 16.4 Pruebas
+
+| Verificación | Resultado |
+|---|---|
+| Backend completo con SQLite, raíz del repositorio montada (equivale al job de CI) | 1384 en verde, 26 omitidas (requieren Docker, PostgreSQL u otro entorno) |
+| Backend, `tests/` en PostgreSQL 16 (job de CI) | 51/51 |
+| Backend, `src/apps` y `src/core` en PostgreSQL | 12 fallos, **los mismos que en `develop`** (8 pruebas de índices para SQLite y 4 que necesitan la raíz del repositorio); 1322 en verde |
+| Frontend: lint, typecheck, build y suite | En verde; 878/878 |
+| Recorrido en Chrome en `:8001` | Correcto, con persistencia y sin errores de consola |
+
+### 16.5 Commits y ramas
+
+| Tarea | Responsable | Commit |
+|---|---|---|
+| C1 Catálogo, migración `0008` y OpenAPI | 7777-C | `85e9c30` |
+| C2 Prueba de la migración | JJOC3S | `bf199ad` |
+| C3 Pruebas de rechazo por todas las vías | Dan1el17 | `5936aa2` |
+| C4 Frontend sin compatibilidad antigua | JuanCalopinoo | `0fc70e5` |
+| C5 Documentación de cierre | R0yalCode | commit de esta sección |
+| C6 Volumen de archivos | Dan1el17 | `1b995ce` |
+
+Acumulado: R0yalCode, JuanCalopinoo, JJOC3S y 7777-C, 9 commits; Dan1el17, 10. La diferencia se compensa en el próximo ciclo.
+
+- `develop` partía de `c56e0a8`, base exacta de la rama: integración con `--no-ff` y sin conflictos. Comprobación: `git fetch && git rev-list --left-right --count develop...origin/develop` (0 0) y `git branch -r --contains 1b995ce`.
+- `feat/perfil-avatar-tematico` se conserva como respaldo hasta que el responsable confirme.
+- `main`: sin cambios.
+
+### 16.6 Limitación: perfil sin activar en `:8000`
+
+- El responsable **no autorizó** (2026-12-11) desactivar cuentas, cambiar roles, modificar peticiones o requisitos ni aplicar `authentication.0005`. No se aplicó ninguna migración y los datos de la base son idénticos a los del respaldo previo.
+- Las columnas del perfil (`0006`–`0008`) dependen de `0005`, que se detiene mientras 11 cuentas conserven el rol `RESPONSABLE_DEPENDENCIA`. Esa dependencia ya estaba en `develop`.
+- Hasta entonces, `:8000` sirve el frontend nuevo con el backend anterior: «Mi perfil» muestra los datos, avisa de que la personalización no está disponible y deshabilita «Editar perfil». El perfil completo se prueba en `:8001`.
+- Para activarlo, con autorización expresa: respaldo; `retirar_cuentas_responsable_dependencia` con el código de `c56e0a8`; `migrate` con el de `develop`; y reconstruir el backend. Detalle en la sección 14 y en `docs/auditorias/PLAN_EJECUCION_RR_DK010.md` (O1–O8).
