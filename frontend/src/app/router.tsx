@@ -20,6 +20,7 @@ const StudentDashboardPage = lazy(() => import('@/features/dashboard/StudentDash
 const NotificacionesPage = lazy(() => import('@/features/dashboard/NotificacionesPage'))
 // «Mi perfil» único para estudiantes y funcionarios (P1, perfil y avatar).
 const MiPerfilPage = lazy(() => import('@/features/perfil/MiPerfilPage'))
+const EditarPerfilPage = lazy(() => import('@/features/perfil/EditarPerfilPage'))
 const NuevaSolicitudPage = lazy(() => import('@/features/solicitud/NuevaSolicitudPage'))
 const ExpedientePage = lazy(() => import('@/features/expediente/ExpedientePage'))
 const PeticionesPage = lazy(() => import('@/features/peticiones/PeticionesPage'))
@@ -127,6 +128,7 @@ export function AppRouter() {
                 <Route element={<NuevaSolicitudPage />} path="/estudiante/solicitud/nueva" />
                 <Route element={<NotificacionesPage />} path="/estudiante/notificaciones" />
                 <Route element={<MiPerfilPage />} path="/estudiante/perfil" />
+                <Route element={<EditarPerfilPage />} path="/estudiante/perfil/editar" />
               </Route>
             </Route>
             <Route element={<ExpedienteLayout />}>
@@ -146,6 +148,7 @@ export function AppRouter() {
                   path="/notificaciones"
                 />
                 <Route element={<MiPerfilPage />} path="/perfil" />
+                <Route element={<EditarPerfilPage />} path="/perfil/editar" />
               </Route>
               <Route element={<NoHabilitadoPage />} path="/no-habilitado" />
             </Route>

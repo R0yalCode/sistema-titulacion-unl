@@ -209,7 +209,7 @@ export function RecorteFotografia({
           <span aria-hidden="true" className={styles.mascara} />
         </div>
         <p className={styles.ayuda} id={ayudaId}>
-          Arrastre la fotografía o use los botones para centrarla. El círculo muestra cómo se verá.
+          Arrastra la fotografía o usa los botones para centrarla. El círculo muestra cómo se verá.
         </p>
       </div>
 
