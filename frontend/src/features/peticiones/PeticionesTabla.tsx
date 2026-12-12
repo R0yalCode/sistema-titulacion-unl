@@ -5,9 +5,10 @@ import { DataList } from '@/components/ui/DataList'
 import { ChevronRightIcon } from '@/components/ui/icons'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { AccionesDocumento, puedeDescargar, rutaDocumento } from '@/features/expediente'
+import { formatFecha } from '@/lib/dates'
 import { nombreRol } from '@/lib/estados'
 import {
-  puedeCargarDocumento,
+  accionDeCarga,
   puedeSolicitarEmision,
 } from './accionesPeticion'
 import styles from './PeticionesTabla.module.css'
@@ -39,7 +40,17 @@ export function PeticionesTabla({
     <DataList
       emptyDescription="Este expediente no tiene peticiones registradas."
       emptyTitle="Sin peticiones"
-      fields={[{ key: 'dependencia', label: 'Responsable de trámite', render: (row) => nombreRol(row.dependencia_emisora) }]}
+      fields={[
+        { key: 'dependencia', label: 'Responsable de trámite', render: (row) => nombreRol(row.dependencia_emisora) },
+        {
+          key: 'documento',
+          label: 'Documento',
+          render: (row) =>
+            row.documento
+              ? `Versión ${row.documento.version} · ${formatFecha(row.documento.fecha_carga)}`
+              : 'Falta cargarlo',
+        },
+      ]}
       getKey={(row) => row.id}
       getTone={(row) => (row.estado_peticion === 'OBSERVADO' ? 'warning' : undefined)}
       items={peticiones}
@@ -51,16 +62,7 @@ export function PeticionesTabla({
               Solicitar emisión
             </Button>
           )}
-          {puedeCargarDocumento(roles, row.estado_peticion, row.dependencia_emisora) && (
-            <Button
-              aria-label={`Cargar documento: ${row.requisito_nombre}`}
-              size="sm"
-              variant="secondary"
-              onClick={() => onCargar(row)}
-            >
-              Cargar documento
-            </Button>
-          )}
+          <BotonCarga accion={accionDeCarga(roles, estadoExpediente, row)} peticion={row} onCargar={onCargar} />
           {row.documento && puedeDescargar(roles, row.dependencia_emisora) && (
             <AccionesDocumento
               nombre={`${numeroExpediente}-${row.requisito_codigo}.pdf`}
@@ -79,8 +81,38 @@ export function PeticionesTabla({
         </>
       )}
       renderStatus={(row) => <StatusBadge dominio="peticion" valor={row.estado_peticion} />}
-      renderSubtitle={(row) => `Requisito ${peticiones.indexOf(row) + 1} de ${peticiones.length}`}
+      renderSubtitle={(row) => (
+        <>
+          Requisito {peticiones.indexOf(row) + 1} de {peticiones.length}
+          {row.observacion && <span className={styles.observacion}>Por corregir: {row.observacion.motivo}</span>}
+        </>
+      )}
       renderTitle={(row) => row.requisito_nombre}
     />
+  )
+}
+
+function BotonCarga({
+  accion,
+  peticion,
+  onCargar,
+}: {
+  accion: ReturnType<typeof accionDeCarga>
+  peticion: PeticionDetalle
+  onCargar: (peticion: PeticionDetalle) => void
+}) {
+  if (!accion) {
+    return null
+  }
+  const texto = accion === 'corregir' ? 'Corregir documento' : peticion.documento ? 'Reemplazar' : 'Cargar documento'
+  return (
+    <Button
+      aria-label={`${texto}: ${peticion.requisito_nombre}`}
+      size="sm"
+      variant={accion === 'cargar' && peticion.documento ? 'secondary' : 'primary'}
+      onClick={() => onCargar(peticion)}
+    >
+      {texto}
+    </Button>
   )
 }

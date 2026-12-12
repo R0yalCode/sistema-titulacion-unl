@@ -41,7 +41,8 @@ export default function BandejaPage() {
   const [filtros, setFiltros] = useState<FiltrosBandeja>(FILTROS_INICIALES)
   const contexto = contextoRol(roles)
   const esAdministrador = roles.includes('ADMINISTRADOR')
-  // BE-09: el backend no asigna bandeja a estos roles; no se consulta en vano.
+  const esSecretaria = roles.includes('SECRETARIA_CARRERA')
+  // El backend no asigna bandeja a la Dirección; no se consulta en vano.
   const sinBandeja = estadosAtendidos(roles).length === 0
   const bandejaQuery = useBandejaOperativa(page, PAGE_SIZE, { enabled: !sinBandeja })
   const precargar = usePrecargarExpediente()
@@ -98,7 +99,12 @@ export default function BandejaPage() {
             visibles={visibles.length}
             onChange={setFiltros}
           />
-          <BandejaTable ahora={ahora} filas={visibles} onPrecargar={precargar} />
+          <BandejaTable
+            ahora={ahora}
+            filas={visibles}
+            mostrarPorAtender={esSecretaria}
+            onPrecargar={precargar}
+          />
           <Pagination count={count} page={page} pageSize={PAGE_SIZE} onPageChange={cambiarPagina} />
         </>
       )
@@ -125,16 +131,24 @@ export default function BandejaPage() {
           />
 
           {sinBandeja ? (
-            <PanelSinBandeja roles={roles} />
+            <PanelSinBandeja />
           ) : (
-            <ResumenPanel accionesRapidas={contexto.accionesRapidas} onFiltrarEstado={filtrarEstado} />
+            <ResumenPanel
+              accionesRapidas={contexto.accionesRapidas}
+              mostrarPorAtender={esSecretaria}
+              onFiltrarEstado={filtrarEstado}
+            />
           )}
         </>
       )}
 
       {!sinBandeja && (
         <Card
-          description="Ordenados por fecha límite de atención."
+          description={
+            esSecretaria
+              ? 'Primero, los que esperan un documento de la Secretaría.'
+              : 'Ordenados por fecha límite de atención.'
+          }
           icon={<InboxIcon />}
           id="listado-bandeja"
           title="Expedientes"

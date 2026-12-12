@@ -38,7 +38,7 @@ export function BandejaFilters({ filtros, estadosDisponibles, visibles, totalPag
         />
         <Input
           aria-describedby="bandeja-filtros-alcance"
-          label="Número de expediente (página actual)"
+          label="Estudiante o número (página actual)"
           value={filtros.numero}
           onChange={(event) => onChange({ ...filtros, numero: event.target.value })}
         />
@@ -47,7 +47,7 @@ export function BandejaFilters({ filtros, estadosDisponibles, visibles, totalPag
   )
 }
 
-export function aplicarFiltros<T extends { estado: string; numero_expediente: string }>(
+export function aplicarFiltros<T extends { estado: string; numero_expediente: string; estudiante_nombre: string }>(
   filas: T[],
   filtros: FiltrosBandeja,
 ): T[] {
@@ -55,6 +55,6 @@ export function aplicarFiltros<T extends { estado: string; numero_expediente: st
   return filas.filter(
     (fila) =>
       (filtros.estado === '' || fila.estado === filtros.estado) &&
-      (numero === '' || fila.numero_expediente.toLowerCase().includes(numero)),
+      (numero === '' || `${fila.numero_expediente} ${fila.estudiante_nombre}`.toLowerCase().includes(numero)),
   )
 }

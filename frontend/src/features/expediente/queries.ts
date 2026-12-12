@@ -23,6 +23,7 @@ import { puedeVerChecklist } from './accionesPorRolEstado'
 
 export const EXPEDIENTE_DETALLE_QUERY_KEY = 'expediente-detalle'
 export const CHECKLIST_QUERY_KEY = 'checklist'
+export const BANDEJA_OPERATIVA_QUERY_KEY = 'bandeja-operativa'
 
 export function useExpedienteDetalle(id: string) {
   return useQuery<ExpedienteDetalle, ApiRequestError>({
@@ -86,6 +87,8 @@ export function useSubsanarChecklist(expedienteId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [CHECKLIST_QUERY_KEY, expedienteId] })
       queryClient.invalidateQueries({ queryKey: [EXPEDIENTE_DETALLE_QUERY_KEY, expedienteId] })
+      queryClient.invalidateQueries({ queryKey: [BANDEJA_ESTUDIANTE_QUERY_KEY] })
+      queryClient.invalidateQueries({ queryKey: [BANDEJA_OPERATIVA_QUERY_KEY] })
     },
   })
 }

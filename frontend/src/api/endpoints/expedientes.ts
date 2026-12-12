@@ -85,11 +85,16 @@ export type ExpedienteBorrador = {
 /**
  * Ítem de la bandeja operativa (V-07). Mismo contrato que
  * `BandejaExpedienteSerializer`, pero con cualquier estado que el rol pueda
- * atender. Solo identificadores: el backend no expone nombres de estudiante,
- * carrera ni facultad en la bandeja (BE-01/BE-05).
+ * atender, el nombre del estudiante y el avance de sus documentos.
  */
 export type BandejaOperativaItem = Omit<BandejaExpediente, 'estado'> & {
   estado: EstadoExpediente
+  estudiante_nombre: string
+  carrera_nombre: string | null
+  documentos_total: number
+  documentos_cargados: number
+  /** Solicitudes y correcciones que la Secretaría puede atender. */
+  por_atender: number
 }
 
 /** Tamaño máximo de página que acepta `BandejaPagination` (`max_page_size = 50`). */
@@ -99,9 +104,9 @@ export const BANDEJA_MAX_PAGE_SIZE = 50
  * `GET /api/v1/expedientes/bandeja/` para roles operativos (FE-T701;
  * verificado 2026-11-12 contra `BandejaExpedienteViewSet`): paginado
  * (`page`, `page_size` ≤ 50), filtrado en el servidor por ámbito y por los
- * estados de `MAPA_INTERVENCION_POR_ROL` (SECRETARIA_CARRERA y
- * DIRECTOR_CARRERA → lista vacía, BE-09) y ordenado por
- * `fecha_limite_atencion`, `fecha_creacion`. No admite filtros ni búsqueda.
+ * estados de `MAPA_INTERVENCION_POR_ROL` (DIRECTOR_CARRERA → lista vacía) y
+ * ordenado por `fecha_limite_atencion`, `fecha_creacion`; para la Secretaría,
+ * primero lo que espera su respuesta. No admite filtros ni búsqueda.
  */
 export function listBandejaOperativa(
   params: ListBandejaEstudianteParams = {},

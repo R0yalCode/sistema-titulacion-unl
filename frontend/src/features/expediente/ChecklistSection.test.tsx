@@ -25,13 +25,6 @@ function renderSection(query: Query, roles: string[] = ['SECRETARIO_ABOGADO']) {
 }
 
 describe('ChecklistSection', () => {
-  it('muestra el panel informativo si el rol no está autorizado, sin consultar la query', () => {
-    const query = { isError: false, isLoading: true } as unknown as Query
-    renderSection(query, ['ESTUDIANTE'])
-
-    expect(screen.getByText('No disponible para su rol')).toBeInTheDocument()
-  })
-
   it('muestra el indicador de carga', () => {
     const query = { isError: false, isLoading: true } as unknown as Query
     renderSection(query)

@@ -51,11 +51,11 @@ function servirDetalle(detalle: object) {
   return lecturas
 }
 
-function renderAs(roles: string[], expedienteId: string = EXPEDIENTE_BORRADOR.id) {
+function renderAs(roles: string[], expedienteId: string = EXPEDIENTE_BORRADOR.id, consulta = '') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[`/expedientes/${expedienteId}/peticiones`]}>
+      <MemoryRouter initialEntries={[`/expedientes/${expedienteId}/peticiones${consulta}`]}>
         <AuthContext.Provider value={authValue({ cedula: '1104567890', roles })}>
           <ToastProvider>
             <Routes>
@@ -165,7 +165,47 @@ describe('PeticionesPage (V-05)', () => {
 
     await screen.findAllByText(PRIMERA.requisito_nombre)
     expect(screen.queryByRole('button', { name: /Solicitar emisión/ })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Cargar documento/ }).length).toBeGreaterThan(0)
+    // Tras el envío tampoco se reemplazan documentos.
+    expect(screen.queryByRole('button', { name: /Cargar documento|Reemplazar/ })).not.toBeInTheDocument()
+  })
+
+  it.each([['ESTUDIANTE'], ['SECRETARIA_CARRERA']])(
+    'corrige un documento observado desde el aviso (%s): muestra el motivo y usa la subsanación real',
+    async (rol) => {
+      const user = userEvent.setup()
+      const observada = {
+        ...fixtureExpedienteDetalle.peticiones[1]!,
+        estado_peticion: 'OBSERVADO',
+        observacion: { motivo: 'La firma no es legible.', fecha: '2026-12-12T10:00:00Z', checklist_id: 'chk-7' },
+      }
+      servirDetalle({ ...fixtureExpedienteDetalle, estado: 'OBSERVADA', peticiones: [observada] })
+      let subsanado = ''
+      server.use(
+        http.post('*/api/v1/checklist/:id/subsanar/', ({ params }) => {
+          subsanado = String(params.id)
+          return HttpResponse.json({ id: 'doc-2', peticion: observada.id, version: 2, es_vigente: true }, { status: 201 })
+        }),
+      )
+      renderAs([rol], `${fixtureExpedienteDetalle.id}`, `?atender=${observada.id}`)
+
+      const dialogo = await screen.findByRole('dialog', { name: 'Corregir documento' })
+      expect(within(dialogo).getByText('La firma no es legible.')).toBeInTheDocument()
+      await user.upload(dialogo.querySelector('input[type="file"]') as HTMLInputElement, makePdf('corregido.pdf'))
+      await confirmarRevision(user, dialogo)
+      const enviar = within(dialogo).getByRole('button', { name: 'Enviar corrección' })
+      await waitFor(() => expect(enviar).toBeEnabled())
+      await user.click(enviar)
+
+      await waitFor(() => expect(subsanado).toBe('chk-7'))
+      expect(await screen.findByText(/Corrección enviada \(versión 2\)/)).toBeInTheDocument()
+    },
+  )
+
+  it('un aviso de algo ya resuelto no abre ningún formulario', async () => {
+    servirDetalle(fixtureExpedienteDetalle)
+    renderAs(['ESTUDIANTE'], fixtureExpedienteDetalle.id, `?atender=${fixtureExpedienteDetalle.peticiones[0]!.id}`)
+    await screen.findAllByText(fixtureExpedienteDetalle.peticiones[0]!.requisito_nombre)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('FE-T503: carga un PDF válido con POST multipart y confirma la versión registrada', async () => {

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { PeticionDetalle } from '@/api/endpoints/expedientes'
 import { DataList } from '@/components/ui/DataList'
 import { StatusBadge } from '@/components/ui/StatusBadge'
@@ -11,9 +12,10 @@ type PeticionesSectionProps = {
   peticiones: PeticionDetalle[]
   roles: string[]
   numeroExpediente: string
+  expedienteId: string
 }
 
-export function PeticionesSection({ peticiones, roles, numeroExpediente }: PeticionesSectionProps) {
+export function PeticionesSection({ peticiones, roles, numeroExpediente, expedienteId }: PeticionesSectionProps) {
   const esEstudiante = roles.includes('ESTUDIANTE')
 
   return (
@@ -47,10 +49,10 @@ export function PeticionesSection({ peticiones, roles, numeroExpediente }: Petic
       }
       renderStatus={(row) => <StatusBadge dominio="peticion" valor={row.estado_peticion} />}
       renderSubtitle={(row) =>
-        esEstudiante && row.estado_peticion === 'OBSERVADO' ? (
+        row.observacion ? (
           <span className={styles.subsanarNote}>
-            Esta petición fue observada. Por una limitación del sistema, la subsanación en línea no está disponible
-            todavía para su rol; comuníquese con la dependencia correspondiente.
+            Por corregir: {row.observacion.motivo}{' '}
+            {esEstudiante && <Link to={`/expedientes/${expedienteId}/peticiones?atender=${row.id}`}>Corregir documento</Link>}
           </span>
         ) : null
       }

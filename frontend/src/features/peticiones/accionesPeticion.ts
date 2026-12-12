@@ -1,5 +1,5 @@
 import type { BadgeVariant } from '@/components/ui/Badge'
-import type { EstadoExpediente } from '@/api/endpoints/expedientes'
+import type { EstadoExpediente, PeticionDetalle } from '@/api/endpoints/expedientes'
 import { presentarEstado } from '@/lib/estados'
 
 /**
@@ -14,8 +14,7 @@ import { presentarEstado } from '@/lib/estados'
  */
 
 const ESTADOS_EXPEDIENTE_SOLICITUD: EstadoExpediente[] = ['BORRADOR', 'OBSERVADA']
-const ESTADOS_PETICION_CARGA = ['PENDIENTE', 'SOLICITADO', 'OBSERVADO', 'CARGADO']
-const ESTADOS_CON_DOCUMENTO = ['CARGADO', 'LEGALIZADO', 'VERIFICADO', 'OBSERVADO']
+const ESTADOS_PETICION_CARGA = ['PENDIENTE', 'SOLICITADO', 'CARGADO']
 const DEPENDENCIA_SECRETARIA = 'SECRETARIA_CARRERA'
 
 /**
@@ -36,24 +35,30 @@ export function puedeSolicitarEmision(
   )
 }
 
-/** `POST /peticiones/{id}/documento/`: estados que permiten carga y regla de rol del servicio. */
-export function puedeCargarDocumento(
+/**
+ * Qué puede subir el rol para una petición:
+ * - `cargar`: `POST /peticiones/{id}/documento/`, con el expediente en BORRADOR.
+ *   El estudiante, cualquiera; la Secretaría, las que tramita.
+ * - `corregir`: `POST /checklist/{id}/subsanar/`, si fue observada. El
+ *   estudiante o la Secretaría de la carrera (DEC-02).
+ *
+ * Una petición observada nunca se carga por la primera vía: cambiaría el
+ * documento sin devolver el expediente a verificación.
+ */
+export function accionDeCarga(
   roles: string[],
-  estadoPeticion: string,
-  dependenciaEmisora: string,
-): boolean {
-  if (!ESTADOS_PETICION_CARGA.includes(estadoPeticion)) {
-    return false
+  estadoExpediente: EstadoExpediente,
+  peticion: PeticionDetalle,
+): 'cargar' | 'corregir' | null {
+  const esEstudiante = roles.includes('ESTUDIANTE')
+  const esSecretaria = roles.includes('SECRETARIA_CARRERA')
+  if (estadoExpediente === 'OBSERVADA') {
+    return peticion.observacion?.checklist_id && (esEstudiante || esSecretaria) ? 'corregir' : null
   }
-  if (roles.includes('ESTUDIANTE')) {
-    return true
+  if (estadoExpediente !== 'BORRADOR' || !ESTADOS_PETICION_CARGA.includes(peticion.estado_peticion)) {
+    return null
   }
-  return roles.includes('SECRETARIA_CARRERA') && dependenciaEmisora === DEPENDENCIA_SECRETARIA
-}
-
-/** Solo se ofrece la descarga cuando el estado implica un documento cargado; el 404 se maneja igual. */
-export function tieneDocumento(estadoPeticion: string): boolean {
-  return ESTADOS_CON_DOCUMENTO.includes(estadoPeticion)
+  return esEstudiante || (esSecretaria && peticion.dependencia_emisora === DEPENDENCIA_SECRETARIA) ? 'cargar' : null
 }
 
 /** Etiqueta legible del estado real; delega en la fuente única `lib/estados`. */

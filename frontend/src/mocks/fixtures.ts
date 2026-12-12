@@ -53,6 +53,11 @@ export const fixtureBandejaExpediente = {
   fecha_recepcion: null,
   numero_providencia: null,
   fecha_limite_atencion: null,
+  estudiante_nombre: 'Estudiante De Prueba',
+  carrera_nombre: 'Computación',
+  documentos_total: 5,
+  documentos_cargados: 3,
+  por_atender: 0,
 }
 
 /** Perfil académico de prueba (datos ficticios, fuente simulada). */

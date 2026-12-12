@@ -13,6 +13,7 @@ import { confirmarDialogo } from '@/test/confirmar'
 import { server } from '@/test/server'
 import ExpedientePage from './ExpedientePage'
 
+const BORRADOR = { ...fixtureExpedienteDetalle, ...fixtureExpedienteBorrador }
 const DETALLE_URL = '*/api/v1/expedientes/:id/'
 const ENVIAR_URL = '*/api/v1/expedientes/:id/enviar/'
 const OBSERVAR_URL = '*/api/v1/expedientes/:id/observar/'
@@ -90,7 +91,7 @@ describe('ExpedientePage (V-04)', () => {
     expect(await screen.findByRole('heading', { name: 'No tienes permisos para acceder' })).toBeInTheDocument()
   })
 
-  it('CA-V04-06: el checklist para ESTUDIANTE no ejecuta la query (sin 403 real) y muestra el panel informativo', async () => {
+  it('CA-V04-06: el checklist para ESTUDIANTE ni se consulta (sería un 403) ni ocupa espacio', async () => {
     let checklistRequested = false
     server.use(
       http.get(CHECKLIST_LIST_URL, () => {
@@ -100,7 +101,8 @@ describe('ExpedientePage (V-04)', () => {
     )
     renderPageAs(['ESTUDIANTE'])
 
-    expect(await screen.findByText('No disponible para su rol')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Peticiones documentales' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Checklist de verificación' })).not.toBeInTheDocument()
     expect(checklistRequested).toBe(false)
   })
 
@@ -116,7 +118,7 @@ describe('ExpedientePage (V-04)', () => {
     let enviado = false
     server.use(
       http.get(DETALLE_URL, () =>
-        HttpResponse.json(enviado ? fixtureExpedienteDetalle : fixtureExpedienteBorrador),
+        HttpResponse.json(enviado ? fixtureExpedienteDetalle : BORRADOR),
       ),
       http.post(ENVIAR_URL, () => {
         enviado = true
@@ -124,7 +126,7 @@ describe('ExpedientePage (V-04)', () => {
       }),
     )
     const user = userEvent.setup()
-    renderPageAs(['ESTUDIANTE'], `/expedientes/${fixtureExpedienteBorrador.id}`)
+    renderPageAs(['ESTUDIANTE'], `/expedientes/${BORRADOR.id}`)
 
     const enviarButton = await screen.findByRole('button', { name: 'Enviar expediente' })
     await user.click(enviarButton)
@@ -134,14 +136,14 @@ describe('ExpedientePage (V-04)', () => {
   })
 
   it('CA-V04-03: un envío con requisitos incompletos (422) muestra el mensaje real sin enviar', async () => {
-    server.use(http.get(DETALLE_URL, () => HttpResponse.json(fixtureExpedienteBorrador)))
+    server.use(http.get(DETALLE_URL, () => HttpResponse.json(BORRADOR)))
     server.use(
       http.post(ENVIAR_URL, () =>
         HttpResponse.json({ detail: 'Envio incompleto: requisitos sin documento en firme.' }, { status: 422 }),
       ),
     )
     const user = userEvent.setup()
-    renderPageAs(['ESTUDIANTE'], `/expedientes/${fixtureExpedienteBorrador.id}`)
+    renderPageAs(['ESTUDIANTE'], `/expedientes/${BORRADOR.id}`)
 
     await user.click(await screen.findByRole('button', { name: 'Enviar expediente' }))
     await confirmarDialogo(user)

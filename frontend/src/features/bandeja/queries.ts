@@ -9,9 +9,9 @@ import {
 } from '@/api/endpoints/expedientes'
 import type { ApiRequestError } from '@/api/errors'
 import type { Paginated } from '@/api/types/api'
-import { CHECKLIST_QUERY_KEY, EXPEDIENTE_DETALLE_QUERY_KEY } from '@/features/expediente'
+import { BANDEJA_OPERATIVA_QUERY_KEY, CHECKLIST_QUERY_KEY, EXPEDIENTE_DETALLE_QUERY_KEY } from '@/features/expediente'
 
-export const BANDEJA_OPERATIVA_QUERY_KEY = 'bandeja-operativa'
+export { BANDEJA_OPERATIVA_QUERY_KEY }
 
 /** FE-T701: página real de la bandeja; la paginación y el filtrado los hace el backend. */
 export function useBandejaOperativa(page: number, pageSize: number, options: { enabled?: boolean } = {}) {

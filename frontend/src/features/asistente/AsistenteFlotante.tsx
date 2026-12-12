@@ -186,8 +186,8 @@ export function AsistenteFlotante() {
 
           <div className={styles.cuerpo}>
             <div className={styles.saludo}>
-              <p className={styles.hola}>{usuario.esEstudiante ? `Hola, ${usuario.nombre}.` : 'Hola.'}</p>
-              {!usuario.esEstudiante && <p className={styles.rol}>Ingresaste como {usuario.nombre}.</p>}
+              <p className={styles.hola}>{usuario.nombre !== usuario.rol ? `Hola, ${usuario.nombre}.` : 'Hola.'}</p>
+              {!usuario.esEstudiante && <p className={styles.rol}>Ingresaste como {usuario.rol}.</p>}
               <p>
                 Soy tu asistente de SGT-SIAAF. Estoy aquí para ayudarte a utilizar el sistema de titulación de la
                 Universidad Nacional de Loja.

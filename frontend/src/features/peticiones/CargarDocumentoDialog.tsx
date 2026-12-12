@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { PeticionInicializada } from '@/api/endpoints/expedientes'
+import type { PeticionDetalle } from '@/api/endpoints/expedientes'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { FileUpload } from '@/components/ui/FileUpload'
@@ -9,7 +9,7 @@ import { Modal } from '@/components/ui/Modal'
 import styles from './PeticionDialog.module.css'
 
 type CargarDocumentoDialogProps = {
-  peticion: PeticionInicializada | null
+  peticion: PeticionDetalle | null
   submitting: boolean
   error: string | null
   /** Porcentaje real enviado (`null` = desconocido), desde `uploadWithProgress`. */
@@ -17,7 +17,7 @@ type CargarDocumentoDialogProps = {
   /** El servidor ya respondió 2xx: se muestra la confirmación antes de cerrar. */
   completed?: boolean
   onClose: () => void
-  onConfirm: (peticion: PeticionInicializada, archivo: File) => void
+  onConfirm: (peticion: PeticionDetalle, archivo: File) => void
 }
 
 /**
@@ -39,6 +39,7 @@ export function CargarDocumentoDialog({
   // Archivo revisado y confirmado por el usuario (mismo objeto File).
   const [archivoConfirmado, setArchivoConfirmado] = useState<File | null>(null)
   const confirmado = puedeEnviarseDocumento(archivo, archivoConfirmado)
+  const corrige = Boolean(peticion?.observacion)
   // El error del servidor pertenece al archivo enviado, no a uno elegido después.
   const [enviado, setEnviado] = useState<File | null>(null)
   const errorDelArchivo = error !== null && archivo !== null && archivo === enviado
@@ -61,13 +62,21 @@ export function CargarDocumentoDialog({
   }
 
   return (
-    <Modal onClose={onClose} open={peticion !== null} size="xl" title="Cargar documento">
+    <Modal onClose={onClose} open={peticion !== null} size="xl" title={corrige ? 'Corregir documento' : 'Cargar documento'}>
       {peticion && (
         <div className={styles.body}>
           <p>
-            Documento para el requisito <strong>{peticion.requisito_nombre}</strong>. Si ya existe un documento,
-            se registrará como una nueva versión vigente.
+            {corrige ? 'Versión corregida del requisito ' : 'Documento para el requisito '}
+            <strong>{peticion.requisito_nombre}</strong>.{' '}
+            {corrige
+              ? 'Al enviarla, el expediente vuelve a verificación.'
+              : 'Si ya existe un documento, se registrará como una nueva versión vigente.'}
           </p>
+          {peticion.observacion && (
+            <Alert title="Qué hay que corregir" variant="warning">
+              {peticion.observacion.motivo}
+            </Alert>
+          )}
           <FileUpload
             hint="Solo archivos PDF de hasta 10 MB."
             label="Documento PDF"
@@ -91,7 +100,7 @@ export function CargarDocumentoDialog({
               loading={submitting}
               onClick={enviar}
             >
-              {submitting ? 'Subiendo…' : 'Cargar documento'}
+              {submitting ? 'Subiendo…' : corrige ? 'Enviar corrección' : 'Cargar documento'}
             </Button>
             <Button disabled={submitting} variant="ghost" onClick={onClose}>
               Cancelar

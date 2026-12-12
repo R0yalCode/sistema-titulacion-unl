@@ -1,4 +1,4 @@
-import type { EstadoExpediente } from '@/api/endpoints/expedientes'
+import type { BandejaOperativaItem, EstadoExpediente } from '@/api/endpoints/expedientes'
 import { presentarEstado } from '@/lib/estados'
 
 /**
@@ -11,7 +11,7 @@ const ESTADOS_POR_ROL: Record<string, EstadoExpediente[]> = {
   ANALISTA_APOYO: ['ENVIADA', 'EN_VERIFICACION', 'OBSERVADA'],
   DECANO: ['INFORME_EMITIDO'],
   ADMINISTRADOR: ['BORRADOR', 'ENVIADA', 'EN_VERIFICACION', 'OBSERVADA', 'INFORME_EMITIDO'],
-  SECRETARIA_CARRERA: [],
+  SECRETARIA_CARRERA: ['BORRADOR', 'ENVIADA', 'EN_VERIFICACION', 'OBSERVADA', 'INFORME_EMITIDO', 'DECLARADA_APTA'],
   DIRECTOR_CARRERA: [],
 }
 
@@ -60,6 +60,14 @@ function inicioDelDia(fecha: Date): number {
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000
 
+/** El plazo de atención deja de correr cuando el trámite concluye. */
+export function vencimientoDe(
+  { estado, fecha_limite_atencion }: Pick<BandejaOperativaItem, 'estado' | 'fecha_limite_atencion'>,
+  ahora: Date,
+): Vencimiento | { tipo: 'concluido' } {
+  return estado === 'DECLARADA_APTA' ? { tipo: 'concluido' } : calcularVencimiento(fecha_limite_atencion, ahora)
+}
+
 /**
  * FE-T704: cálculo local sobre `fecha_limite_atencion` (specify.md, V-07).
  * Solo hechos exactos, sin un umbral de "próximo a vencer" que la spec no
@@ -81,9 +89,4 @@ export function calcularVencimiento(fechaLimite: string | null, ahora: Date = ne
   }
   const dias = Math.round((inicioDelDia(limite) - inicioDelDia(ahora)) / MS_POR_DIA)
   return dias === 0 ? { tipo: 'hoy' } : { tipo: 'pendiente', dias }
-}
-
-/** Identificador abreviado: la bandeja solo trae UUID, nunca nombres (BE-01/BE-05). */
-export function abreviarId(id: string | null): string {
-  return id ? id.slice(0, 8) : '—'
 }

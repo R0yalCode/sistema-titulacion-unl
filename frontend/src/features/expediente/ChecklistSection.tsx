@@ -16,7 +16,7 @@ import { presentApiError } from '@/lib/apiErrorPresentation'
 import { puedeEnviarseDocumento } from '@/lib/revisionDocumento'
 import { estadoSubida, useProgresoSubida } from '@/lib/subidas'
 import { AccionesDocumento, rutaDocumento } from './AccionesDocumento'
-import { puedeDescargar, puedeEvaluarItem, puedeSubsanarItem, puedeVerChecklist } from './accionesPorRolEstado'
+import { puedeDescargar, puedeEvaluarItem, puedeSubsanarItem } from './accionesPorRolEstado'
 import { describeAccionError } from './errors'
 import { useEvaluarChecklist, useSubsanarChecklist } from './queries'
 import styles from './ChecklistSection.module.css'
@@ -39,15 +39,6 @@ export function ChecklistSection({
   expedienteId,
   peticiones,
 }: ChecklistSectionProps) {
-  if (!puedeVerChecklist(roles)) {
-    return (
-      <ForbiddenState
-        description="El checklist de verificación no está disponible para su rol."
-        title="No disponible para su rol"
-      />
-    )
-  }
-
   if (query.isError) {
     const presentation = presentApiError(query.error)
     if (presentation.kind === 'forbidden') {

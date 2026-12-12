@@ -75,7 +75,10 @@
 }
 
 .status {
+  display: flex;
   grid-area: status;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
 .fields {

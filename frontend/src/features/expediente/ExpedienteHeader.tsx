@@ -59,9 +59,11 @@ type ExpedienteHeaderProps = {
   expediente: ExpedienteDetalle
   /** Acciones principales autorizadas para el rol (enviar, observar, iniciar verificación…). */
   actions?: ReactNode
+  /** Cédula y correo del estudiante, para quien gestiona el trámite. */
+  mostrarContacto?: boolean
 }
 
-export function ExpedienteHeader({ expediente, actions }: ExpedienteHeaderProps) {
+export function ExpedienteHeader({ expediente, actions, mostrarContacto = false }: ExpedienteHeaderProps) {
   return (
     <div className={styles.wrapper}>
       <section aria-labelledby="expediente-titulo" className={styles.hero}>
@@ -74,6 +76,16 @@ export function ExpedienteHeader({ expediente, actions }: ExpedienteHeaderProps)
               </h1>
               <StatusBadge dominio="expediente" valor={expediente.estado} />
             </div>
+            <p className={styles.estudiante}>
+              <strong>{expediente.estudiante.nombre}</strong>
+              {mostrarContacto && (
+                <span>
+                  {[expediente.estudiante.cedula && `C.I. ${expediente.estudiante.cedula}`, expediente.estudiante.email]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              )}
+            </p>
             {expediente.numero_providencia && (
               <p className={styles.providencia}>Providencia {expediente.numero_providencia}</p>
             )}
@@ -124,9 +136,9 @@ export function ExpedienteHeader({ expediente, actions }: ExpedienteHeaderProps)
           <Timeline label="Etapas del expediente" orientation="horizontal" steps={buildTimelineSteps(expediente)} />
         </div>
 
-        <p className={styles.uuidNote}>
-          Carrera: <code>{expediente.carrera_id}</code> · Facultad: <code>{expediente.facultad_id}</code>. Se
-          muestran como identificadores (UUID); el sistema no tiene todavía un catálogo con sus nombres.
+        <p className={styles.unidad}>
+          {[expediente.carrera_nombre, expediente.facultad_nombre].filter(Boolean).join(' · ') ||
+            'Carrera no registrada en el catálogo'}
         </p>
       </section>
     </div>

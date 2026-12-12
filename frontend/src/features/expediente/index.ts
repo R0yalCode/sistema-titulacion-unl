@@ -3,9 +3,11 @@ export { AccionesDocumento, rutaDocumento, rutaResolucion } from './AccionesDocu
 export { describeAccionError } from './errors'
 export { puedeDescargar } from './accionesPorRolEstado'
 export {
+  BANDEJA_OPERATIVA_QUERY_KEY,
   CHECKLIST_QUERY_KEY,
   useChecklist,
   useObservarExpediente,
+  useSubsanarChecklist,
 } from './queries'
 export { puedeObservar, puedeVerChecklist } from './accionesPorRolEstado'
 export { ExpedienteHeader } from './ExpedienteHeader'

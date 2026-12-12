@@ -104,10 +104,10 @@ describe('AsistenteFlotante (AX-D)', () => {
     expect(within(panel).getByText('jueves, 26 de noviembre de 2026')).toHaveAttribute('datetime', '2026-11-26')
   })
 
-  it('con funcionarios no inventa un nombre: saluda y muestra el rol', async () => {
+  it('con funcionarios saluda por su nombre registrado y muestra el rol', async () => {
     renderAsistente({ roles: ['DECANO'] })
     const { panel } = await abrir()
-    expect(within(panel).getByText('Hola.')).toBeInTheDocument()
+    expect(await within(panel).findByText('Hola, Estudiante De Prueba.')).toBeInTheDocument()
     expect(within(panel).getByText('Ingresaste como Decanato.')).toBeInTheDocument()
   })
 
