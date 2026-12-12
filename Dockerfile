@@ -30,7 +30,8 @@ COPY backend/manage.py ./
 COPY backend/pyproject.toml ./
 COPY backend/src ./src
 
-RUN mkdir -p media staticfiles && chown -R django:django /app/backend
+# src/media: punto de montaje de media_data; un volumen nuevo hereda su dueño.
+RUN mkdir -p src/media staticfiles && chown -R django:django /app/backend
 
 USER django
 

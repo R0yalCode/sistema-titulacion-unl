@@ -45,6 +45,22 @@ docker compose exec -e SEED_DEMO_PASSWORD="$SEED_DEMO_PASSWORD" backend python m
 | Volumen | Contenido | Compose |
 |---|---|---|
 | `postgres_data` | Base de datos | `docker-compose.yml` (dev) |
-| `media_data` | PDFs privados (`/app/backend/media`) | `docker-compose.yml` (dev) |
+| `media_data` | PDF privados y fotos de perfil (`/app/backend/src/media`) | `docker-compose.yml` (dev) |
 | `static_data` | Estáticos de Django Admin | `docker-compose.yml` (dev) |
 | `postgres_data_prod`, `media_private_prod`, `static_data_prod` | Equivalentes de producción, nombrados aparte para no colisionar con los de desarrollo | `docker-compose.prod.yml` |
+
+## Actualizar un contenedor anterior al 2026-12-11
+
+Hasta esa fecha `media_data` se montaba en `/app/backend/media`, pero Django
+escribe en `/app/backend/src/media`: los archivos quedaban en la capa del
+contenedor y se perdían al recrearlo. **Antes** de recrear `backend` con el
+`docker-compose.yml` corregido, cópielos al volumen (que sigue montado en la
+ruta antigua) y compare:
+
+```bash
+docker compose exec backend cp -an /app/backend/src/media/. /app/backend/media/
+docker compose exec backend sh -c 'cd src/media && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum'
+docker compose exec backend sh -c 'cd media && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum'
+```
+
+Recree el contenedor solo si las dos huellas coinciden.

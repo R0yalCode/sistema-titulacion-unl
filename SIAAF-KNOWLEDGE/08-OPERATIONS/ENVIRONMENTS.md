@@ -25,7 +25,7 @@ Todos los datos son ficticios (simulación académica); en desarrollo, el perfil
 | HTTPS y cookies | HTTP local; cookie de confianza sin `Secure` | HTTPS obligatorio, HSTS, cookies `Secure` |
 | Clave del 2FA | Derivada de `SECRET_KEY` si falta | `MFA_ENCRYPTION_KEYS` obligatoria |
 | Correo | Consola (log del backend) | SMTP con TLS, validado al arrancar |
-| Documentos | `backend/src/media`, **fuera** del volumen `media_data` | `backend/media`, en el volumen `media_private_prod` |
+| Documentos | `backend/src/media`, en el volumen `media_data` | `backend/media`, en el volumen `media_private_prod` |
 | Swagger y ReDoc | Abiertos | Solo `IsAdminUser` |
 | Identidad de la base | `registrar_entorno_bd desarrollo`, manual y una vez | `produccion`, registrada al arrancar |
 

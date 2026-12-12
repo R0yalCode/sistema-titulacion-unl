@@ -110,11 +110,11 @@ Si ve una versión antigua, compruebe la rama y el commit y reconstruya.
 
 | Operación | Efecto |
 |---|---|
-| Reconstruir o recrear `backend` | **Borra los PDF cargados.** En desarrollo se guardan en `backend/src/media`, fuera del volumen, y sus registros quedan sin archivo |
-| `docker compose down` | Elimina los contenedores y, con ellos, esos PDF. Conserva la base |
+| Reconstruir o recrear `backend` | Conserva los PDF y las fotos de perfil (volumen `media_data`). **Excepción:** la primera vez, si el contenedor es anterior al 2026-12-11; copie antes sus archivos |
+| `docker compose down` | Elimina los contenedores. Conserva la base y los archivos subidos |
 | `docker compose down -v` | **Elimina también la base de datos y los volúmenes** |
 
-Si ya cargó documentos y necesita conservarlos, cópielos antes de reconstruir. La carpeta no existe hasta la primera carga:
+Pasos para un contenedor anterior al 2026-12-11: `docs/08-infraestructura/docker.md`. Copia de seguridad de los archivos:
 
 ```bash
 docker compose cp backend:/app/backend/src/media ./respaldo-media

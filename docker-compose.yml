@@ -39,7 +39,8 @@ services:
       DB_HOST: db
       DB_PORT: "5432"
     volumes:
-      - media_data:/app/backend/media
+      # MEDIA_ROOT de desarrollo (BASE_DIR / "media"): PDF y fotos de perfil.
+      - media_data:/app/backend/src/media
       - static_data:/app/backend/staticfiles
     networks:
       - backend_net
