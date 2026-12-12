@@ -93,7 +93,7 @@ def test_borra_todo_lo_dependiente_y_conserva_admin_y_catalogos(
 
 def test_archivos_borra_solo_los_que_no_tienen_registro(dataset_creado):
     vinculados = _archivos()
-    assert len(vinculados) == 33  # 28 documentos + 3 informes + 2 memorandos
+    assert len(vinculados) == 38  # 33 documentos + 3 informes + 2 memorandos
     raiz = limpieza.raiz_privada()
     huerfano = (
         raiz / "expedientes/2026/00000000-0000-4000-8000-000000000001/20260101_x.pdf"
@@ -118,8 +118,8 @@ def test_despues_de_limpiar_se_puede_regenerar(dataset_creado):
 
     ejecutar_seed()
 
-    assert len(usuarios_del_dataset()) == 25
-    assert len(_archivos()) == 33
+    assert len(usuarios_del_dataset()) == 26
+    assert len(_archivos()) == 38
 
 
 def test_se_detiene_ante_una_cuenta_que_no_es_de_prueba(dataset_creado):

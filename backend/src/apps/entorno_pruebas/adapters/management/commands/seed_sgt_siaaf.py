@@ -4,13 +4,15 @@ Crea, de forma idempotente:
 
 1. El catálogo académico SIMULADO que necesita (3 facultades y 3 carreras,
    códigos `MOCK-…`, `es_simulada=True`).
-2. 25 cuentas ficticias: 3 por cada uno de los 7 roles (A sin actividad, B a
-   medias, C completo) y 4 estudiantes de apoyo (D–G). Todas activas y **sin
+2. 26 cuentas ficticias: 3 por cada uno de los 7 roles (A sin actividad, B a
+   medias, C completo) y 5 estudiantes de apoyo (D–H). Todas activas y **sin
    MFA**. Para ingresar por la interfaz, que solo admite el dominio
-   institucional, use `--correo-institucional` en una base local.
-3. El perfil MockSGA de los 7 estudiantes.
+   institucional, use `--identidades <archivo>` (nombres propios, en un archivo
+   local que no se versiona) o `--correo-institucional` en una base local.
+3. El perfil MockSGA de los 8 estudiantes.
 4. Un expediente por etapa del trámite, construido solo con los servicios de
-   negocio, con documentos PDF completos (`documentos.py`) y sus notificaciones.
+   negocio, con documentos PDF completos (`documentos.py`), sus notificaciones y dos
+   mensajes internos del estudiante B y de su Abogado.
 
 Garantías:
 
@@ -51,7 +53,7 @@ from apps.academico.adapters.models import (
 )
 from apps.academico.services.auditoria import registrar_cambio
 from apps.authentication.adapters.models import Role, User, UserRole
-from apps.entorno_pruebas import dataset, documentos
+from apps.entorno_pruebas import dataset, documentos, identidades
 from apps.entorno_pruebas.adapters.models import RegistroDatasetSintetico
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from core.adapters.entorno_demo import exigir_entorno_de_demostracion
@@ -91,7 +93,7 @@ def verificar_entorno():
 
 class Command(BaseCommand):
     help = (
-        "Crea el dataset institucional de pruebas (25 cuentas, perfiles MockSGA "
+        "Crea el dataset institucional de pruebas (26 cuentas, perfiles MockSGA "
         "y un expediente por etapa). Idempotente; solo desarrollo."
     )
 
@@ -112,6 +114,14 @@ class Command(BaseCommand):
             help=(
                 "Crea las cuentas nuevas con correo sgtdemo.* del dominio "
                 "institucional, necesario para ingresar por la interfaz local."
+            ),
+        )
+        parser.add_argument(
+            "--identidades",
+            metavar="ARCHIVO",
+            help=(
+                "JSON local con nombres, apellidos y usuario de cada cuenta; usa "
+                "correos del dominio institucional. No debe versionarse."
             ),
         )
 
@@ -180,7 +190,9 @@ class Command(BaseCommand):
 
     # --- cuentas ------------------------------------------------------------
 
-    def _correo(self, usuario):
+    def _correo(self, persona, usuario):
+        if persona.usuario:
+            return f"{usuario}@{settings.INSTITUTIONAL_EMAIL_DOMAIN}"
         if self.correo_institucional:
             return (
                 f"{dataset.PREFIJO_CORREO_LOCAL}.{usuario}"
@@ -190,15 +202,19 @@ class Command(BaseCommand):
 
     def _identidad_libre(self, persona):
         candidatos = persona.candidatos_usuario()
-        candidatos += [f"{candidatos[0]}{n}" for n in range(2, 50)]
+        if not persona.usuario:
+            candidatos += [f"{candidatos[0]}{n}" for n in range(2, 50)]
         for usuario in candidatos:
-            correo = self._correo(usuario)
+            correo = self._correo(persona, usuario)
             if User.objects.filter(username__iexact=usuario).exists():
                 continue
             if User.objects.filter(email__iexact=correo).exists():
                 continue
             return usuario, correo
-        raise CommandError(f"Sin nombre de usuario libre para {persona.clave}.")
+        raise CommandError(
+            f"Ya existe una cuenta con el usuario previsto para {persona.clave} "
+            f"({candidatos[0]}). No se creó nada."
+        )
 
     def _cedula_libre(self, persona):
         cedula = persona.cedula
@@ -220,7 +236,7 @@ class Command(BaseCommand):
             )
         creadas = {rol: 0 for rol in dataset.ROLES}
         reutilizadas = {rol: 0 for rol in dataset.ROLES}
-        for persona in dataset.personas():
+        for persona in self.personas:
             if self._usuario_de(persona) is not None:
                 reutilizadas[persona.rol] += 1
                 continue
@@ -255,7 +271,7 @@ class Command(BaseCommand):
 
     def _perfiles(self, carreras):
         nuevos = 0
-        for persona in dataset.personas():
+        for persona in self.personas:
             if persona.rol != "ESTUDIANTE":
                 continue
             clave = f"perfil:{persona.clave}"
@@ -286,7 +302,7 @@ class Command(BaseCommand):
     # --- escenarios ---------------------------------------------------------
 
     def _actor(self, rol, *, carrera=None, facultad=None):
-        for persona in dataset.personas():
+        for persona in self.personas:
             if persona.rol != rol:
                 continue
             if carrera and persona.carrera != carrera:
@@ -298,7 +314,7 @@ class Command(BaseCommand):
                 return user
         raise CommandError(f"No hay una cuenta {rol} del dataset para el escenario.")
 
-    def _titular(self, persona, carreras):
+    def _titular(self, persona, carreras, secretaria):
         user = self._usuario_de(persona)
         carrera = carreras[persona.carrera]
         return documentos.Titular(
@@ -308,6 +324,7 @@ class Command(BaseCommand):
             carrera_nombre=carrera.nombre,
             facultad_nombre=carrera.facultad.nombre,
             numero=persona.numero,
+            secretaria=secretaria.get_full_name(),
             # Emitidos unos días antes de presentarlos.
             fecha=timezone.localdate() - timedelta(days=5),
         )
@@ -367,6 +384,26 @@ class Command(BaseCommand):
                     numero_memorando=numero,
                 )
 
+    def _mensajes(self, expediente, estudiante, secretaria, abogado, analista):
+        """Dos conversaciones por leer, enviadas con el servicio de mensajería."""
+        from apps.mensajeria.services import mensajes
+
+        mensajes.enviar(
+            estudiante,
+            secretaria.pk,
+            "Certificado de idioma",
+            "Buenos días. Solicité el certificado de suficiencia de idioma para mi "
+            f"expediente {expediente.numero_expediente}. ¿Necesita algún dato "
+            "adicional para emitirlo? Gracias.",
+        )
+        mensajes.enviar(
+            abogado,
+            analista.pk,
+            "Revisión de expedientes de Computación",
+            "Buenos días. Hay expedientes de la carrera con requisitos por "
+            "verificar. ¿Puede continuar con los que faltan? Gracias.",
+        )
+
     def _escenario(self, persona, carreras):
         from apps.expedientes.services import (
             crear_expediente,
@@ -376,12 +413,15 @@ class Command(BaseCommand):
 
         # En este paquete, `emitir_informe` es la función `execute` del módulo.
         from apps.resoluciones.services import emitir_informe
-        from apps.verificacion.services import evaluar_checklist
+        from apps.verificacion.services import (
+            evaluar_checklist,
+            registrar_observacion,
+        )
 
         estudiante = self._usuario_de(persona)
-        titular = self._titular(persona, carreras)
         facultad = dataset.FACULTAD_DE[persona.carrera]
         secretaria = self._actor("SECRETARIA_CARRERA", carrera=persona.carrera)
+        titular = self._titular(persona, carreras, secretaria)
         abogado = self._actor("SECRETARIO_ABOGADO", facultad=facultad)
         analista = self._actor("ANALISTA_APOYO", facultad=facultad)
         decano = self._actor("DECANO", facultad=facultad)
@@ -397,6 +437,7 @@ class Command(BaseCommand):
                 titular,
                 pendientes=("ART235-03-IDIOMA-B1", "ART235-04-DIRECTOR-TRABAJO"),
             )
+            self._mensajes(expediente, estudiante, secretaria, abogado, analista)
             return expediente
 
         self._cargar_documentos(expediente, estudiante, secretaria, titular)
@@ -411,6 +452,22 @@ class Command(BaseCommand):
         if escenario == dataset.EN_VERIFICACION:
             # 3 de 5 verificados; el Abogado y el Analista siguen con el resto.
             checklist = checklist[:3]
+        if escenario == dataset.OBSERVADA:
+            # 1 verificado y el de idioma por corregir: lo puede hacer el
+            # estudiante o su Secretaría.
+            evaluar_checklist.execute(abogado, checklist[0].id, "VERIFICADO")
+            idioma = expediente.peticiones_documentales.get(
+                requisito__codigo_requisito="ART235-03-IDIOMA-B1"
+            )
+            registrar_observacion.execute(
+                abogado,  # la API solo lo permite a este rol
+                expediente.id,
+                idioma.id,
+                "El certificado no indica la fecha de vencimiento de la "
+                "suficiencia. Adjunte la versión que la incluye.",
+            )
+            expediente.refresh_from_db()
+            return expediente
         for posicion, item in enumerate(checklist):
             evaluador = abogado if posicion % 2 == 0 else analista
             evaluar_checklist.execute(evaluador, item.id, "VERIFICADO")
@@ -430,7 +487,7 @@ class Command(BaseCommand):
 
     def _escenarios(self, carreras):
         creados = 0
-        for persona in dataset.personas():
+        for persona in self.personas:
             if (
                 persona.rol != "ESTUDIANTE"
                 or persona.escenario == dataset.SIN_EXPEDIENTE
@@ -469,7 +526,7 @@ class Command(BaseCommand):
     def _listar(self):
         nombres_carrera = dict(Carrera.objects.values_list("codigo", "nombre"))
         nombres_facultad = dict(Facultad.objects.values_list("codigo", "nombre"))
-        for persona in dataset.personas():
+        for persona in self.personas:
             user = self._usuario_de(persona)
             if user is None:
                 continue
@@ -479,7 +536,7 @@ class Command(BaseCommand):
             tipo = "principal" if persona.principal else "apoyo"
             self.stdout.write(
                 f"{persona.rol:<19} {persona.letra} {tipo:<9} "
-                f"{user.get_full_name():<30} {user.email:<42} {ambito} | "
+                f"{user.get_full_name():<32} {user.email:<42} {ambito} | "
                 f"{persona.descripcion}"
             )
 
@@ -520,7 +577,7 @@ class Command(BaseCommand):
     # --- entrada ------------------------------------------------------------
 
     def _clave(self):
-        pendientes = [p for p in dataset.personas() if self._usuario_de(p) is None]
+        pendientes = [p for p in self.personas if self._usuario_de(p) is None]
         if not pendientes:
             return None
         clave = os.environ.get(VARIABLE_CLAVE, "")
@@ -538,8 +595,17 @@ class Command(BaseCommand):
             ) from None
         return clave
 
+    def _cargar_personas(self, ruta):
+        if not ruta:
+            return dataset.personas()
+        try:
+            return identidades.aplicar(ruta)
+        except identidades.IdentidadesInvalidas as error:
+            raise CommandError(str(error)) from None
+
     def handle(self, *args, **options):
         verificar_entorno()
+        self.personas = self._cargar_personas(options["identidades"])
         if options["listar"]:
             self._listar()
             return
@@ -551,7 +617,7 @@ class Command(BaseCommand):
             if clave is None:
                 creadas = {rol: 0 for rol in dataset.ROLES}
                 reutilizadas = {rol: 0 for rol in dataset.ROLES}
-                for persona in dataset.personas():
+                for persona in self.personas:
                     reutilizadas[persona.rol] += 1
             else:
                 creadas, reutilizadas = self._cuentas(facultades, carreras, clave)
