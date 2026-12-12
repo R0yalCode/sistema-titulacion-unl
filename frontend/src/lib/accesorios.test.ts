@@ -32,8 +32,6 @@ describe('catálogo de accesorios', () => {
   it('buscarAccesorio: null o desconocido = sin accesorio', () => {
     expect(buscarAccesorio('graduacion')?.nombre).toBe('Graduación')
     expect(buscarAccesorio(null)).toBeNull()
-    // Retirado de la interfaz: puede seguir guardado en alguna cuenta.
-    expect(buscarAccesorio('corona')).toBeNull()
     expect(buscarAccesorio('inexistente')).toBeNull()
   })
 })

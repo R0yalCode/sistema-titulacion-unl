@@ -66,10 +66,10 @@ describe('MiPerfilPage', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
-  it('muestra el accesorio y el banner guardados; uno retirado equivale a ninguno', async () => {
-    server.use(http.get(PERFIL_URL, () => HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'corona', banner: 'graduacion' })))
+  it('muestra el accesorio y el banner guardados', async () => {
+    server.use(http.get(PERFIL_URL, () => HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion', banner: 'graduacion' })))
     const { container } = renderPagina()
-    expect(await screen.findByRole('img', { name: 'Avatar de Estudiante De Prueba' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Avatar de Estudiante De Prueba con accesorio Graduación' })).toBeInTheDocument()
     expect(container.querySelector('[data-banner="graduacion"]')).toBeInTheDocument()
   })
 

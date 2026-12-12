@@ -1,9 +1,6 @@
 import { request, uploadWithProgress, type OpcionesSubida } from '../client'
 
-/**
- * Accesorios que ofrece la interfaz. El backend conserva identificadores
- * anteriores en su catálogo; `buscarAccesorio` los trata como «sin accesorio».
- */
+/** Accesorios del avatar (idénticos a los del backend). */
 export type AccesorioId = 'graduacion'
 
 /** Banners de «Mi perfil» (idénticos a los del backend). */

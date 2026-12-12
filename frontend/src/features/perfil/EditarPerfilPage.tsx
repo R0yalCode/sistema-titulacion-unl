@@ -16,8 +16,8 @@ import { Modal } from '@/components/ui/Modal'
 import { RecorteFotografia } from '@/components/ui/RecorteFotografia'
 import { Spinner } from '@/components/ui/Spinner'
 import { AwardIcon, FlagIcon, UserIcon } from '@/components/ui/icons'
-import { buscarAccesorio, type AccesorioId } from '@/lib/accesorios'
-import { buscarBanner, type BannerId } from '@/lib/banners'
+import type { AccesorioId } from '@/lib/accesorios'
+import type { BannerId } from '@/lib/banners'
 import { nombreRol } from '@/lib/estados'
 import { ACCEPT_FOTO, validarFotografia } from '@/lib/fotoPerfil'
 import { AVISO_PERSONALIZACION_NO_DISPONIBLE, mensajeError } from './mensajes'
@@ -87,9 +87,8 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
   const personalizar = usePersonalizarPerfil()
   const { confirm, dialog } = useConfirm()
 
-  // Un identificador retirado del catálogo equivale a «sin accesorio».
-  const accesorioGuardado = buscarAccesorio(datos.accesorio)?.id ?? null
-  const bannerGuardado = buscarBanner(datos.banner)?.id ?? null
+  const accesorioGuardado = datos.accesorio
+  const bannerGuardado = datos.banner
   // `undefined` = sin tocar: se muestra lo guardado.
   const [accesorioElegido, setAccesorio] = useState<AccesorioId | null | undefined>(undefined)
   const [bannerElegido, setBanner] = useState<BannerId | null | undefined>(undefined)

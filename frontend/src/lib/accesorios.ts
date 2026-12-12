@@ -3,8 +3,8 @@
  * los del backend (`domain/accesorios_perfil.py`); los gráficos son SVG
  * propios, locales y con fondo transparente (`src/assets/accesorios/`).
  *
- * La interfaz ofrece solo «Graduación» (N2, 2026-12-11). Un identificador
- * retirado que siga guardado se muestra como «sin accesorio».
+ * El único accesorio es «Graduación»; `null` es «sin accesorio». Los
+ * temáticos anteriores se retiraron también del backend (C1).
  *
  * El accesorio es independiente de la fotografía: se superpone sin
  * deformarla, con una posición relativa al avatar (porcentajes del lado),
