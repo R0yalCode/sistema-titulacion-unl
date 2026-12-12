@@ -2,12 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { OpcionesSubida } from '@/api/client'
 import { ApiRequestError } from '@/api/errors'
 import {
-  cambiarAccesorio,
   getFotoPerfil,
   getPerfil,
+  personalizarPerfil,
   quitarFotoPerfil,
   subirFotoPerfil,
-  type AccesorioId,
+  type CambiosPersonalizacion,
   type PerfilUsuario,
 } from '@/api/endpoints/perfil'
 
@@ -84,10 +84,10 @@ function useActualizarPerfil() {
   return (perfil: PerfilUsuario) => queryClient.setQueryData(CLAVE_PERFIL, perfil)
 }
 
-export function useCambiarAccesorio() {
+export function usePersonalizarPerfil() {
   const actualizar = useActualizarPerfil()
-  return useMutation<PerfilUsuario, ApiRequestError, AccesorioId | null>({
-    mutationFn: cambiarAccesorio,
+  return useMutation<PerfilUsuario, ApiRequestError, CambiosPersonalizacion>({
+    mutationFn: personalizarPerfil,
     onSuccess: actualizar,
   })
 }

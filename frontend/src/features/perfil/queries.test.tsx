@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fixturePerfilUsuario } from '@/mocks/fixtures'
 import { server } from '@/test/server'
-import { useCambiarAccesorio, useFotoPerfil, usePerfil, useQuitarFotoPerfil } from './queries'
+import { usePersonalizarPerfil, useFotoPerfil, usePerfil, useQuitarFotoPerfil } from './queries'
 
 const PERFIL_URL = '*/api/v1/auth/perfil/'
 const FOTO_URL = '*/api/v1/auth/perfil/foto/'
@@ -77,22 +77,22 @@ describe('perfil: fotografía y cambios', () => {
     expect(result.current.fetchStatus).toBe('idle')
   })
 
-  it('cambiar el accesorio actualiza la caché compartida (todas las vistas)', async () => {
+  it('personalizar (accesorio y banner) actualiza la caché compartida (todas las vistas)', async () => {
     let cuerpo: unknown
     server.use(
       http.patch(PERFIL_URL, async ({ request }) => {
         cuerpo = await request.json()
-        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion' })
+        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion', banner: 'graduacion' })
       }),
     )
     const { wrapper } = envoltorio()
-    const { result } = renderHook(() => ({ perfil: usePerfil(), cambiar: useCambiarAccesorio() }), { wrapper })
+    const { result } = renderHook(() => ({ perfil: usePerfil(), cambiar: usePersonalizarPerfil() }), { wrapper })
     await waitFor(() => expect(result.current.perfil.isSuccess).toBe(true))
 
-    await act(() => result.current.cambiar.mutateAsync('graduacion'))
+    await act(() => result.current.cambiar.mutateAsync({ accesorio: 'graduacion', banner: 'graduacion' }))
 
-    expect(cuerpo).toEqual({ accesorio: 'graduacion' })
-    expect(result.current.perfil.data?.accesorio).toBe('graduacion')
+    expect(cuerpo).toEqual({ accesorio: 'graduacion', banner: 'graduacion' })
+    expect(result.current.perfil.data).toMatchObject({ accesorio: 'graduacion', banner: 'graduacion' })
   })
 
   it('quitar la foto actualiza la caché', async () => {

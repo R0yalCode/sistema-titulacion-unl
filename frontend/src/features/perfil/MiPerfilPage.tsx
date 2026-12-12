@@ -24,7 +24,7 @@ import { buscarAccesorio } from '@/lib/accesorios'
 import { nombreRol } from '@/lib/estados'
 import { ACCEPT_FOTO, validarFotografia } from '@/lib/fotoPerfil'
 import {
-  useCambiarAccesorio,
+  usePersonalizarPerfil,
   useFotoPerfil,
   usePerfil,
   useQuitarFotoPerfil,
@@ -73,7 +73,7 @@ export default function MiPerfilPage() {
   })
   const estudiante = miTramite.data?.estudiante
 
-  const cambiarAccesorio = useCambiarAccesorio()
+  const cambiarAccesorio = usePersonalizarPerfil()
   const subirFoto = useSubirFotoPerfil()
   const quitarFoto = useQuitarFotoPerfil()
   const { confirm, dialog } = useConfirm()
@@ -170,7 +170,7 @@ export default function MiPerfilPage() {
       return
     }
     try {
-      await cambiarAccesorio.mutateAsync(borrador ?? null)
+      await cambiarAccesorio.mutateAsync({ accesorio: borrador ?? null })
       setBorrador(undefined)
       toast?.showToast('Accesorio guardado.', 'success')
     } catch {

@@ -6,6 +6,12 @@ import { request, uploadWithProgress, type OpcionesSubida } from '../client'
  */
 export type AccesorioId = 'graduacion'
 
+/** Banners de «Mi perfil» (idénticos a los del backend). */
+export type BannerId = 'graduacion'
+
+/** Cambios de personalización; una clave omitida no cambia, `null` la quita. */
+export type CambiosPersonalizacion = { accesorio?: AccesorioId | null; banner?: BannerId | null }
+
 export type PerfilUsuario = {
   id: string
   nombre_completo: string | null
@@ -16,6 +22,8 @@ export type PerfilUsuario = {
   roles: string[]
   /** `null` = sin accesorio. */
   accesorio: AccesorioId | null
+  /** `null` = banner institucional sin decoración. */
+  banner: BannerId | null
   /** `null` = sin fotografía. `url` cambia de versión con cada cambio. */
   foto: { version: number; url: string } | null
 }
@@ -32,9 +40,9 @@ export function getPerfil(): Promise<PerfilUsuario> {
   return request<PerfilUsuario>(RUTA_PERFIL)
 }
 
-/** `PATCH`: cambia o quita (`null`) el accesorio. */
-export function cambiarAccesorio(accesorio: AccesorioId | null): Promise<PerfilUsuario> {
-  return request<PerfilUsuario>(RUTA_PERFIL, { method: 'PATCH', body: { accesorio } })
+/** `PATCH`: accesorio y/o banner en una sola petición (todo o nada). */
+export function personalizarPerfil(cambios: CambiosPersonalizacion): Promise<PerfilUsuario> {
+  return request<PerfilUsuario>(RUTA_PERFIL, { method: 'PATCH', body: cambios })
 }
 
 /**
