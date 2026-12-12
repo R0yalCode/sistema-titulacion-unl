@@ -8,23 +8,12 @@ const svgs = import.meta.glob('../assets/accesorios/*.svg', { query: '?raw', imp
 >
 
 describe('catálogo de accesorios', () => {
-  it('tiene exactamente diez accesorios, con los identificadores del backend', () => {
-    expect(ACCESORIOS.map((accesorio) => accesorio.id)).toEqual([
-      'graduacion',
-      'navidad',
-      'halloween',
-      'cupido',
-      'cumpleanos',
-      'anio_nuevo',
-      'corona',
-      'academico',
-      'san_patricio',
-      'divertido',
-    ])
+  it('ofrece exclusivamente «Graduación»', () => {
+    expect(ACCESORIOS.map((accesorio) => accesorio.id)).toEqual(['graduacion'])
   })
 
   it('cada accesorio tiene su SVG local, sin fondo ni contenido activo', () => {
-    expect(Object.keys(svgs)).toHaveLength(10)
+    expect(Object.keys(svgs)).toHaveLength(1)
     for (const accesorio of ACCESORIOS) {
       const texto = svgs[`../assets/accesorios/${accesorio.id}.svg`]
       expect(texto, accesorio.id).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox=/)
@@ -41,8 +30,10 @@ describe('catálogo de accesorios', () => {
   })
 
   it('buscarAccesorio: null o desconocido = sin accesorio', () => {
-    expect(buscarAccesorio('corona')?.nombre).toBe('Corona')
+    expect(buscarAccesorio('graduacion')?.nombre).toBe('Graduación')
     expect(buscarAccesorio(null)).toBeNull()
+    // Retirado de la interfaz: puede seguir guardado en alguna cuenta.
+    expect(buscarAccesorio('corona')).toBeNull()
     expect(buscarAccesorio('inexistente')).toBeNull()
   })
 })

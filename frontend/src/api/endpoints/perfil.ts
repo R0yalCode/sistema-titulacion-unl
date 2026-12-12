@@ -1,17 +1,10 @@
 import { request, uploadWithProgress, type OpcionesSubida } from '../client'
 
-/** Identificadores del catálogo de accesorios (idénticos a los del backend). */
-export type AccesorioId =
-  | 'graduacion'
-  | 'navidad'
-  | 'halloween'
-  | 'cupido'
-  | 'cumpleanos'
-  | 'anio_nuevo'
-  | 'corona'
-  | 'academico'
-  | 'san_patricio'
-  | 'divertido'
+/**
+ * Accesorios que ofrece la interfaz. El backend conserva identificadores
+ * anteriores en su catálogo; `buscarAccesorio` los trata como «sin accesorio».
+ */
+export type AccesorioId = 'graduacion'
 
 export type PerfilUsuario = {
   id: string

@@ -38,10 +38,10 @@ function renderAvatar(ui: ReactNode, { autenticado = true } = {}) {
 
 describe('AvatarUsuarioActual (P6)', () => {
   it('muestra el accesorio guardado del usuario autenticado', async () => {
-    server.use(http.get(PERFIL_URL, () => HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'corona' })))
+    server.use(http.get(PERFIL_URL, () => HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion' })))
     const { container } = renderAvatar(<AvatarUsuarioActual nombre="Estudiante De Prueba" tamano="lg" />)
 
-    expect(await screen.findByRole('img', { name: 'Avatar de Estudiante De Prueba con accesorio Corona' })).toBeInTheDocument()
+    expect(await screen.findByRole('img', { name: 'Avatar de Estudiante De Prueba con accesorio Graduación' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -57,9 +57,9 @@ describe('AvatarUsuarioActual (P6)', () => {
 
     // Lo que hacen las mutaciones del perfil al recibir la respuesta del servidor.
     act(() => {
-      queryClient.setQueryData(CLAVE_PERFIL, { ...fixturePerfilUsuario, accesorio: 'navidad' })
+      queryClient.setQueryData(CLAVE_PERFIL, { ...fixturePerfilUsuario, accesorio: 'graduacion' })
     })
-    expect(await screen.findAllByRole('img', { name: 'Avatar de Estudiante De Prueba con accesorio Navidad' })).toHaveLength(2)
+    expect(await screen.findAllByRole('img', { name: 'Avatar de Estudiante De Prueba con accesorio Graduación' })).toHaveLength(2)
   })
 
   it('carga la fotografía propia con una petición autenticada', async () => {

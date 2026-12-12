@@ -311,7 +311,8 @@ export default function MiPerfilPage() {
           <Card id="perfil-personalizacion" title="Personalización">
             <SelectorAccesorio
               deshabilitado={!disponible || cambiarAccesorio.isPending}
-              motivoDeshabilitado={!disponible ? AVISO_PERSONALIZACION_NO_DISPONIBLE : undefined}
+              fotoUrl={tieneFoto ? (foto.data ?? null) : null}
+              nombre={nombre}
               onCambiar={(accesorio) => {
                 cambiarAccesorio.reset()
                 setBorrador(accesorio)

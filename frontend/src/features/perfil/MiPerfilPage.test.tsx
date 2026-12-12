@@ -82,24 +82,24 @@ describe('MiPerfilPage (disponible)', () => {
     server.use(
       http.patch(PERFIL_URL, async ({ request }) => {
         cuerpo = await request.json()
-        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'corona' })
+        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion' })
       }),
     )
     renderPagina()
     const guardar = await screen.findByRole('button', { name: 'Guardar accesorio' })
     expect(guardar).toBeDisabled()
 
-    await user.click(await screen.findByRole('radio', { name: 'Halloween' }))
-    expect(screen.getByRole('img', { name: /con accesorio Halloween/ })).toBeInTheDocument()
-    expect(screen.getByText(/con accesorio Halloween \(sin guardar\)/)).toBeInTheDocument()
+    await user.click(await screen.findByRole('radio', { name: 'Graduación' }))
+    expect(screen.getByRole('img', { name: /con accesorio Graduación/ })).toBeInTheDocument()
+    expect(screen.getByText(/con accesorio Graduación \(sin guardar\)/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Descartar' }))
     expect(screen.getByRole('radio', { name: 'Sin accesorio' })).toBeChecked()
 
-    await user.click(screen.getByRole('radio', { name: 'Corona' }))
+    await user.click(screen.getByRole('radio', { name: 'Graduación' }))
     await user.click(guardar)
 
-    await waitFor(() => expect(cuerpo).toEqual({ accesorio: 'corona' }))
-    expect(await screen.findByText(/con accesorio Corona\.$/)).toBeInTheDocument()
+    await waitFor(() => expect(cuerpo).toEqual({ accesorio: 'graduacion' }))
+    expect(await screen.findByText(/con accesorio Graduación\.$/)).toBeInTheDocument()
     expect(guardar).toBeDisabled()
   })
 

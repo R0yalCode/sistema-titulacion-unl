@@ -82,17 +82,17 @@ describe('perfil: fotografía y cambios', () => {
     server.use(
       http.patch(PERFIL_URL, async ({ request }) => {
         cuerpo = await request.json()
-        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'corona' })
+        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion' })
       }),
     )
     const { wrapper } = envoltorio()
     const { result } = renderHook(() => ({ perfil: usePerfil(), cambiar: useCambiarAccesorio() }), { wrapper })
     await waitFor(() => expect(result.current.perfil.isSuccess).toBe(true))
 
-    await act(() => result.current.cambiar.mutateAsync('corona'))
+    await act(() => result.current.cambiar.mutateAsync('graduacion'))
 
-    expect(cuerpo).toEqual({ accesorio: 'corona' })
-    expect(result.current.perfil.data?.accesorio).toBe('corona')
+    expect(cuerpo).toEqual({ accesorio: 'graduacion' })
+    expect(result.current.perfil.data?.accesorio).toBe('graduacion')
   })
 
   it('quitar la foto actualiza la caché', async () => {

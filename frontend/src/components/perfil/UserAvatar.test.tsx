@@ -58,11 +58,11 @@ describe('UserAvatar', () => {
   it.each(Object.entries(LADO_AVATAR) as [TamanoAvatar, number][])(
     'tamaño %s: caja de %i px con el accesorio proporcional',
     (tamano, lado) => {
-      const { container } = render(<UserAvatar accesorio="corona" nombre="Ana Pérez" tamano={tamano} />)
+      const { container } = render(<UserAvatar accesorio="graduacion" nombre="Ana Pérez" tamano={tamano} />)
       const caja = container.firstElementChild as HTMLElement
       expect(caja.style.width).toBe(`${lado}px`)
       expect(caja.style.height).toBe(`${lado}px`)
-      expect((container.querySelector('img') as HTMLImageElement).style.width).toBe('64%')
+      expect((container.querySelector('img') as HTMLImageElement).style.width).toBe('84%')
     },
   )
 
