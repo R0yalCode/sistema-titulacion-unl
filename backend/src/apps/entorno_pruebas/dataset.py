@@ -1,18 +1,23 @@
-"""Definición determinista del dataset sintético (lote `sgt-siaaf-v1`).
+"""Definición determinista del dataset institucional de pruebas (`sgt-siaaf-v2`).
 
-Identidades claramente FICTICIAS, derivadas del rol y de un índice:
-`Estudiante Ficticio 01`, `ds.estudiante.01@sgt-siaaf.example`. El dominio
-`.example` está reservado por la RFC 2606 y no admite buzones reales. Las cédulas
-empiezan por `99`, código que no corresponde a ninguna provincia.
+Tres cuentas principales por rol (A sin actividad, B a medias, C completo) y
+cuatro estudiantes de apoyo (D–G), porque cada estudiante solo puede tener un
+expediente activo (RN-001) y los demás roles necesitan expedientes en otras
+etapas. Cada letra de personal trabaja en un ámbito propio:
 
-El catálogo académico es SIMULADO: los códigos son `MOCK-…` y los registros
-llevan `es_simulada=True`. No es el catálogo oficial de la UNL.
+- A: sin expedientes en su carrera ni en su facultad.
+- B: expedientes en curso, uno por etapa del trámite.
+- C: un único expediente, terminado.
+
+Identidades claramente FICTICIAS: `Estudiante B de Prueba`. El dominio
+`.example` está reservado por la RFC 2606. Las cédulas empiezan por `99`, que no
+corresponde a ninguna provincia. El catálogo académico es SIMULADO (`MOCK-…`,
+`es_simulada=True`); no es el catálogo oficial de la UNL.
 """
 
 from dataclasses import dataclass
 
-LOTE = "sgt-siaaf-v1"
-CUENTAS_POR_ROL = 10
+LOTE = "sgt-siaaf-v2"
 DOMINIO_CORREO = "sgt-siaaf.example"
 #: Prefijo de los correos locales creados con `--correo-institucional`.
 PREFIJO_CORREO_LOCAL = "sgtdemo"
@@ -29,7 +34,7 @@ ROLES = (
     "ADMINISTRADOR",
 )
 
-#: Etiqueta visible de cada rol. Los nombres se derivan del rol y del índice,
+#: Etiqueta visible de cada rol. Los nombres se derivan del rol y de la letra,
 #: de modo que no pueden confundirse con los de una persona.
 ETIQUETA_ROL = {
     "ESTUDIANTE": "Estudiante",
@@ -56,6 +61,7 @@ class CarreraDataset:
 
 
 FACULTADES = (
+    FacultadDataset("MOCK-FSH", "Facultad de la Salud Humana"),
     # Ya la crea `seed_mock_sga`; se reutiliza con el mismo código.
     FacultadDataset(
         "MOCK-FEIRNNR",
@@ -65,39 +71,43 @@ FACULTADES = (
     FacultadDataset("MOCK-FCEA", "Facultad de Ciencias Económicas y Administrativas"),
 )
 CARRERAS = (
+    CarreraDataset("MOCK-ENFERMERIA", "Enfermería", "MOCK-FSH"),
     CarreraDataset("MOCK-COMPUTACION", "Computación", "MOCK-FEIRNNR"),
-    CarreraDataset("MOCK-TELECOMUNICACIONES", "Telecomunicaciones", "MOCK-FEIRNNR"),
-    CarreraDataset("MOCK-ELECTRICIDAD", "Electricidad", "MOCK-FEIRNNR"),
-    CarreraDataset("MOCK-ADMINISTRACION", "Administración de Empresas", "MOCK-FCEA"),
     CarreraDataset("MOCK-CONTABILIDAD", "Contabilidad y Auditoría", "MOCK-FCEA"),
 )
-CODIGOS_CARRERA = tuple(c.codigo for c in CARRERAS)
 FACULTAD_DE = {c.codigo: c.facultad for c in CARRERAS}
 
-# Escenarios de los 10 estudiantes: (carrera, escenario). Los escenarios usan
-# solo estados y servicios que existen en el código.
+#: Ámbito de cada letra (personal y estudiantes principales).
+CARRERA_DE = {
+    "A": "MOCK-ENFERMERIA",
+    "B": "MOCK-COMPUTACION",
+    "C": "MOCK-CONTABILIDAD",
+}
+
+# Escenarios de los estudiantes. Solo usan estados y servicios que existen.
 SIN_EXPEDIENTE = "sin_expediente"
-BORRADOR = "borrador"
 BORRADOR_CON_DOCUMENTOS = "borrador_con_documentos"
 ENVIADA = "enviada"
 EN_VERIFICACION = "en_verificacion"
-OBSERVADA = "observada"
-SUBSANADA = "subsanada"
 INFORME_EMITIDO = "informe_emitido"
 DECLARADA_APTA = "declarada_apta"
 
-ESTUDIANTES = (
-    ("MOCK-COMPUTACION", SIN_EXPEDIENTE),
-    ("MOCK-CONTABILIDAD", SIN_EXPEDIENTE),
-    ("MOCK-TELECOMUNICACIONES", BORRADOR),
-    ("MOCK-ADMINISTRACION", BORRADOR_CON_DOCUMENTOS),
-    ("MOCK-ELECTRICIDAD", ENVIADA),
-    ("MOCK-COMPUTACION", EN_VERIFICACION),
-    ("MOCK-TELECOMUNICACIONES", OBSERVADA),
-    ("MOCK-ADMINISTRACION", SUBSANADA),
-    ("MOCK-COMPUTACION", INFORME_EMITIDO),
-    ("MOCK-ELECTRICIDAD", DECLARADA_APTA),
-)
+#: letra -> (letra del ámbito, escenario). A, B y C son las principales.
+ESTUDIANTES = {
+    "A": ("A", SIN_EXPEDIENTE),
+    "B": ("B", BORRADOR_CON_DOCUMENTOS),
+    "C": ("C", DECLARADA_APTA),
+    "D": ("B", ENVIADA),
+    "E": ("B", EN_VERIFICACION),
+    "F": ("B", INFORME_EMITIDO),
+    "G": ("B", DECLARADA_APTA),
+}
+PRINCIPALES = ("A", "B", "C")
+DESCRIPCION_PERSONAL = {
+    "A": "sin actividad en su ámbito",
+    "B": "trabajo en curso",
+    "C": "trabajo terminado",
+}
 
 #: Ámbito que cada rol usa realmente (core/adapters/scope_filter.py y
 #: servicios de verificación y resoluciones).
@@ -109,58 +119,79 @@ AMBITO_FACULTAD = (
 )
 
 
+#: Nombre de usuario base de cada rol: `<base>.<letra>`.
+USUARIO_ROL = {
+    "ESTUDIANTE": "estudiante",
+    "SECRETARIA_CARRERA": "secretaria",
+    "DIRECTOR_CARRERA": "director",
+    "SECRETARIO_ABOGADO": "abogado",
+    "ANALISTA_APOYO": "analista",
+    "DECANO": "decano",
+    "ADMINISTRADOR": "administrador",
+}
+
+
 @dataclass(frozen=True)
 class Persona:
     rol: str
-    indice: int  # 1..10
-    nombres: str
-    apellido_paterno: str
-    apellido_materno: str
-    cedula: str
+    letra: str
+    numero: int  # 1..25, único en el dataset
     carrera: str | None
     facultad: str | None
     escenario: str | None
 
     @property
     def clave(self) -> str:
-        return f"usuario:{self.rol}:{self.indice:02d}"
+        return f"usuario:{self.rol}:{self.letra}"
+
+    @property
+    def nombres(self) -> str:
+        return ETIQUETA_ROL[self.rol]
 
     @property
     def apellidos(self) -> str:
-        return f"{self.apellido_paterno} {self.apellido_materno}"
+        return f"{self.letra} de Prueba"
+
+    @property
+    def cedula(self) -> str:
+        return f"99{self.numero:08d}"
+
+    @property
+    def principal(self) -> bool:
+        return self.letra in PRINCIPALES
+
+    @property
+    def descripcion(self) -> str:
+        if self.rol == "ESTUDIANTE":
+            return self.escenario
+        if self.rol == "ADMINISTRADOR":
+            return "alcance global (todos los expedientes)"
+        return DESCRIPCION_PERSONAL[self.letra]
 
     def candidatos_usuario(self) -> list[str]:
-        """Nombres de usuario posibles, derivados del rol y del índice."""
-        base = f"ds.{self.rol.lower().replace('_', '-')}.{self.indice:02d}"
-        return [base, f"{base}.b", f"{base}.c"]
-
-
-def _cedula(numero_global: int) -> str:
-    return f"99{numero_global:08d}"
+        """Nombres de usuario posibles, derivados del rol y de la letra."""
+        base = f"{USUARIO_ROL[self.rol]}.{self.letra.lower()}"
+        return [base, f"{base}.v2", f"{base}.v3"]
 
 
 def personas() -> list[Persona]:
-    resultado = []
-    for r, rol in enumerate(ROLES):
-        for i in range(CUENTAS_POR_ROL):
-            n = r * CUENTAS_POR_ROL + i  # 0..69
-            carrera = facultad = escenario = None
+    resultado: list[Persona] = []
+    for rol in ROLES:
+        for letra in ESTUDIANTES if rol == "ESTUDIANTE" else PRINCIPALES:
+            ambito, escenario = letra, None
             if rol == "ESTUDIANTE":
-                carrera, escenario = ESTUDIANTES[i]
-                facultad = FACULTAD_DE[carrera]
-            elif rol in AMBITO_CARRERA:
-                carrera = CODIGOS_CARRERA[i % len(CODIGOS_CARRERA)]
-                facultad = FACULTAD_DE[carrera]
-            elif rol in AMBITO_FACULTAD:
-                facultad = FACULTADES[i % len(FACULTADES)].codigo
+                ambito, escenario = ESTUDIANTES[letra]
+            carrera = CARRERA_DE[ambito]
+            facultad = FACULTAD_DE[carrera]
+            if rol not in ("ESTUDIANTE", *AMBITO_CARRERA):
+                carrera = None
+                if rol not in AMBITO_FACULTAD:  # ADMINISTRADOR: sin ámbito
+                    facultad = None
             resultado.append(
                 Persona(
                     rol=rol,
-                    indice=i + 1,
-                    nombres=ETIQUETA_ROL[rol],
-                    apellido_paterno="Ficticio",
-                    apellido_materno=f"{i + 1:02d}",
-                    cedula=_cedula(n + 1),
+                    letra=letra,
+                    numero=len(resultado) + 1,
                     carrera=carrera,
                     facultad=facultad,
                     escenario=escenario,

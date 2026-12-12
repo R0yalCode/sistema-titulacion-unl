@@ -90,8 +90,8 @@ def test_las_80_cuentas_inician_el_registro_con_secretos_independientes(
         assert secreto not in MfaDevice.objects.get(user=user).secret_encrypted
         secretos[persona.clave] = secreto
 
-    assert len(secretos) == 70
-    assert len(set(secretos.values())) == 70
+    assert len(secretos) == 25
+    assert len(set(secretos.values())) == 25
     # Ninguna cuenta queda registrada solo por iniciar el proceso.
     assert not MfaDevice.objects.filter(confirmed_at__isnull=False).exists()
 
@@ -260,7 +260,7 @@ def _estudiante(escenario):
 
 
 def test_estudiante_solo_ve_su_expediente(dataset_creado):
-    propio = _estudiante(dataset.OBSERVADA)
+    propio = _estudiante(dataset.EN_VERIFICACION)
     ajeno = ExpedienteTitulacion.objects.get(estudiante=_estudiante(dataset.ENVIADA))
     mio = ExpedienteTitulacion.objects.get(estudiante=propio)
     client = _cliente(propio)
@@ -306,11 +306,13 @@ def test_descarga_de_documento_solo_en_ambito(dataset_creado):
     respuesta = _cliente(estudiante).get(url)
     assert respuesta.status_code == 200
     assert respuesta["Content-Type"] == "application/pdf"
-    assert _cliente(_estudiante(dataset.BORRADOR)).get(url).status_code in (403, 404)
+    assert _cliente(_estudiante(dataset.BORRADOR_CON_DOCUMENTOS)).get(
+        url
+    ).status_code in (403, 404)
 
 
 def test_notificaciones_solo_propias(dataset_creado):
-    estudiante = _estudiante(dataset.OBSERVADA)
+    estudiante = _estudiante(dataset.EN_VERIFICACION)
     respuesta = _cliente(estudiante).get("/api/v1/notificaciones/")
     assert respuesta.status_code == 200
     datos = respuesta.json()
