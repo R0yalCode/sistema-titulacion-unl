@@ -11,10 +11,19 @@ class NotificacionInternaSerializer(serializers.ModelSerializer):
     expediente_numero = serializers.CharField(source="expediente.numero_expediente", read_only=True)
     peticion_requisito_nombre = serializers.CharField(source="peticion.requisito.nombre", read_only=True, allow_null=True)
 
+    categoria = serializers.ChoiceField(
+        choices=NotificacionInterna.Categoria.choices, read_only=True
+    )
+    pendiente = serializers.BooleanField(read_only=True)
+
     class Meta:
         model = NotificacionInterna
         fields = [
             "id",
+            "tipo",
+            "categoria",
+            "pendiente",
+            "atendida_en",
             "expediente",
             "expediente_numero",
             "peticion",

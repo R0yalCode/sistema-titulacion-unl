@@ -14,7 +14,7 @@ from apps.resoluciones.adapters.models import InformeAptitud
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.verificacion.services import validar_checklist_completo
 from apps.resoluciones.adapters.pdf_generator import PDFGeneratorAdapter
-from apps.notificaciones.adapters.models import NotificacionInterna
+from apps.notificaciones.services.tareas import informar, sincronizar_tareas
 from core.adapters.pdf_institucional import leyenda_del_entorno
 from apps.expedientes.services.transiciones import (
     TransicionNoPermitidaError,
@@ -110,36 +110,6 @@ def _obtener_datos_expediente_para_pdf(expediente: ExpedienteTitulacion) -> dict
         "fecha_recepcion": expediente.fecha_recepcion.strftime("%d/%m/%Y") if expediente.fecha_recepcion else "N/A",
         "fecha_limite_atencion": expediente.fecha_limite_atencion.strftime("%d/%m/%Y") if expediente.fecha_limite_atencion else "N/A",
     }, checklist
-
-
-def _obtener_decanos_facultad(facultad_id: str):
-    """Obtiene los usuarios con rol DECANO de la facultad dada."""
-    from apps.authentication.adapters.models import User, Role, UserRole
-
-    try:
-        rol_decano = Role.objects.get(name="DECANO")
-        return User.objects.filter(
-            role_assignments__role=rol_decano,
-            facultad_id=facultad_id,
-        ).distinct()
-    except Role.DoesNotExist:
-        return User.objects.none()
-
-
-def _crear_notificacion_decano(expediente: ExpedienteTitulacion, numero_providencia: str, decanos):
-    """Crea notificaciones internas para el/los decano(s) de la facultad."""
-    for decano in decanos:
-        NotificacionInterna.objects.create(
-            usuario_destino=decano,
-            expediente=expediente,
-            titulo=f"Informe Legal Emitido - {expediente.numero_expediente}",
-            mensaje=(
-                f"Se ha emitido el Informe Legal de Aptitud (Providencia N° {numero_providencia}) "
-                f"para el expediente {expediente.numero_expediente}. "
-                f"El expediente ha cambiado al estado INFORME_EMITIDO y está listo para la "
-                f"Declaratoria de Aptitud por parte del Decanato."
-            ),
-        )
 
 
 def execute(usuario, expediente_id, dictamen: str = "APTO", fundamentacion: str = ""):
@@ -272,10 +242,18 @@ def execute(usuario, expediente_id, dictamen: str = "APTO", fundamentacion: str 
                 campos_adicionales=("numero_providencia",),
             )
 
-            # Notificar al Decano/a
-            decanos = _obtener_decanos_facultad(expediente.facultad_id)
-            if decanos.exists():
-                _crear_notificacion_decano(expediente, numero_providencia, decanos)
+            # La declaratoria queda pendiente para el Decanato.
+            sincronizar_tareas(expediente)
+            informar(
+                usuario=expediente.estudiante,
+                expediente=expediente,
+                titulo="Informe de aptitud favorable",
+                mensaje=(
+                    f"Se emitió la Providencia {numero_providencia} de "
+                    f"{expediente.numero_expediente}. Falta la declaratoria del "
+                    "Decanato."
+                ),
+            )
 
             return informe
     except Exception:

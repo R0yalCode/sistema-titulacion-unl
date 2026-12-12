@@ -300,7 +300,7 @@ class TestSubsanarRequisitoService:
             expediente=expediente_observada,
         ).first()
         assert notificacion is not None
-        assert "Subsanación recibida" in notificacion.titulo
+        assert "Corrección recibida" in notificacion.titulo
 
     def test_subsanar_exitoso_secretaria_carrera(self, secretaria_carrera, expediente_observada):
         """Secretaria de Carrera de la misma carrera puede subsanar."""

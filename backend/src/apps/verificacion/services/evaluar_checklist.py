@@ -24,7 +24,7 @@ from apps.peticiones.adapters.models import (
 )
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.services.transiciones import registrar_transicion
-from apps.notificaciones.adapters.models import NotificacionInterna
+from apps.notificaciones.services.tareas import sincronizar_tareas
 
 logger = logging.getLogger(__name__)
 
@@ -75,34 +75,6 @@ def _check_expediente_all_verified(expediente):
     ).exclude(estado_peticion=ESTADO_VERIFICADO).exists()
     
     return not peticiones_pendientes
-
-
-def _create_observacion_and_notify(expediente, peticion, registrada_por, motivo):
-    """Crea una observación accionable y notifica al estudiante."""
-    observacion = ObservacionAccionable.objects.create(
-        expediente=expediente,
-        peticion=peticion,
-        registrada_por=registrada_por,
-        motivo_observacion=motivo,
-        resuelta=False,
-    )
-    
-    # Notificar al estudiante
-    NotificacionInterna.objects.create(
-        usuario_destino=expediente.estudiante,
-        expediente=expediente,
-        peticion=peticion,
-        titulo=f"Observación en requisito: {peticion.requisito.nombre}",
-        mensaje=(
-            f"Se ha registrado una observación en el requisito "
-            f"'{peticion.requisito.nombre}' del expediente "
-            f"{expediente.numero_expediente}.\n\n"
-            f"Motivo: {motivo}\n\n"
-            f"Por favor, revise y subsane el documento."
-        ),
-    )
-    
-    return observacion
 
 
 def execute(usuario, checklist_verification_id, nuevo_estado, motivo_observacion=None):
@@ -251,14 +223,15 @@ def execute(usuario, checklist_verification_id, nuevo_estado, motivo_observacion
                 origen="evaluar_checklist",
             )
             
-            # Crear observación accionable
-            _create_observacion_and_notify(
+            ObservacionAccionable.objects.create(
                 expediente=expediente,
                 peticion=peticion,
                 registrada_por=usuario,
-                motivo=motivo_observacion,
+                motivo_observacion=motivo_observacion,
+                resuelta=False,
             )
-        
+
+        sincronizar_tareas(expediente)
         return checklist_verif
 
 

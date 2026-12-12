@@ -1542,6 +1542,18 @@ components:
       - codigo
       - id
       - nombre
+    CategoriaEnum:
+      enum:
+      - MENSAJE
+      - DOCUMENTO
+      - TAREA
+      - INFORMATIVA
+      type: string
+      description: |-
+        * `MENSAJE` - Mensaje
+        * `DOCUMENTO` - Documento pendiente
+        * `TAREA` - Tarea pendiente
+        * `INFORMATIVA` - Información
     ChecklistEvaluation:
       type: object
       description: Entrada para PUT /api/v1/checklist/{id}/ (T027).
@@ -2215,6 +2227,22 @@ components:
           type: string
           format: uuid
           readOnly: true
+        tipo:
+          allOf:
+          - $ref: '#/components/schemas/TipoEnum'
+          readOnly: true
+        categoria:
+          allOf:
+          - $ref: '#/components/schemas/CategoriaEnum'
+          readOnly: true
+        pendiente:
+          type: boolean
+          readOnly: true
+        atendida_en:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         expediente:
           type: string
           format: uuid
@@ -2245,14 +2273,18 @@ components:
           format: date-time
           readOnly: true
       required:
+      - atendida_en
+      - categoria
       - expediente
       - expediente_numero
       - fecha_creacion
       - id
       - leida
       - mensaje
+      - pendiente
       - peticion
       - peticion_requisito_nombre
+      - tipo
       - titulo
     NullEnum:
       enum:
@@ -2522,6 +2554,30 @@ components:
           format: binary
       required:
       - archivo
+    TipoEnum:
+      enum:
+      - MENSAJE_RECIBIDO
+      - DOCUMENTO_PENDIENTE
+      - DOCUMENTO_OBSERVADO
+      - SOLICITUD_EMISION
+      - ENVIAR_EXPEDIENTE
+      - INICIAR_VERIFICACION
+      - REVISAR_REQUISITOS
+      - EMITIR_INFORME
+      - DECLARAR_APTITUD
+      - INFORMATIVA
+      type: string
+      description: |-
+        * `MENSAJE_RECIBIDO` - Mensaje recibido
+        * `DOCUMENTO_PENDIENTE` - Documento por cargar
+        * `DOCUMENTO_OBSERVADO` - Documento por corregir
+        * `SOLICITUD_EMISION` - Solicitud por atender
+        * `ENVIAR_EXPEDIENTE` - Expediente por enviar
+        * `INICIAR_VERIFICACION` - Verificación por iniciar
+        * `REVISAR_REQUISITOS` - Documentos por revisar
+        * `EMITIR_INFORME` - Informe por emitir
+        * `DECLARAR_APTITUD` - Declaratoria por registrar
+        * `INFORMATIVA` - Información
   securitySchemes:
     jwtAuth:
       type: http

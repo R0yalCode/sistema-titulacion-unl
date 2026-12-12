@@ -404,7 +404,7 @@ class TestEmitirInformeService:
             expediente=expediente_listo_para_informe,
         ).first()
         assert notificacion is not None
-        assert "Informe Legal Emitido" in notificacion.titulo
+        assert notificacion.tipo == "DECLARAR_APTITUD" and notificacion.pendiente
         assert expediente_listo_para_informe.numero_expediente in notificacion.mensaje
 
     def test_falla_si_expediente_tiene_informe_ya_emitido(self, secretario_abogado, expediente_listo_para_informe):

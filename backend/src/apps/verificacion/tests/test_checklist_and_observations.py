@@ -495,7 +495,7 @@ class TestCicloCompletoObservarSubsanarVerificar:
             peticion=peticion,
         ).first()
         assert notif_obs is not None
-        assert "Observación" in notif_obs.titulo
+        assert notif_obs.tipo == "DOCUMENTO_OBSERVADO" and notif_obs.pendiente
 
         # Paso 2: Estudiante subsana
         verif = ChecklistVerification.objects.get(
@@ -532,12 +532,12 @@ class TestCicloCompletoObservarSubsanarVerificar:
         )
         assert result.estado_verificacion == "VERIFICADO"
 
-        # Verificar notificación de subsanación (a jurista/analista)
-        notif_sub = NotificacionInterna.objects.filter(
-            expediente=expediente_en_verificacion,
-        ).exclude(pk=notif_obs.pk).first()
-        assert notif_sub is not None
-        assert "Subsanación" in notif_sub.titulo
+        # El estudiante sabe que se recibió y su tarea queda atendida.
+        notif_obs.refresh_from_db()
+        assert notif_obs.atendida_en is not None
+        assert NotificacionInterna.objects.filter(
+            usuario_destino=estudiante, titulo__startswith="Corrección recibida"
+        ).exists()
 
     def test_multiples_ciclos_observar_subsanar_incrementan_version(
         self, estudiante, secretario_abogado, expediente_en_verificacion
@@ -615,7 +615,7 @@ class TestCicloCompletoObservarSubsanarVerificar:
             expediente=expediente_en_verificacion,
         ).first()
         assert notif_obs is not None
-        assert "Observación" in notif_obs.titulo
+        assert notif_obs.tipo == "DOCUMENTO_OBSERVADO" and notif_obs.pendiente
 
         # Subsanar
         verif = ChecklistVerification.objects.get(
@@ -630,11 +630,17 @@ class TestCicloCompletoObservarSubsanarVerificar:
             nombre_original="v2.pdf",
         )
 
-        notif_sub = NotificacionInterna.objects.filter(
-            expediente=expediente_en_verificacion,
-        ).exclude(pk=notif_obs.pk).first()
-        assert notif_sub is not None
-        assert "Subsanación" in notif_sub.titulo
+        # El estudiante sabe que se recibió y su tarea queda atendida.
+        notif_obs.refresh_from_db()
+        assert notif_obs.atendida_en is not None
+        assert NotificacionInterna.objects.filter(
+            usuario_destino=estudiante, titulo__startswith="Corrección recibida"
+        ).exists()
+        # Y la revisión vuelve al jurista (H-18), no al estudiante.
+        revision = NotificacionInterna.objects.get(
+            tipo="REVISAR_REQUISITOS", atendida_en__isnull=True
+        )
+        assert revision.usuario_destino == secretario_abogado
 
 
 class TestReanudacionPlazoLaborable:

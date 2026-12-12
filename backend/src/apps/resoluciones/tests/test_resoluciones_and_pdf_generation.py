@@ -356,7 +356,7 @@ class TestFlujoCompletoVerificarEmitirDeclarar:
             expediente=expediente_en_verificacion,
         ).first()
         assert notif_decano is not None
-        assert "Informe Legal Emitido" in notif_decano.titulo
+        assert notif_decano.tipo == "DECLARAR_APTITUD"
 
         # Verificar inmutabilidad: no se puede emitir segundo informe
         with pytest.raises(Exception) as exc_info:
@@ -451,7 +451,7 @@ class TestFlujoCompletoVerificarEmitirDeclarar:
             expediente=expediente_en_verificacion,
         ).first()
         assert notif_est is not None
-        assert "Declaratoria de Aptitud" in notif_est.titulo
+        assert "Declaratoria de aptitud" in notif_est.titulo
 
         # Autoridades con copia (Director Carrera, etc.) - el Decano emisor no recibe copia
         autoridades = NotificacionInterna.objects.filter(
@@ -460,7 +460,7 @@ class TestFlujoCompletoVerificarEmitirDeclarar:
         )
         assert autoridades.count() >= 1  # Al menos Director Carrera
         for notif in autoridades:
-            assert "Copia: Declaratoria" in notif.titulo
+            assert "Copia: declaratoria" in notif.titulo
 
     def test_generar_memorando_162_pdf(self, decano, expediente_listo_para_informe):
         """Verifica generación de PDF Memorando N° 162."""

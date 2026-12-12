@@ -7,7 +7,7 @@ la carrera o facultad del expediente (DEC-01; DEC-02, Opcion A).
 from django.db import transaction
 from django.utils import timezone
 
-from apps.notificaciones.adapters.models import NotificacionInterna
+from apps.notificaciones.services.tareas import informar, sincronizar_tareas
 from apps.peticiones.adapters.models import (
     ESTADO_PENDIENTE,
     ESTADO_SOLICITADO,
@@ -87,18 +87,23 @@ def execute(usuario, peticion_id):
         peticion.fecha_solicitud = timezone.now()
         peticion.save(update_fields=["estado_peticion", "fecha_solicitud", "fecha_actualizacion"])
 
-        NotificacionInterna.objects.create(
-            usuario_destino=obtener_usuario_emisor(peticion.dependencia_emisora, expediente),
-            expediente=expediente,
-            peticion=peticion,
-            titulo=f"Solicitud de emision: {peticion.requisito.nombre}",
-            mensaje=(
-                f"Se ha solicitado la emision del certificado "
-                f"'{peticion.requisito.nombre}' para el expediente "
-                f"{expediente.numero_expediente} del estudiante "
-                f"{expediente.estudiante.get_full_name() or expediente.estudiante.username}."
-            ),
-        )
+        # Sin responsable de trámite en el ámbito no hay solicitud (H-27).
+        responsable = obtener_usuario_emisor(peticion.dependencia_emisora, expediente)
+        sincronizar_tareas(expediente)
+        if peticion.dependencia_emisora != "SECRETARIA_CARRERA":
+            # Solo la Secretaría carga documentos en el MVP (DEC-02): para los
+            # demás responsables es un aviso, no una tarea.
+            informar(
+                usuario=responsable,
+                expediente=expediente,
+                peticion=peticion,
+                titulo=f"Documento solicitado: {peticion.requisito.nombre}",
+                mensaje=(
+                    f"{expediente.estudiante.get_full_name() or expediente.estudiante.username} "
+                    f"necesita este documento para {expediente.numero_expediente}. "
+                    "Lo cargará el estudiante cuando lo reciba."
+                ),
+            )
 
         return peticion
 

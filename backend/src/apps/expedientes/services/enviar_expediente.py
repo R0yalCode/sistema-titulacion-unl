@@ -23,6 +23,7 @@ from django.utils import timezone
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.domain.plazo_calculator import PlazoLaboralCalculator
 from apps.expedientes.services.transiciones import registrar_transicion
+from apps.notificaciones.services.tareas import sincronizar_tareas
 from apps.peticiones.adapters.models import PeticionDocumental
 
 DIAS_PLAZO_RRA = 8
@@ -125,6 +126,7 @@ def execute(expediente, ahora=None, *, actor):
                 "fecha_limite_atencion",
             ),
         )
+        sincronizar_tareas(cadena)
     return cadena
 
 

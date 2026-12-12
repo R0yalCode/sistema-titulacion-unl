@@ -158,8 +158,8 @@ class TestSolicitarEmision:
         assert notif.usuario_destino.role_assignments.filter(
             role__name="SECRETARIA_CARRERA"
         ).exists()
-        assert "Solicitud de emision" in notif.titulo
-        assert peticion.requisito.nombre in notif.mensaje
+        assert notif.tipo == "SOLICITUD_EMISION" and notif.pendiente
+        assert peticion.requisito.nombre in notif.titulo
 
     def test_solicitud_exitosa_secretaria_carrera(
         self, secretaria_carrera, peticion_pendiente

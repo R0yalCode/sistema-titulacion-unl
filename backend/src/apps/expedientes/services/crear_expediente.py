@@ -31,6 +31,7 @@ from apps.academico.services.perfil_academico import (
     get_academic_profile_service,
 )
 from apps.expedientes.adapters.models import ExpedienteTitulacion
+from apps.notificaciones.services.tareas import sincronizar_tareas
 from apps.peticiones.adapters.models import (
     ESTADO_PENDIENTE,
     FASE_1,
@@ -208,4 +209,5 @@ def registrar_expediente(
             for requisito in catalogo
         )
         expediente.refresh_from_db()
+        sincronizar_tareas(expediente)
         return expediente

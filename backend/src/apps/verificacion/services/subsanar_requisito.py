@@ -23,7 +23,7 @@ from apps.peticiones.adapters.models import (
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.domain.plazo_calculator import PlazoLaboralCalculator
 from apps.expedientes.services.transiciones import registrar_transicion
-from apps.notificaciones.adapters.models import NotificacionInterna
+from apps.notificaciones.services.tareas import informar, sincronizar_tareas
 from core.adapters.pdf_validation import validar_pdf_completo, PDFValidationError
 from core.adapters.local_storage import compensacion_de_archivos
 
@@ -252,18 +252,17 @@ def execute(usuario, checklist_verification_id, archivo, nombre_original):
         # Reanudar plazo y cambiar estados a EN_VERIFICACION / CARGADO
         _reanudar_plazo_y_cambiar_estados(expediente, peticion, usuario)
 
-        # Notificar al jurista/analista que hay una subsanación
-        NotificacionInterna.objects.create(
-            usuario_destino=expediente.estudiante,
+        # La revisión vuelve a quienes verifican; antes este aviso le llegaba al
+        # propio estudiante (H-18).
+        sincronizar_tareas(expediente)
+        informar(
+            usuario=expediente.estudiante,
             expediente=expediente,
             peticion=peticion,
-            titulo=f"Subsanación recibida: {peticion.requisito.nombre}",
+            titulo=f"Corrección recibida: {peticion.requisito.nombre}",
             mensaje=(
-                f"El estudiante ha subsanado la observación en el requisito "
-                f"'{peticion.requisito.nombre}' del expediente "
-                f"{expediente.numero_expediente}.\n\n"
-                f"El requisito ha pasado a estado CARGADO y el expediente a EN_VERIFICACION.\n\n"
-                f"Por favor, proceda a la verificación."
+                f"La versión {siguiente_version} está en {expediente.numero_expediente} "
+                "y volverá a revisarse."
             ),
         )
 

@@ -27,7 +27,7 @@ from django.db import transaction
 
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.services.transiciones import registrar_transicion
-from apps.notificaciones.adapters.models import NotificacionInterna
+from apps.notificaciones.services.tareas import informar, sincronizar_tareas
 from apps.peticiones.adapters.models import FASE_1, CatalogoDocumental
 from apps.verificacion.services.evaluar_checklist import (
     _get_or_create_checklist_verification,
@@ -125,8 +125,9 @@ def execute(expediente_id, *, actor):
             origen=ORIGEN,
         )
 
-        NotificacionInterna.objects.create(
-            usuario_destino=expediente.estudiante,
+        sincronizar_tareas(expediente)
+        informar(
+            usuario=expediente.estudiante,
             expediente=expediente,
             titulo="Verificación iniciada",
             mensaje=(
