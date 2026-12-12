@@ -166,8 +166,13 @@ Acumulado desde RG-001 en esta línea de trabajo: los cinco integrantes pasan de
 | C4 Frontend sin compatibilidad antigua | JuanCalopinoo | `0fc70e5` |
 | C5 Documentación de cierre | R0yalCode | commit de esta sección |
 | C6 Volumen de archivos | Dan1el17 | `1b995ce` |
+| C7 Versión mínima segura de Pillow | 7777-C | commit que añade esta fila |
 
-Acumulado: R0yalCode, JuanCalopinoo, JJOC3S y 7777-C, 9 commits; Dan1el17, 10. La diferencia se compensa en el próximo ciclo.
+Acumulado: R0yalCode, JuanCalopinoo y JJOC3S, 9 commits; Dan1el17 y 7777-C, 10.
+
+**C7:** el primer push a `develop` (`54fc622`) pasó CI, pero *Security Checks* falló porque `pillow>=11.0` admitía versiones vulnerables (61 avisos, todos de versiones anteriores a la 13.0.0, que es la instalada). Se fijó `>=13.0.0,<14.0`; `safety` queda en 0.
+
+ La diferencia se compensa en el próximo ciclo.
 
 - `develop` partía de `c56e0a8`, base exacta de la rama: integración con `--no-ff` y sin conflictos. Comprobación: `git fetch && git rev-list --left-right --count develop...origin/develop` (0 0) y `git branch -r --contains 1b995ce`.
 - `feat/perfil-avatar-tematico` se conserva como respaldo hasta que el responsable confirme.
