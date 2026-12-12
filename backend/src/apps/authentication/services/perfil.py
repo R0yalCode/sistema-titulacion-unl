@@ -12,12 +12,17 @@ from __future__ import annotations
 from django.db import transaction
 
 from apps.authentication.domain.accesorios_perfil import IDS_ACCESORIOS, SIN_ACCESORIO
+from apps.authentication.domain.banners_perfil import IDS_BANNERS, SIN_BANNER
 from apps.authentication.services.foto_perfil import validar_y_normalizar
 
 RUTA_FOTO = "/api/v1/auth/perfil/foto/"
 
 
 class AccesorioNoValido(ValueError):
+    pass
+
+
+class BannerNoValido(ValueError):
     pass
 
 
@@ -32,6 +37,7 @@ def datos_perfil(usuario) -> dict:
         "cedula": usuario.cedula,
         "roles": usuario.get_roles(),
         "accesorio": usuario.accesorio_perfil or None,
+        "banner": usuario.banner_perfil or None,
         "foto": (
             {
                 "version": usuario.foto_perfil_version,
@@ -43,12 +49,27 @@ def datos_perfil(usuario) -> dict:
     }
 
 
-def cambiar_accesorio(usuario, accesorio: str | None) -> None:
-    valor = accesorio or SIN_ACCESORIO
-    if valor != SIN_ACCESORIO and valor not in IDS_ACCESORIOS:
-        raise AccesorioNoValido(valor)
-    usuario.accesorio_perfil = valor
-    usuario.save(update_fields=["accesorio_perfil"])
+def personalizar(usuario, cambios: dict[str, str | None]) -> None:
+    """Aplica `accesorio` y/o `banner` (solo las claves presentes) a la vez.
+
+    Se valida todo antes de guardar: si un valor no es válido, no cambia
+    ninguno.
+    """
+    campos = []
+    if "accesorio" in cambios:
+        valor = cambios["accesorio"] or SIN_ACCESORIO
+        if valor != SIN_ACCESORIO and valor not in IDS_ACCESORIOS:
+            raise AccesorioNoValido(valor)
+        campos.append(("accesorio_perfil", valor))
+    if "banner" in cambios:
+        valor = cambios["banner"] or SIN_BANNER
+        if valor != SIN_BANNER and valor not in IDS_BANNERS:
+            raise BannerNoValido(valor)
+        campos.append(("banner_perfil", valor))
+    for campo, valor in campos:
+        setattr(usuario, campo, valor)
+    if campos:
+        usuario.save(update_fields=[campo for campo, _ in campos])
 
 
 def reemplazar_foto(

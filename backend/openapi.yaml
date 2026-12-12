@@ -330,7 +330,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedAccesorioRequest'
+              $ref: '#/components/schemas/PatchedPersonalizacionRequest'
       security:
       - jwtAuth: []
       - BearerAuth: []
@@ -1482,6 +1482,11 @@ components:
       - id
       - numero_expediente
       - numero_providencia
+    BannerEnum:
+      enum:
+      - graduacion
+      type: string
+      description: '* `graduacion` - Graduación'
     CargarDocumento:
       type: object
       description: Entrada multipart para POST /api/v1/peticiones/{id}/documento/
@@ -2320,10 +2325,14 @@ components:
           maxLength: 254
       required:
       - email
-    PatchedAccesorioRequest:
+    PatchedPersonalizacionRequest:
       type: object
       properties:
         accesorio:
+          type: string
+          nullable: true
+          maxLength: 32
+        banner:
           type: string
           nullable: true
           maxLength: 32
@@ -2358,6 +2367,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/AccesorioEnum'
           - $ref: '#/components/schemas/NullEnum'
+        banner:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/BannerEnum'
+          - $ref: '#/components/schemas/NullEnum'
         foto:
           allOf:
           - $ref: '#/components/schemas/FotoInfo'
@@ -2365,6 +2379,7 @@ components:
       required:
       - accesorio
       - apellidos
+      - banner
       - cedula
       - email
       - foto

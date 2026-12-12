@@ -1,7 +1,8 @@
 """API del perfil personalizable del usuario autenticado (P4).
 
 - GET   /api/v1/auth/perfil/        datos propios (solo lectura los institucionales)
-- PATCH /api/v1/auth/perfil/        {"accesorio": "<id>" | null}
+- PATCH /api/v1/auth/perfil/        {"accesorio": "<id>" | null, "banner": "<id>" | null}
+                                    (uno o ambos; lo omitido no cambia)
 - GET   /api/v1/auth/perfil/foto/   la fotografía propia (image/webp)
 - PUT   /api/v1/auth/perfil/foto/   multipart, campo "foto" (JPEG, PNG o WebP)
 - DELETE /api/v1/auth/perfil/foto/  quita la fotografía
@@ -21,6 +22,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from apps.authentication.domain.accesorios_perfil import ACCESORIOS_PERFIL
+from apps.authentication.domain.banners_perfil import BANNERS_PERFIL
 from apps.authentication.services import perfil
 from apps.authentication.services.foto_perfil import TAMANIO_MAXIMO, FotoPerfilInvalida
 from core.adapters.api_errors import ErrorDominioAPI
@@ -46,6 +48,11 @@ class AccesorioNoValidoAPI(ErrorDominioAPI):
     default_detail = "El accesorio seleccionado no existe."
 
 
+class BannerNoValidoAPI(ErrorDominioAPI):
+    default_code = "banner_no_valido"
+    default_detail = "El banner seleccionado no existe."
+
+
 class FotoInfoSerializer(serializers.Serializer):
     version = serializers.IntegerField()
     url = serializers.CharField()
@@ -60,11 +67,22 @@ class PerfilSerializer(serializers.Serializer):
     cedula = serializers.CharField(allow_null=True)
     roles = serializers.ListField(child=serializers.CharField())
     accesorio = serializers.ChoiceField(choices=ACCESORIOS_PERFIL, allow_null=True)
+    banner = serializers.ChoiceField(choices=BANNERS_PERFIL, allow_null=True)
     foto = FotoInfoSerializer(allow_null=True)
 
 
-class AccesorioSerializer(serializers.Serializer):
-    accesorio = serializers.CharField(allow_null=True, allow_blank=True, max_length=32)
+class PersonalizacionSerializer(serializers.Serializer):
+    accesorio = serializers.CharField(
+        allow_null=True, allow_blank=True, max_length=32, required=False
+    )
+    banner = serializers.CharField(
+        allow_null=True, allow_blank=True, max_length=32, required=False
+    )
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Indique el accesorio o el banner.")
+        return attrs
 
 
 class FotoSubidaSerializer(serializers.Serializer):
@@ -89,16 +107,16 @@ class PerfilView(_VistaPerfil):
     def get(self, request):
         return Response(perfil.datos_perfil(request.user))
 
-    @extend_schema(request=AccesorioSerializer, responses={200: PerfilSerializer})
+    @extend_schema(request=PersonalizacionSerializer, responses={200: PerfilSerializer})
     def patch(self, request):
-        entrada = AccesorioSerializer(data=request.data)
+        entrada = PersonalizacionSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         try:
-            perfil.cambiar_accesorio(
-                request.user, entrada.validated_data.get("accesorio")
-            )
+            perfil.personalizar(request.user, entrada.validated_data)
         except perfil.AccesorioNoValido as exc:
             raise AccesorioNoValidoAPI() from exc
+        except perfil.BannerNoValido as exc:
+            raise BannerNoValidoAPI() from exc
         return Response(perfil.datos_perfil(request.user))
 
 
