@@ -5,6 +5,7 @@ from collections import Counter
 
 import pytest
 from django.core.management import CommandError
+from rest_framework.test import APIClient
 
 from apps.academico.adapters.models import Carrera, PerfilSGASimulado
 from apps.academico.services.perfil_academico import get_academic_profile_service
@@ -19,37 +20,47 @@ from apps.peticiones.adapters.models import DocumentoEntregado
 pytestmark = pytest.mark.django_db
 
 ESTADO_POR_ESCENARIO = {
-    dataset.BORRADOR: E.ESTADO_BORRADOR,
     dataset.BORRADOR_CON_DOCUMENTOS: E.ESTADO_BORRADOR,
     dataset.ENVIADA: E.ESTADO_ENVIADA,
     dataset.EN_VERIFICACION: E.ESTADO_EN_VERIFICACION,
-    dataset.OBSERVADA: E.ESTADO_OBSERVADA,
-    dataset.SUBSANADA: E.ESTADO_EN_VERIFICACION,
     dataset.INFORME_EMITIDO: E.ESTADO_INFORME_EMITIDO,
     dataset.DECLARADA_APTA: E.ESTADO_DECLARADA_APTA,
 }
 
 
-def test_crea_10_cuentas_por_cada_rol_real(dataset_creado, clave_dataset):
+def _cuenta(rol, letra):
+    return next(u for p, u in usuarios_del_dataset(rol) if p.letra == letra)
+
+
+def _expediente(letra):
+    return E.objects.get(estudiante=_cuenta("ESTUDIANTE", letra))
+
+
+def _bandeja(rol, letra):
+    cliente = APIClient()
+    cliente.force_authenticate(_cuenta(rol, letra))
+    respuesta = cliente.get("/api/v1/expedientes/bandeja/")
+    assert respuesta.status_code == 200
+    return {fila["numero_expediente"] for fila in respuesta.json()["results"]}
+
+
+def test_tres_cuentas_principales_por_rol_y_cuatro_de_apoyo(
+    dataset_creado, clave_dataset
+):
     cuentas = usuarios_del_dataset()
-    assert len(cuentas) == 70
-    assert Counter(p.rol for p, _ in cuentas) == {rol: 10 for rol in dataset.ROLES}
+    assert len(cuentas) == 25
+    principales = Counter(p.rol for p, _ in cuentas if p.principal)
+    assert principales == {rol: 3 for rol in dataset.ROLES}
+    assert [p.letra for p, _ in cuentas if not p.principal] == ["D", "E", "F", "G"]
+    assert all(p.rol == "ESTUDIANTE" for p, _ in cuentas if not p.principal)
     for persona, user in cuentas:
         assert user.get_roles() == [persona.rol]
         assert user.is_active and not user.is_staff and not user.is_superuser
         assert user.check_password(clave_dataset)
         assert user.email == f"{user.username}@{dataset.DOMINIO_CORREO}"
         assert user.cedula.startswith("99") and len(user.cedula) == 10
-    assert len({u.email.lower() for _, u in cuentas}) == 70
-    assert len({u.cedula for _, u in cuentas}) == 70
-
-
-def test_identidades_claramente_ficticias(dataset_creado):
-    for persona, user in usuarios_del_dataset():
-        assert user.first_name == dataset.ETIQUETA_ROL[persona.rol]
-        assert user.last_name == f"Ficticio {persona.indice:02d}"
-        assert user.username.startswith("ds.")
-        assert user.email.endswith("@sgt-siaaf.example")
+        assert user.last_name == f"{persona.letra} de Prueba"
+    assert len({u.cedula for _, u in cuentas}) == 25
 
 
 def test_mfa_pendiente_sin_dispositivo(dataset_creado):
@@ -68,10 +79,8 @@ def test_asociaciones_organizacionales(dataset_creado):
             assert user.carrera_id is None and user.facultad_id is not None
         else:  # ADMINISTRADOR
             assert user.carrera_id is None and user.facultad_id is None
-    estudiantes = usuarios_del_dataset("ESTUDIANTE")
-    assert len({u.carrera_id for _, u in estudiantes}) >= 4
     for rol in dataset.AMBITO_CARRERA:
-        assert len({u.carrera_id for _, u in usuarios_del_dataset(rol)}) == 5
+        assert len({u.carrera_id for _, u in usuarios_del_dataset(rol)}) == 3
 
 
 def test_catalogo_simulado_y_carrera_determina_facultad(dataset_creado):
@@ -103,32 +112,59 @@ def test_escenarios_construidos_con_servicios(dataset_creado):
         expediente = expedientes.get()
         assert expediente.estado == ESTADO_POR_ESCENARIO[persona.escenario]
         assert str(expediente.facultad_id) == str(user.facultad_id)
-        historial = list(
-            expediente.historial_estado.order_by("fecha_cambio").values_list(
-                "estado_nuevo", flat=True
+        documentos = DocumentoEntregado.objects.filter(peticion__expediente=expediente)
+        borrador = persona.escenario == dataset.BORRADOR_CON_DOCUMENTOS
+        assert documentos.count() == (3 if borrador else 5)
+
+
+def test_estudiante_b_a_medias_y_c_completo(dataset_creado):
+    def estados(letra):
+        return Counter(
+            _expediente(letra).peticiones_documentales.values_list(
+                "estado_peticion", flat=True
             )
         )
-        if persona.escenario == dataset.SUBSANADA:
-            assert historial[-2:] == [E.ESTADO_OBSERVADA, E.ESTADO_EN_VERIFICACION]
-            assert DocumentoEntregado.objects.filter(
-                peticion__expediente=expediente, version=2, es_vigente=True
-            ).exists()
-        if persona.escenario == dataset.DECLARADA_APTA:
-            assert historial[-1] == E.ESTADO_DECLARADA_APTA
-        if persona.escenario == dataset.BORRADOR_CON_DOCUMENTOS:
-            assert (
-                DocumentoEntregado.objects.filter(
-                    peticion__expediente=expediente
-                ).count()
-                == 2
-            )
-    # Las notificaciones las generan los propios servicios.
-    observada = next(
-        u
-        for p, u in usuarios_del_dataset("ESTUDIANTE")
-        if p.escenario == dataset.OBSERVADA
+
+    assert estados("B") == {"CARGADO": 3, "SOLICITADO": 2}
+    assert estados("C") == {"VERIFICADO": 5}
+    assert estados("E") == {"VERIFICADO": 3, "CARGADO": 2}
+    for letra in ("C", "G"):
+        expediente = _expediente(letra)
+        assert expediente.informe_aptitud.dictamen == "APTO"
+        assert expediente.declaratoria_aptitud.decano.get_roles() == ["DECANO"]
+
+
+def test_cada_rol_con_bandeja_tiene_su_escenario(dataset_creado):
+    numeros = {x: _expediente(x).numero_expediente for x in "BCDEFG"}
+    for rol in ("SECRETARIO_ABOGADO", "ANALISTA_APOYO"):
+        assert _bandeja(rol, "B") == {numeros["D"], numeros["E"]}
+    assert _bandeja("DECANO", "B") == {numeros["F"]}
+    # A no tiene trabajo; el de C ya está terminado.
+    for rol in ("SECRETARIO_ABOGADO", "ANALISTA_APOYO", "DECANO"):
+        assert _bandeja(rol, "A") == _bandeja(rol, "C") == set()
+    evaluadores = {
+        item.evaluado_por.get_roles()[0]
+        for item in _expediente("C").checklist_verificaciones.all()
+    }
+    assert evaluadores == {"SECRETARIO_ABOGADO", "ANALISTA_APOYO"}
+
+
+def test_personal_de_carrera_recibe_solicitudes_segun_su_escenario(dataset_creado):
+    for rol in dataset.AMBITO_CARRERA:
+        avisos = {
+            letra: NotificacionInterna.objects.filter(
+                usuario_destino=_cuenta(rol, letra)
+            ).count()
+            for letra in "ABC"
+        }
+        assert avisos["A"] == 0 < avisos["C"] < avisos["B"]
+    pendientes = _expediente("B").peticiones_documentales.filter(
+        estado_peticion="SOLICITADO"
     )
-    assert NotificacionInterna.objects.filter(usuario_destino=observada).exists()
+    assert set(pendientes.values_list("dependencia_emisora", flat=True)) == {
+        "SECRETARIA_CARRERA",
+        "DIRECTOR_CARRERA",
+    }
 
 
 def test_salida_sin_contrasena_ni_cedulas(dataset_creado, clave_dataset):
@@ -136,8 +172,8 @@ def test_salida_sin_contrasena_ni_cedulas(dataset_creado, clave_dataset):
     assert not re.search(r"99\d{8}", dataset_creado)
     listado = ejecutar_seed("--listar")
     assert clave_dataset not in listado
-    assert "ds.estudiante.01@sgt-siaaf.example" in listado
-    assert len(listado.strip().splitlines()) == 70
+    assert "estudiante.a@sgt-siaaf.example" in listado
+    assert len(listado.strip().splitlines()) == 25
 
 
 def test_idempotente_no_modifica_ni_regenera(dataset_creado, monkeypatch):
@@ -180,8 +216,8 @@ def test_idempotente_no_modifica_ni_regenera(dataset_creado, monkeypatch):
 
 def test_no_toca_cuentas_existentes_y_evita_colisiones(roles, clave_dataset):
     existente = User.objects.create_user(
-        username="ds.estudiante.01",
-        email=f"ds.estudiante.01@{dataset.DOMINIO_CORREO}",
+        username="estudiante.a",
+        email=f"estudiante.a@{dataset.DOMINIO_CORREO}",
         password="otra-clave-propia-123",
         cedula="9900000001",
     )
@@ -197,7 +233,7 @@ def test_no_toca_cuentas_existentes_y_evita_colisiones(roles, clave_dataset):
     persona, nuevo = usuarios_del_dataset("ESTUDIANTE")[0]
     assert nuevo.pk != existente.pk
     assert nuevo.email != existente.email
-    assert nuevo.email.startswith("ds.estudiante.01")
+    assert nuevo.email.startswith("estudiante.a")
     assert nuevo.cedula != "9900000001"
     assert not RegistroDatasetSintetico.objects.filter(
         objeto_id=str(existente.pk)

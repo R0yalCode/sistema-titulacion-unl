@@ -1,18 +1,16 @@
-"""Dataset local de pruebas de SGT-SIAAF (lote `sgt-siaaf-v1`).
+"""Dataset institucional de pruebas de SGT-SIAAF (lote `sgt-siaaf-v2`).
 
 Crea, de forma idempotente:
 
-1. El catálogo académico SIMULADO ampliado (2 facultades y 5 carreras activas,
+1. El catálogo académico SIMULADO que necesita (3 facultades y 3 carreras,
    códigos `MOCK-…`, `es_simulada=True`).
-2. 10 cuentas por cada uno de los 7 roles del MVP (70), con identidades
-   claramente ficticias y correos del dominio reservado `sgt-siaaf.example`,
-   rol, ámbito (carrera o facultad, según el rol), cuenta activa y **sin MFA**.
-   Para iniciar sesión en la interfaz, que solo admite el dominio institucional,
-   use `--correo-institucional` en una base local.
-3. El perfil MockSGA de los 10 estudiantes.
-4. Expedientes en distintos estados, construidos solo con los servicios de
-   negocio (creación, carga de documentos, envío, verificación, observación,
-   subsanación, informe y declaratoria), con sus documentos y notificaciones.
+2. 25 cuentas ficticias: 3 por cada uno de los 7 roles (A sin actividad, B a
+   medias, C completo) y 4 estudiantes de apoyo (D–G). Todas activas y **sin
+   MFA**. Para ingresar por la interfaz, que solo admite el dominio
+   institucional, use `--correo-institucional` en una base local.
+3. El perfil MockSGA de los 7 estudiantes.
+4. Un expediente por etapa del trámite, construido solo con los servicios de
+   negocio, con documentos PDF completos (`documentos.py`) y sus notificaciones.
 
 Garantías:
 
@@ -32,14 +30,17 @@ Garantías:
   la interfaz no muestra esa marca.
 """
 
-import io
 import os
+import tempfile
+from datetime import timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.academico.adapters.management.commands.seed_mock_sga import uuid_mock
 from apps.academico.adapters.models import (
@@ -50,7 +51,7 @@ from apps.academico.adapters.models import (
 )
 from apps.academico.services.auditoria import registrar_cambio
 from apps.authentication.adapters.models import Role, User, UserRole
-from apps.entorno_pruebas import dataset
+from apps.entorno_pruebas import dataset, documentos
 from apps.entorno_pruebas.adapters.models import RegistroDatasetSintetico
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from core.adapters.entorno_demo import exigir_entorno_de_demostracion
@@ -88,30 +89,10 @@ def verificar_entorno():
         )
 
 
-def pdf_ficticio(titulo: str) -> io.BytesIO:
-    """PDF mínimo con contenido claramente ficticio y sin datos personales."""
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfgen import canvas
-
-    buffer = io.BytesIO()
-    lienzo = canvas.Canvas(buffer, pagesize=A4)
-    lienzo.setTitle(titulo)
-    lienzo.drawString(72, 770, titulo)
-    lienzo.drawString(
-        72, 750, "Documento ficticio del entorno local de pruebas de SGT-SIAAF."
-    )
-    lienzo.drawString(72, 735, "No contiene datos personales ni tiene validez oficial.")
-    lienzo.showPage()
-    lienzo.save()
-    buffer.seek(0)
-    buffer.name = f"{titulo.lower().replace(' ', '-')}.pdf"
-    return buffer
-
-
 class Command(BaseCommand):
     help = (
-        "Crea el dataset local de pruebas (70 cuentas, perfiles MockSGA y "
-        "expedientes en distintos estados). Idempotente; solo desarrollo."
+        "Crea el dataset institucional de pruebas (25 cuentas, perfiles MockSGA "
+        "y un expediente por etapa). Idempotente; solo desarrollo."
     )
 
     def add_arguments(self, parser):
@@ -317,16 +298,33 @@ class Command(BaseCommand):
                 return user
         raise CommandError(f"No hay una cuenta {rol} del dataset para el escenario.")
 
-    def _cargar_documentos(self, expediente, estudiante, secretaria, cantidad=None):
+    def _titular(self, persona, carreras):
+        user = self._usuario_de(persona)
+        carrera = carreras[persona.carrera]
+        return documentos.Titular(
+            nombre=user.get_full_name(),
+            cedula=user.cedula,
+            carrera=carrera.codigo,
+            carrera_nombre=carrera.nombre,
+            facultad_nombre=carrera.facultad.nombre,
+            numero=persona.numero,
+            # Emitidos unos días antes de presentarlos.
+            fecha=timezone.localdate() - timedelta(days=5),
+        )
+
+    def _cargar_documentos(
+        self, expediente, estudiante, secretaria, titular, pendientes=()
+    ):
+        """Solicita los cinco requisitos y carga todos menos los `pendientes`."""
         from apps.peticiones.services import cargar_documento, solicitar_emision
 
-        peticiones = list(
-            expediente.peticiones_documentales.select_related("requisito").order_by(
-                "requisito__codigo_requisito"
-            )
-        )
-        for peticion in peticiones[:cantidad]:
+        for peticion in expediente.peticiones_documentales.select_related(
+            "requisito"
+        ).order_by("requisito__codigo_requisito"):
             solicitar_emision.execute(estudiante, peticion.id)
+            codigo = peticion.requisito.codigo_requisito
+            if codigo in pendientes:
+                continue
             # La Secretaría de Carrera carga lo que le corresponde emitir; el
             # resto lo carga el propio estudiante (reglas de cargar_documento).
             autor = (
@@ -334,8 +332,40 @@ class Command(BaseCommand):
                 if peticion.dependencia_emisora == "SECRETARIA_CARRERA"
                 else estudiante
             )
-            archivo = pdf_ficticio(f"Requisito {peticion.requisito.codigo_requisito}")
+            archivo = documentos.generar(codigo, titular)
             cargar_documento.execute(autor, peticion.id, archivo, archivo.name)
+
+    def _declarar(self, expediente, decano, titular):
+        from apps.resoluciones.adapters.pdf_generator import generar_memorando_162
+        from apps.resoluciones.services import declarar_aptitud
+        from core.adapters.pdf_institucional import LEYENDA_PRUEBA
+
+        # El memorando firmado lo aporta el Decanato: se prepara con la
+        # plantilla del sistema, en una carpeta temporal.
+        numero = f"MEM-162-{timezone.localdate().year}-{titular.numero:04d}"
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = generar_memorando_162(
+                expediente={
+                    "numero_expediente": expediente.numero_expediente,
+                    "estudiante_nombre": titular.nombre,
+                    "estudiante_cedula": titular.cedula,
+                    "carrera_nombre": titular.carrera_nombre,
+                    "facultad_nombre": titular.facultad_nombre,
+                },
+                decano={"nombre_completo": decano.get_full_name(), "ci": decano.cedula},
+                informe_providencia=expediente.informe_aptitud.numero_providencia,
+                output_dir=carpeta,
+                numero_memorando=numero,
+                es_borrador=False,
+                leyenda=LEYENDA_PRUEBA,
+            )
+            with Path(ruta).open("rb") as archivo:
+                declarar_aptitud(
+                    usuario=decano,
+                    expediente_id=expediente.id,
+                    archivo_memorando=archivo,
+                    numero_memorando=numero,
+                )
 
     def _escenario(self, persona, carreras):
         from apps.expedientes.services import (
@@ -344,37 +374,32 @@ class Command(BaseCommand):
             iniciar_verificacion,
         )
 
-        # En este paquete, `emitir_informe` y `declarar_aptitud` son las
-        # funciones `execute` de sus módulos.
-        from apps.resoluciones.services import declarar_aptitud, emitir_informe
-        from apps.verificacion.services import (
-            evaluar_checklist,
-            registrar_observacion,
-            subsanar_requisito,
-        )
+        # En este paquete, `emitir_informe` es la función `execute` del módulo.
+        from apps.resoluciones.services import emitir_informe
+        from apps.verificacion.services import evaluar_checklist
 
         estudiante = self._usuario_de(persona)
+        titular = self._titular(persona, carreras)
         facultad = dataset.FACULTAD_DE[persona.carrera]
         secretaria = self._actor("SECRETARIA_CARRERA", carrera=persona.carrera)
         abogado = self._actor("SECRETARIO_ABOGADO", facultad=facultad)
+        analista = self._actor("ANALISTA_APOYO", facultad=facultad)
         decano = self._actor("DECANO", facultad=facultad)
         escenario = persona.escenario
-        orden = [
-            dataset.BORRADOR,
-            dataset.ENVIADA,
-            dataset.EN_VERIFICACION,
-            dataset.OBSERVADA,
-            dataset.SUBSANADA,
-        ]
 
         expediente = crear_expediente.execute(estudiante)
-        if escenario == dataset.BORRADOR:
-            return expediente
         if escenario == dataset.BORRADOR_CON_DOCUMENTOS:
-            self._cargar_documentos(expediente, estudiante, secretaria, cantidad=2)
+            # 3 de 5: faltan el de idioma (Secretaría) y el del Director.
+            self._cargar_documentos(
+                expediente,
+                estudiante,
+                secretaria,
+                titular,
+                pendientes=("ART235-03-IDIOMA-B1", "ART235-04-DIRECTOR-TRABAJO"),
+            )
             return expediente
 
-        self._cargar_documentos(expediente, estudiante, secretaria)
+        self._cargar_documentos(expediente, estudiante, secretaria, titular)
         expediente = enviar_expediente.execute(expediente, actor=estudiante)
         if escenario == dataset.ENVIADA:
             return expediente
@@ -383,54 +408,24 @@ class Command(BaseCommand):
         checklist = list(
             expediente.checklist_verificaciones.order_by("requisito__codigo_requisito")
         )
-        evaluar_checklist.execute(abogado, checklist[0].id, "VERIFICADO")
+        if escenario == dataset.EN_VERIFICACION:
+            # 3 de 5 verificados; el Abogado y el Analista siguen con el resto.
+            checklist = checklist[:3]
+        for posicion, item in enumerate(checklist):
+            evaluador = abogado if posicion % 2 == 0 else analista
+            evaluar_checklist.execute(evaluador, item.id, "VERIFICADO")
         if escenario == dataset.EN_VERIFICACION:
             return expediente
 
-        if escenario in orden[3:]:
-            observado = checklist[1]
-            peticion = expediente.peticiones_documentales.get(
-                requisito=observado.requisito
-            )
-            registrar_observacion.execute(
-                usuario=abogado,
-                expediente_id=expediente.id,
-                peticion_id=peticion.id,
-                motivo_observacion=(
-                    "El certificado no muestra la fecha de emisión. Cargue una "
-                    "versión que la incluya."
-                ),
-            )
-            if escenario == dataset.OBSERVADA:
-                return expediente
-            archivo = pdf_ficticio(
-                f"Requisito {observado.requisito.codigo_requisito} v2"
-            )
-            subsanar_requisito.execute(
-                usuario=estudiante,
-                checklist_verification_id=observado.id,
-                archivo=archivo,
-                nombre_original=archivo.name,
-            )
-            return expediente
-
-        for item in expediente.checklist_verificaciones.exclude(
-            estado_verificacion="VERIFICADO"
-        ):
-            evaluar_checklist.execute(abogado, item.id, "VERIFICADO")
         emitir_informe(
             usuario=abogado,
             expediente_id=expediente.id,
             dictamen="APTO",
             fundamentacion="Requisitos del Art. 235 verificados.",
         )
-        if escenario == dataset.INFORME_EMITIDO:
-            return expediente
-        declarar_aptitud(
-            usuario=decano,
-            expediente_id=expediente.id,
-            archivo_memorando=pdf_ficticio("Memorando de declaratoria"),
-        )
+        expediente.refresh_from_db()
+        if escenario == dataset.DECLARADA_APTA:
+            self._declarar(expediente, decano, titular)
         return expediente
 
     def _escenarios(self, carreras):
@@ -481,10 +476,11 @@ class Command(BaseCommand):
             ambito = nombres_carrera.get(persona.carrera) or nombres_facultad.get(
                 persona.facultad, "—"
             )
-            escenario = persona.escenario or ""
+            tipo = "principal" if persona.principal else "apoyo"
             self.stdout.write(
-                f"{persona.rol:<24} {user.get_full_name():<36} {user.email:<40} "
-                f"{ambito} {escenario}".rstrip()
+                f"{persona.rol:<19} {persona.letra} {tipo:<9} "
+                f"{user.get_full_name():<30} {user.email:<42} {ambito} | "
+                f"{persona.descripcion}"
             )
 
     def _resumen(self, creadas, reutilizadas, perfiles, escenarios):
@@ -554,7 +550,9 @@ class Command(BaseCommand):
             facultades, carreras = self._catalogo()
             if clave is None:
                 creadas = {rol: 0 for rol in dataset.ROLES}
-                reutilizadas = {rol: dataset.CUENTAS_POR_ROL for rol in dataset.ROLES}
+                reutilizadas = {rol: 0 for rol in dataset.ROLES}
+                for persona in dataset.personas():
+                    reutilizadas[persona.rol] += 1
             else:
                 creadas, reutilizadas = self._cuentas(facultades, carreras, clave)
             perfiles = self._perfiles(carreras)

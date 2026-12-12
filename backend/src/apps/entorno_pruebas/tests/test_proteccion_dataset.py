@@ -59,7 +59,7 @@ def test_carga_en_una_base_de_desarrollo(monkeypatch, roles):
     total = User.objects.count()
     _ejecutar()
 
-    assert total == 70
+    assert total == 25
     assert User.objects.count() == total
 
 
@@ -76,7 +76,5 @@ def test_correo_institucional_es_opcional_y_local(monkeypatch, roles, settings):
     )
 
     correos = list(User.objects.values_list("email", flat=True))
-    assert len(correos) == 70
-    assert all(
-        c.startswith("sgtdemo.ds.") and c.endswith("@unl.edu.ec") for c in correos
-    )
+    assert len(correos) == 25
+    assert all(c.startswith("sgtdemo.") and c.endswith("@unl.edu.ec") for c in correos)
