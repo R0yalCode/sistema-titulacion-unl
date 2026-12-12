@@ -122,7 +122,7 @@ def test_sin_sesion_401_y_sin_rol_403():
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("accesorio", sorted(IDS_ACCESORIOS))
-def test_guarda_cada_uno_de_los_diez_accesorios(accesorio):
+def test_guarda_los_accesorios_del_catalogo(accesorio):
     usuario = _usuario("acc")
 
     respuesta = _cliente(usuario).patch(URL, {"accesorio": accesorio}, format="json")
@@ -134,19 +134,18 @@ def test_guarda_cada_uno_de_los_diez_accesorios(accesorio):
 
 
 @pytest.mark.django_db
-def test_catalogo_tiene_exactamente_diez_accesorios():
-    assert len(IDS_ACCESORIOS) == 10
+def test_el_catalogo_solo_ofrece_graduacion():
+    assert IDS_ACCESORIOS == {"graduacion"}
 
 
 @pytest.mark.django_db
 def test_cambiar_y_quitar_accesorio_persiste_entre_sesiones():
     usuario = _usuario("persist")
-    _cliente(usuario).patch(URL, {"accesorio": "corona"}, format="json")
-    _cliente(usuario).patch(URL, {"accesorio": "navidad"}, format="json")
+    _cliente(usuario).patch(URL, {"accesorio": "graduacion"}, format="json")
 
     # Una sesión nueva (otro cliente) ve la última selección guardada.
     otra_sesion = _cliente(User.objects.get(pk=usuario.pk))
-    assert otra_sesion.get(URL).json()["accesorio"] == "navidad"
+    assert otra_sesion.get(URL).json()["accesorio"] == "graduacion"
 
     assert (
         otra_sesion.patch(URL, {"accesorio": None}, format="json").json()["accesorio"]
@@ -160,14 +159,14 @@ def test_cambiar_y_quitar_accesorio_persiste_entre_sesiones():
 @pytest.mark.django_db
 def test_accesorio_inexistente_400_y_no_cambia_nada():
     usuario = _usuario("malo")
-    _cliente(usuario).patch(URL, {"accesorio": "corona"}, format="json")
+    _cliente(usuario).patch(URL, {"accesorio": "graduacion"}, format="json")
 
     respuesta = _cliente(usuario).patch(URL, {"accesorio": "<script>"}, format="json")
 
     assert respuesta.status_code == 400
     assert respuesta.json()["code"] == "accesorio_no_valido"
     usuario.refresh_from_db()
-    assert usuario.accesorio_perfil == "corona"
+    assert usuario.accesorio_perfil == "graduacion"
 
 
 @pytest.mark.django_db
@@ -177,7 +176,7 @@ def test_los_datos_institucionales_no_son_editables():
     _cliente(usuario).patch(
         URL,
         {
-            "accesorio": "corona",
+            "accesorio": "graduacion",
             "email": "otro@unl.edu.ec",
             "cedula": "9999999999",
             "roles": ["ADMINISTRADOR"],

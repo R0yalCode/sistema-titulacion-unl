@@ -13,7 +13,7 @@ operaciones mutantes compartida (VULN-001).
 """
 
 from django.http import FileResponse
-from drf_spectacular.utils import OpenApiTypes, extend_schema
+from drf_spectacular.utils import OpenApiTypes, extend_schema, extend_schema_field
 from rest_framework import serializers, status
 from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
@@ -71,11 +71,29 @@ class PerfilSerializer(serializers.Serializer):
     foto = FotoInfoSerializer(allow_null=True)
 
 
+# Entradas de texto cuyo esquema publica solo los valores permitidos. La
+# validación la hace el servicio, que responde con un `code` estable.
+@extend_schema_field(
+    serializers.ChoiceField(
+        choices=ACCESORIOS_PERFIL, allow_null=True, allow_blank=True
+    )
+)
+class CampoAccesorio(serializers.CharField):
+    pass
+
+
+@extend_schema_field(
+    serializers.ChoiceField(choices=BANNERS_PERFIL, allow_null=True, allow_blank=True)
+)
+class CampoBanner(serializers.CharField):
+    pass
+
+
 class PersonalizacionSerializer(serializers.Serializer):
-    accesorio = serializers.CharField(
+    accesorio = CampoAccesorio(
         allow_null=True, allow_blank=True, max_length=32, required=False
     )
-    banner = serializers.CharField(
+    banner = CampoBanner(
         allow_null=True, allow_blank=True, max_length=32, required=False
     )
 

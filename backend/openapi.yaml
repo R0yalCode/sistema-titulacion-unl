@@ -1369,27 +1369,8 @@ components:
     AccesorioEnum:
       enum:
       - graduacion
-      - navidad
-      - halloween
-      - cupido
-      - cumpleanos
-      - anio_nuevo
-      - corona
-      - academico
-      - san_patricio
-      - divertido
       type: string
-      description: |-
-        * `graduacion` - Graduación
-        * `navidad` - Navidad
-        * `halloween` - Halloween
-        * `cupido` - Cupido
-        * `cumpleanos` - Cumpleaños
-        * `anio_nuevo` - Año nuevo
-        * `corona` - Corona
-        * `academico` - Académico
-        * `san_patricio` - San Patricio
-        * `divertido` - Divertido
+      description: '* `graduacion` - Graduación'
     AuthResult:
       type: object
       description: |-
@@ -1487,6 +1468,9 @@ components:
       - graduacion
       type: string
       description: '* `graduacion` - Graduación'
+    BlankEnum:
+      enum:
+      - ''
     CargarDocumento:
       type: object
       description: Entrada multipart para POST /api/v1/peticiones/{id}/documento/
@@ -2329,13 +2313,19 @@ components:
       type: object
       properties:
         accesorio:
-          type: string
           nullable: true
           maxLength: 32
+          oneOf:
+          - $ref: '#/components/schemas/AccesorioEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
         banner:
-          type: string
           nullable: true
           maxLength: 32
+          oneOf:
+          - $ref: '#/components/schemas/BannerEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
     Perfil:
       type: object
       properties:
