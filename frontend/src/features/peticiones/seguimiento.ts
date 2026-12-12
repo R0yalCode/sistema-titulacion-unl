@@ -1,15 +1,13 @@
-import type { PeticionInicializada } from '@/api/endpoints/expedientes'
-
 /**
  * V-06 (FE-T601): no existe `GET /api/v1/peticiones/{id}/` (BE-02, verificado
  * 2026-11-12: `PeticionDocumentalViewSet` existe en `views.py` pero no está
  * registrado en `config/urls.py`). La petición se resuelve desde las
  * peticiones anidadas en `GET /api/v1/expedientes/{id}/`.
  */
-export function buscarPeticion(
-  peticiones: PeticionInicializada[],
+export function buscarPeticion<T extends { id: string }>(
+  peticiones: T[],
   peticionId: string | undefined,
-): PeticionInicializada | undefined {
+): T | undefined {
   if (!peticionId) {
     return undefined
   }
@@ -23,7 +21,7 @@ const DESCRIPCION_ESTADO: Record<string, string> = {
   LEGALIZADO: 'El documento de este requisito consta como legalizado.',
   VERIFICADO: 'El documento de este requisito consta como verificado.',
   OBSERVADO:
-    'La petición fue observada. El motivo de la observación no se muestra aquí porque la API no lo incluye en esta respuesta (BE-07).',
+    'El documento fue observado y espera una corrección.',
 }
 
 /**

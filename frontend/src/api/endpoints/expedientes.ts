@@ -45,6 +45,32 @@ export type PeticionInicializada = {
   dependencia_emisora: string
 }
 
+/** Versión vigente del documento de una petición. */
+export type DocumentoVigente = {
+  version: number
+  nombre_original: string
+  fecha_carga: string
+  subido_por: string
+}
+
+/** Observación sin resolver; `checklist_id` es lo que pide la subsanación. */
+export type ObservacionPendiente = {
+  motivo: string
+  fecha: string
+  checklist_id: string | null
+}
+
+export type PeticionDetalle = PeticionInicializada & {
+  documento: DocumentoVigente | null
+  observacion: ObservacionPendiente | null
+}
+
+export type Resolucion = {
+  tipo: 'informe' | 'memorando'
+  numero: string
+  fecha: string
+}
+
 export type ExpedienteBorrador = {
   id: string
   numero_expediente: string
@@ -138,14 +164,23 @@ export type ExpedienteDetalle = {
   numero_providencia: string | null
   fecha_limite_atencion: string | null
   dias_laborables_acumulados: number
-  peticiones: PeticionInicializada[]
+  estudiante: { id: string; nombre: string; cedula: string | null; email: string }
+  carrera_nombre: string | null
+  facultad_nombre: string | null
+  peticiones: PeticionDetalle[]
+  /** Resoluciones emitidas que el usuario puede leer. */
+  resoluciones: Resolucion[]
 }
 
 export function getExpedienteDetalle(id: string): Promise<ExpedienteDetalle> {
   return request<ExpedienteDetalle>(`/api/v1/expedientes/${id}/`)
 }
 
-export type ExpedienteEnviado = ExpedienteDetalle
+/** Salida del envío: el expediente sin los datos añadidos del detalle. */
+export type ExpedienteEnviado = Omit<
+  ExpedienteDetalle,
+  'estudiante' | 'carrera_nombre' | 'facultad_nombre' | 'facultad_id' | 'peticiones' | 'resoluciones'
+> & { peticiones: PeticionInicializada[] }
 
 /**
  * `POST /api/v1/expedientes/{id}/enviar/` (verificado contra

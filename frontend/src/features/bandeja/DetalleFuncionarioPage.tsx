@@ -157,7 +157,13 @@ export default function DetalleFuncionarioPage() {
       {accionError && <Alert variant="danger">{accionError}</Alert>}
 
       {/* Siempre montada: tras la declaratoria el estado pasa a final y el resultado debe seguir visible. */}
-      <ResolucionesSection checklistQuery={checklistQuery} estado={expediente.estado} expedienteId={id} roles={roles} />
+      <ResolucionesSection
+        checklistQuery={checklistQuery}
+        estado={expediente.estado}
+        expedienteId={id}
+        resoluciones={expediente.resoluciones}
+        roles={roles}
+      />
 
       <Card icon={<DocumentIcon />} title="Peticiones documentales">
         <PeticionesSection numeroExpediente={expediente.numero_expediente} peticiones={expediente.peticiones} roles={roles} />
@@ -166,6 +172,7 @@ export default function DetalleFuncionarioPage() {
       <Card icon={<ClipboardCheckIcon />} title="Checklist de verificación">
         <ChecklistSection
           esPropietario={false}
+          peticiones={expediente.peticiones}
           estadoExpediente={expediente.estado}
           expedienteId={id}
           query={checklistQuery}

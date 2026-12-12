@@ -84,14 +84,22 @@ describe('SeguimientoPeticionPage (V-06)', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('FE-T602: avisa de la falta de historial (BE-02) y no muestra hitos ni estados inventados', async () => {
-    servirDetalle(EXPEDIENTE_BORRADOR)
-    renderAs(['ESTUDIANTE'], EXPEDIENTE_BORRADOR.id, PENDIENTE.id)
+  it('FE-T602: muestra la versión vigente y no inventa hitos ni estados', async () => {
+    servirDetalle(fixtureExpedienteDetalle)
+    renderAs(['ESTUDIANTE'], fixtureExpedienteDetalle.id, CARGADA.id)
 
-    expect(await screen.findByText('Historial no disponible')).toBeInTheDocument()
-    expect(screen.getByText(/dependencia BE-02/)).toBeInTheDocument()
+    expect(await screen.findByText('documento.pdf')).toBeInTheDocument()
+    expect(screen.getByText(/Versión 1 · cargada por Estudiante De Prueba/)).toBeInTheDocument()
     expect(screen.queryByText(/En revisión|En atención/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: /historial|línea de tiempo/i })).not.toBeInTheDocument()
+  })
+
+  it('muestra el motivo de la observación', async () => {
+    const observacion = { motivo: 'Falta la fecha de emisión', fecha: '2026-10-22T10:00:00Z', checklist_id: null }
+    servirDetalle({ ...fixtureExpedienteDetalle, peticiones: [{ ...CARGADA, estado_peticion: 'OBSERVADO', observacion }] })
+    renderAs(['ESTUDIANTE'], fixtureExpedienteDetalle.id, CARGADA.id)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Falta la fecha de emisión')
   })
 
   it('FE-T601/604: una petición que no pertenece al expediente muestra "no encontrada" con salidas', async () => {
@@ -123,19 +131,10 @@ describe('SeguimientoPeticionPage (V-06)', () => {
     )
     renderAs(['ESTUDIANTE'], fixtureExpedienteDetalle.id, CARGADA.id)
 
-    await user.click(await screen.findByRole('button', { name: 'Descargar' }))
+    await user.click(await screen.findByRole('button', { name: /^Descargar: / }))
 
     await waitFor(() => expect(rutaPedida).toBe(`/api/v1/peticiones/${CARGADA.id}/documento/`))
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled())
-  })
-
-  it('FE-T603: no ofrece un selector de versiones que el backend no permite listar', async () => {
-    servirDetalle(fixtureExpedienteDetalle)
-    renderAs(['ESTUDIANTE'], fixtureExpedienteDetalle.id, CARGADA.id)
-
-    expect(await screen.findByRole('button', { name: 'Descargar' })).toBeInTheDocument()
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(screen.getByText(/no expone el listado de versiones \(BE-02\)/)).toBeInTheDocument()
   })
 
   it('FE-T603: un 404 de la descarga muestra el mensaje real', async () => {
@@ -148,7 +147,7 @@ describe('SeguimientoPeticionPage (V-06)', () => {
     )
     renderAs(['ESTUDIANTE'], fixtureExpedienteDetalle.id, CARGADA.id)
 
-    await user.click(await screen.findByRole('button', { name: 'Descargar' }))
+    await user.click(await screen.findByRole('button', { name: /^Descargar: / }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No hay documento vigente para esta petición.')
   })
@@ -158,15 +157,15 @@ describe('SeguimientoPeticionPage (V-06)', () => {
     renderAs(['ESTUDIANTE'], EXPEDIENTE_BORRADOR.id, PENDIENTE.id)
 
     expect(await screen.findByText('Todavía no hay un documento cargado para esta petición.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Descargar: / })).not.toBeInTheDocument()
   })
 
-  it('un rol sin acceso a la descarga (DECANO) no ve el botón aunque haya documento', async () => {
+  it('la Dirección no puede abrir lo que no tramita su rol', async () => {
     servirDetalle(fixtureExpedienteDetalle)
-    renderAs(['DECANO'], fixtureExpedienteDetalle.id, CARGADA.id)
+    renderAs(['DIRECTOR_CARRERA'], fixtureExpedienteDetalle.id, CARGADA.id)
 
-    expect(await screen.findByText('Su rol no tiene acceso a la descarga de este documento.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument()
+    expect(await screen.findByText('Su rol no tiene acceso a este documento.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(Ver documento|Descargar): / })).not.toBeInTheDocument()
   })
 
   it('FE-T604: un 404 del expediente muestra "expediente no encontrado"', async () => {

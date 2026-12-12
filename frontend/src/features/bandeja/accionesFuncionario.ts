@@ -10,7 +10,7 @@ import type { EstadoExpediente } from '@/api/endpoints/expedientes'
  * | Iniciar verificación (E2-01) | SECRETARIO_ABOGADO | ENVIADA |
  * | Observar | SECRETARIO_ABOGADO | EN_VERIFICACION (`puedeObservar` de V-04) |
  * | Evaluar checklist | SECRETARIO_ABOGADO, ANALISTA_APOYO, ADMINISTRADOR | EN_VERIFICACION (`ChecklistSection`) |
- * | Descargar documentos | todos salvo DECANO (`puedeDescargar`) | con documento |
+ * | Descargar documentos | según `puedeDescargar` | con documento |
  */
 
 const ESTADOS_FINALES: EstadoExpediente[] = ['DECLARADA_APTA', 'CANCELADA']

@@ -19,7 +19,7 @@ function renderSection(query: Query, roles: string[] = ['SECRETARIO_ABOGADO']) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChecklistSection esPropietario estadoExpediente="EN_VERIFICACION" expedienteId="exp-1" query={query} roles={roles} />
+      <ChecklistSection esPropietario estadoExpediente="EN_VERIFICACION" expedienteId="exp-1" peticiones={[]} query={query} roles={roles} />
     </QueryClientProvider>,
   )
 }
@@ -83,7 +83,7 @@ describe('ChecklistSection', () => {
       const query = { isError: false, isLoading: false, data: [OBSERVADO] } as unknown as Query
       return render(
         <QueryClientProvider client={queryClient}>
-          <ChecklistSection esPropietario estadoExpediente="OBSERVADA" expedienteId="exp-1" query={query} roles={['ADMINISTRADOR']} />
+          <ChecklistSection esPropietario estadoExpediente="OBSERVADA" expedienteId="exp-1" peticiones={[]} query={query} roles={['ADMINISTRADOR']} />
         </QueryClientProvider>,
       )
     }

@@ -137,9 +137,25 @@ describe('ResolucionesSection en V-08 (V-08b)', () => {
       expect(cuerpo).toEqual({ expediente_id: ID, dictamen: 'APTO', fundamentacion: 'Cumple el Art. 235.' }),
     )
     expect(await screen.findByText(/Providencia PROV-590-2026-001/)).toBeInTheDocument()
-    expect(screen.getByText(/no permite consultar ni descargar después/)).toBeInTheDocument()
     await waitFor(() => expect(lecturas.total).toBeGreaterThanOrEqual(2))
     expect(queryClient.getQueryState([BANDEJA_OPERATIVA_QUERY_KEY, 1, 10])?.isInvalidated).toBe(true)
+  })
+
+  it('lista las resoluciones emitidas que el rol puede abrir', async () => {
+    server.use(
+      http.get('*/api/v1/expedientes/:id/', () =>
+        HttpResponse.json({
+          ...fixtureExpedienteDetalle,
+          estado: 'INFORME_EMITIDO',
+          resoluciones: [{ tipo: 'informe', numero: 'PROV-590-2026-0001', fecha: '2026-11-05T10:00:00Z' }],
+        }),
+      ),
+    )
+    renderAs(['DECANO'])
+
+    expect(
+      await screen.findByRole('button', { name: 'Ver documento: Informe de aptitud PROV-590-2026-0001' }),
+    ).toBeInTheDocument()
   })
 
   it('FE-T804: un 400 de checklist incompleto muestra el mensaje real', async () => {

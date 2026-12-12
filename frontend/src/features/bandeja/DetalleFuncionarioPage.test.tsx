@@ -201,7 +201,8 @@ describe('DetalleFuncionarioPage (V-08a)', () => {
 
     await screen.findByRole('heading', { level: 1, name: fixtureExpedienteDetalle.numero_expediente })
     expect(checklistPedido).toBe(false)
-    expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument()
+    // Lee los documentos para decidir, aunque no evalúe el checklist.
+    expect(screen.getAllByRole('button', { name: /^Ver documento: / })).toHaveLength(5)
   })
 
   it('FE-T806: descarga el documento de una petición desde V-08', async () => {
@@ -219,7 +220,7 @@ describe('DetalleFuncionarioPage (V-08a)', () => {
     renderAs(['SECRETARIO_ABOGADO'])
 
     const peticiones = await seccion('Peticiones documentales')
-    await user.click(within(peticiones).getAllByRole('button', { name: 'Descargar' })[0]!)
+    await user.click(within(peticiones).getAllByRole('button', { name: /^Descargar: / })[0]!)
 
     await waitFor(() => expect(descargado).toBe(fixtureExpedienteDetalle.peticiones[0]!.id))
   })

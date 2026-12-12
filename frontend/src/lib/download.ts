@@ -6,6 +6,15 @@ function extractFilename(contentDisposition: string | null, fallback: string): s
   if (!contentDisposition) {
     return fallback
   }
+  // Con tildes, el servidor envía `filename*=utf-8''…` (RFC 6266).
+  const codificado = /filename\*=utf-8''([^;]+)/i.exec(contentDisposition)?.[1]
+  if (codificado) {
+    try {
+      return decodeURIComponent(codificado)
+    } catch {
+      return fallback
+    }
+  }
   const match = /filename="?([^";]+)"?/i.exec(contentDisposition)
   return match?.[1] ?? fallback
 }

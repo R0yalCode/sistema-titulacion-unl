@@ -262,7 +262,7 @@ describe('PeticionesPage (V-05)', () => {
     await screen.findAllByText(fixtureExpedienteDetalle.peticiones[0]!.requisito_nombre)
     expect(screen.queryByRole('button', { name: /Cargar documento/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Solicitar emisión/ })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Descargar' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /^Descargar: / }).length).toBeGreaterThan(0)
   })
 
   it('no ofrece descarga mientras la petición no tiene documento', async () => {
@@ -270,7 +270,7 @@ describe('PeticionesPage (V-05)', () => {
     renderAs(['ESTUDIANTE'])
 
     await screen.findAllByText(PRIMERA.requisito_nombre)
-    expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Descargar: / })).not.toBeInTheDocument()
   })
 
   it('muestra "no encontrado" ante un 404 real del expediente', async () => {

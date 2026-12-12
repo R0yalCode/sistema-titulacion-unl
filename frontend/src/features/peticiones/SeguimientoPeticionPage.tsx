@@ -7,10 +7,9 @@ import { NotFoundState } from '@/components/ui/NotFoundState'
 import { ArrowLeftIcon, DocumentIcon, InfoIcon } from '@/components/ui/icons'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { DescargaButton, puedeDescargar, useExpedienteDetalle } from '@/features/expediente'
-import { formatFecha } from '@/lib/dates'
+import { AccionesDocumento, puedeDescargar, rutaDocumento, useExpedienteDetalle } from '@/features/expediente'
+import { formatFecha, formatFechaHora } from '@/lib/dates'
 import { nombreRol, presentarEstado } from '@/lib/estados'
-import { tieneDocumento } from './accionesPeticion'
 import { buscarPeticion, describirEstadoPeticion } from './seguimiento'
 import styles from './SeguimientoPeticionPage.module.css'
 import { QueryErrorView } from '@/components/errors/QueryErrorView'
@@ -18,8 +17,8 @@ import { QueryErrorView } from '@/components/errors/QueryErrorView'
 /**
  * V-06 — Seguimiento de petición (FE-T601…FE-T604).
  * Muestra solo datos reales: la petición sale del detalle del expediente
- * (no existe `GET /peticiones/{id}/`, BE-02), sin historial, sin hitos
- * inferidos y sin versiones inventadas.
+ * (no existe `GET /peticiones/{id}/`, BE-02), con la versión vigente del
+ * documento y sin hitos inferidos.
  */
 export default function SeguimientoPeticionPage() {
   const { id, peticionId } = useParams<{ id: string; peticionId: string }>()
@@ -76,7 +75,7 @@ export default function SeguimientoPeticionPage() {
     )
   }
 
-  const conDocumento = tieneDocumento(peticion.estado_peticion)
+  const { documento } = peticion
 
   return (
     <div className={styles.page}>
@@ -89,10 +88,11 @@ export default function SeguimientoPeticionPage() {
         </div>
       </header>
 
-      <Alert title="Historial no disponible">
-        El sistema todavía no expone el detalle ni el historial de cada petición (dependencia BE-02). Se muestra
-        únicamente su estado actual.
-      </Alert>
+      {peticion.observacion && (
+        <Alert title="Documento observado" variant="warning">
+          {peticion.observacion.motivo}
+        </Alert>
+      )}
 
       <Card icon={<InfoIcon />} title="Resumen de la petición">
         <dl className={styles.datos}>
@@ -124,24 +124,28 @@ export default function SeguimientoPeticionPage() {
       </Card>
 
       <Card icon={<DocumentIcon />} title="Documento">
-        {conDocumento && puedeDescargar(roles) ? (
+        {documento ? (
           <div className={styles.documento}>
-            <p>Descargue la versión vigente del documento.</p>
-            <DescargaButton
-              fallbackFilename={`${expediente.numero_expediente}-${peticion.requisito_codigo}.pdf`}
-              peticionId={peticion.id}
-            />
+            <div>
+              <p>{documento.nombre_original}</p>
+              <p className={styles.nota}>
+                Versión {documento.version} · cargada por {documento.subido_por} el{' '}
+                {formatFechaHora(documento.fecha_carga)}
+              </p>
+            </div>
+            {puedeDescargar(roles, peticion.dependencia_emisora) ? (
+              <AccionesDocumento
+                nombre={`${expediente.numero_expediente}-${peticion.requisito_codigo}.pdf`}
+                ruta={rutaDocumento(peticion.id)}
+                titulo={peticion.requisito_nombre}
+              />
+            ) : (
+              <p>Su rol no tiene acceso a este documento.</p>
+            )}
           </div>
         ) : (
-          <p>
-            {conDocumento
-              ? 'Su rol no tiene acceso a la descarga de este documento.'
-              : 'Todavía no hay un documento cargado para esta petición.'}
-          </p>
+          <p>Todavía no hay un documento cargado para esta petición.</p>
         )}
-        <p className={styles.nota}>
-          Las versiones anteriores no se pueden consultar: el sistema no expone el listado de versiones (BE-02).
-        </p>
       </Card>
     </div>
   )

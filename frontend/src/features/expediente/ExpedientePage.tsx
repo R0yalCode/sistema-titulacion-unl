@@ -138,6 +138,7 @@ export default function ExpedientePage() {
       <Card icon={<ClipboardCheckIcon />} title="Checklist de verificación">
         <ChecklistSection
           esPropietario
+          peticiones={expediente.peticiones}
           estadoExpediente={expediente.estado}
           expedienteId={id}
           query={checklistQuery}

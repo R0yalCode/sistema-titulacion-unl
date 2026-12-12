@@ -231,7 +231,7 @@ describe('ExpedientePage (V-04)', () => {
     renderPageAs(['ESTUDIANTE'])
 
     await screen.findAllByText(fixtureExpedienteDetalle.peticiones[0]!.requisito_nombre)
-    const descargarButtons = screen.getAllByRole('button', { name: 'Descargar' })
+    const descargarButtons = screen.getAllByRole('button', { name: /^Descargar: / })
     await user.click(descargarButtons[0]!)
 
     await waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled())
@@ -243,7 +243,7 @@ describe('ExpedientePage (V-04)', () => {
     renderPageAs(['ESTUDIANTE'])
 
     await screen.findAllByText(fixtureExpedienteDetalle.peticiones[0]!.requisito_nombre)
-    await user.click(screen.getAllByRole('button', { name: 'Descargar' })[0]!)
+    await user.click(screen.getAllByRole('button', { name: /^Descargar: / })[0]!)
 
     expect(await screen.findByText('No hay documento vigente.')).toBeInTheDocument()
   })

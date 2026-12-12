@@ -20,7 +20,7 @@ describe('describirEstadoPeticion', () => {
     for (const estado of ['PENDIENTE', 'SOLICITADO', 'CARGADO', 'LEGALIZADO', 'VERIFICADO', 'OBSERVADO']) {
       expect(describirEstadoPeticion(estado)).not.toContain('Estado informado por el sistema')
     }
-    expect(describirEstadoPeticion('OBSERVADO')).toContain('BE-07')
+    expect(describirEstadoPeticion('OBSERVADO')).toContain('espera una corrección')
   })
 
   it('no inventa significado para un estado desconocido', () => {

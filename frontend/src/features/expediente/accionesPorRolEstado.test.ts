@@ -106,16 +106,16 @@ describe('puedeSubsanarItem', () => {
 })
 
 describe('puedeDescargar', () => {
-  it('permite a los roles con acceso real a peticiones:documento GET', () => {
-    expect(puedeDescargar(['ESTUDIANTE'])).toBe(true)
-    expect(puedeDescargar(['SECRETARIA_CARRERA'])).toBe(true)
-    expect(puedeDescargar(['SECRETARIO_ABOGADO'])).toBe(true)
-    expect(puedeDescargar(['ANALISTA_APOYO'])).toBe(true)
-    expect(puedeDescargar(['DIRECTOR_CARRERA'])).toBe(true)
-    expect(puedeDescargar(['ADMINISTRADOR'])).toBe(true)
-  })
+  it.each(['ESTUDIANTE', 'SECRETARIA_CARRERA', 'SECRETARIO_ABOGADO', 'ANALISTA_APOYO', 'DECANO', 'ADMINISTRADOR'])(
+    '%s lee todos los documentos de su ámbito',
+    (rol) => {
+      expect(puedeDescargar([rol], 'SECRETARIA_CARRERA')).toBe(true)
+      expect(puedeDescargar([rol], 'DIRECTOR_CARRERA')).toBe(true)
+    },
+  )
 
-  it('niega a DECANO (excluido a propósito; sin acceso en la matriz RBAC real)', () => {
-    expect(puedeDescargar(['DECANO'])).toBe(false)
+  it('la Dirección solo lee los que tramita', () => {
+    expect(puedeDescargar(['DIRECTOR_CARRERA'], 'DIRECTOR_CARRERA')).toBe(true)
+    expect(puedeDescargar(['DIRECTOR_CARRERA'], 'SECRETARIA_CARRERA')).toBe(false)
   })
 })

@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ChecklistItem } from '@/api/endpoints/checklist'
-import type { EstadoExpediente } from '@/api/endpoints/expedientes'
+import type { EstadoExpediente, Resolucion } from '@/api/endpoints/expedientes'
 import type { ApiRequestError } from '@/api/errors'
 import { ToastContext } from '@/components/feedback/ToastProvider'
 import { Alert } from '@/components/ui/Alert'
@@ -12,7 +12,7 @@ import { FileUpload } from '@/components/ui/FileUpload'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { Textarea } from '@/components/ui/Textarea'
-import { describeAccionError } from '@/features/expediente'
+import { AccionesDocumento, describeAccionError, rutaResolucion } from '@/features/expediente'
 import { formatFecha } from '@/lib/dates'
 import { puedeEnviarseDocumento } from '@/lib/revisionDocumento'
 import { esperarConfirmacion, estadoSubida, useProgresoSubida } from '@/lib/subidas'
@@ -25,16 +25,24 @@ type ResolucionesSectionProps = {
   estado: EstadoExpediente
   roles: string[]
   checklistQuery: UseQueryResult<ChecklistItem[], ApiRequestError>
+  resoluciones: Resolucion[]
 }
+
+const NOMBRE_RESOLUCION = { informe: 'Informe de aptitud', memorando: 'Declaratoria de aptitud' }
 
 type Resultado = { titulo: string; detalle: string }
 
 /**
  * V-08b — Informe de aptitud (FE-T804) y declaratoria (FE-T805).
- * No existe GET de informes ni de declaratorias ni descarga de sus PDF: el
- * resultado solo se muestra con los datos que devuelve la creación.
+ * Incluye la lectura de las resoluciones ya emitidas que el rol puede abrir.
  */
-export function ResolucionesSection({ expedienteId, estado, roles, checklistQuery }: ResolucionesSectionProps) {
+export function ResolucionesSection({
+  expedienteId,
+  estado,
+  roles,
+  checklistQuery,
+  resoluciones,
+}: ResolucionesSectionProps) {
   const toast = useContext(ToastContext)
   const informeMutation = useEmitirInforme(expedienteId)
   const declaratoriaMutation = useRegistrarDeclaratoria(expedienteId)
@@ -64,7 +72,7 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
 
   const mostrarInforme = puedeEmitirInforme(roles, estado)
   const mostrarDeclaratoria = puedeDeclararAptitud(roles, estado)
-  if (!mostrarInforme && !mostrarDeclaratoria && !resultado) {
+  if (!mostrarInforme && !mostrarDeclaratoria && !resultado && resoluciones.length === 0) {
     return null
   }
   const informeHabilitado = checklistCompleto(checklistQuery.data)
@@ -121,9 +129,24 @@ export function ResolucionesSection({ expedienteId, estado, roles, checklistQuer
       <div className={styles.cuerpo}>
         {resultado && (
           <Alert title={resultado.titulo} variant="success">
-            {resultado.detalle}. El sistema todavía no permite consultar ni descargar después este documento.
+            {resultado.detalle}.
           </Alert>
         )}
+        {resoluciones.map(({ tipo, numero, fecha }) => (
+          <div className={styles.resolucion} key={tipo}>
+            <p>
+              <strong>{NOMBRE_RESOLUCION[tipo]}</strong>
+              <span className={styles.nota}>
+                {numero} · {formatFecha(fecha)}
+              </span>
+            </p>
+            <AccionesDocumento
+              nombre={`${numero}.pdf`}
+              ruta={rutaResolucion(expedienteId, tipo)}
+              titulo={`${NOMBRE_RESOLUCION[tipo]} ${numero}`}
+            />
+          </div>
+        ))}
         {mostrarInforme && (
           <div className={styles.accion}>
             <Button disabled={!informeHabilitado} onClick={() => setInformeAbierto(true)}>

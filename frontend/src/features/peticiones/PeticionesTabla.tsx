@@ -1,15 +1,14 @@
 import { Link } from 'react-router-dom'
-import type { EstadoExpediente, PeticionInicializada } from '@/api/endpoints/expedientes'
+import type { EstadoExpediente, PeticionDetalle } from '@/api/endpoints/expedientes'
 import { Button } from '@/components/ui/Button'
 import { DataList } from '@/components/ui/DataList'
 import { ChevronRightIcon } from '@/components/ui/icons'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { DescargaButton, puedeDescargar } from '@/features/expediente'
+import { AccionesDocumento, puedeDescargar, rutaDocumento } from '@/features/expediente'
 import { nombreRol } from '@/lib/estados'
 import {
   puedeCargarDocumento,
   puedeSolicitarEmision,
-  tieneDocumento,
 } from './accionesPeticion'
 import styles from './PeticionesTabla.module.css'
 
@@ -17,10 +16,10 @@ type PeticionesTablaProps = {
   expedienteId: string
   numeroExpediente: string
   estadoExpediente: EstadoExpediente
-  peticiones: PeticionInicializada[]
+  peticiones: PeticionDetalle[]
   roles: string[]
-  onSolicitar: (peticion: PeticionInicializada) => void
-  onCargar: (peticion: PeticionInicializada) => void
+  onSolicitar: (peticion: PeticionDetalle) => void
+  onCargar: (peticion: PeticionDetalle) => void
 }
 
 /**
@@ -36,8 +35,6 @@ export function PeticionesTabla({
   onSolicitar,
   onCargar,
 }: PeticionesTablaProps) {
-  const descargaPermitida = puedeDescargar(roles)
-
   return (
     <DataList
       emptyDescription="Este expediente no tiene peticiones registradas."
@@ -64,8 +61,12 @@ export function PeticionesTabla({
               Cargar documento
             </Button>
           )}
-          {descargaPermitida && tieneDocumento(row.estado_peticion) && (
-            <DescargaButton fallbackFilename={`${numeroExpediente}-${row.requisito_codigo}.pdf`} peticionId={row.id} />
+          {row.documento && puedeDescargar(roles, row.dependencia_emisora) && (
+            <AccionesDocumento
+              nombre={`${numeroExpediente}-${row.requisito_codigo}.pdf`}
+              ruta={rutaDocumento(row.id)}
+              titulo={row.requisito_nombre}
+            />
           )}
           <Link
             aria-label={`Ver seguimiento: ${row.requisito_nombre}`}

@@ -1,3 +1,5 @@
+import type { DocumentoVigente, ObservacionPendiente, Resolucion } from '@/api/endpoints/expedientes'
+
 function base64UrlEncode(value: string): string {
   return btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
@@ -145,7 +147,26 @@ export const fixtureExpedienteDetalle = {
   numero_providencia: 'PROV-2026-0003',
   fecha_limite_atencion: '2026-11-03T17:00:00Z',
   dias_laborables_acumulados: 3,
-  peticiones: fixtureExpedienteBorrador.peticiones.map((peticion) => ({ ...peticion, estado_peticion: 'CARGADO' })),
+  estudiante: {
+    id: fixtureBandejaExpediente.estudiante_id,
+    nombre: 'Estudiante De Prueba',
+    cedula: '9900000001',
+    email: 'estudiante.prueba@unl.edu.ec',
+  },
+  carrera_nombre: 'Computación',
+  facultad_nombre: 'Facultad de prueba',
+  peticiones: fixtureExpedienteBorrador.peticiones.map((peticion) => ({
+    ...peticion,
+    estado_peticion: 'CARGADO',
+    documento: {
+      version: 1,
+      nombre_original: 'documento.pdf',
+      fecha_carga: '2026-10-21T08:30:00Z',
+      subido_por: 'Estudiante De Prueba',
+    } as DocumentoVigente | null,
+    observacion: null as ObservacionPendiente | null,
+  })),
+  resoluciones: [] as Resolucion[],
 }
 
 export const fixtureChecklist = fixtureExpedienteDetalle.peticiones.map((peticion, index) => ({
