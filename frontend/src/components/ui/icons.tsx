@@ -54,6 +54,18 @@ export function DocumentIcon(props: IconProps) {
   )
 }
 
+/** Documento con signo de advertencia: falta cargarlo o corregirlo. */
+export function DocumentAlertIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M11 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v3" />
+      <path d="M14 3v5h5" />
+      <path d="M17.5 13.5 22 21h-9Z" />
+      <path d="M17.5 16.5v1.8M17.5 19.8v.01" />
+    </Icon>
+  )
+}
+
 export function BellIcon(props: IconProps) {
   return (
     <Icon {...props}>

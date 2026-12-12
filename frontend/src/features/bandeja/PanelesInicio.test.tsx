@@ -141,13 +141,14 @@ describe('Panel de inicio del funcionario', () => {
     expect(within(panel).getByRole('link', { name: /Auditoría/ })).toBeInTheDocument()
   })
 
-  it('la Secretaría de carrera ve sus avisos con acceso directo a las peticiones del expediente', async () => {
+  it('la Dirección de carrera ve sus avisos con acceso directo al documento', async () => {
+    const aviso = { ...fixtureNotificacion, tipo: 'DOCUMENTO_OBSERVADO', categoria: 'DOCUMENTO' }
+    server.use(http.get(NOTIFICACIONES_URL, () => HttpResponse.json({ results: [aviso] })))
     const user = userEvent.setup()
-    server.use(http.get(NOTIFICACIONES_URL, () => HttpResponse.json({ results: [fixtureNotificacion] })))
-    renderBandeja(['SECRETARIA_CARRERA'])
+    renderBandeja(['DIRECTOR_CARRERA'])
 
     const avisos = (await screen.findByRole('heading', { name: 'Avisos recientes' })).closest('section') as HTMLElement
-    await user.click(await within(avisos).findByRole('link', { name: /Ver peticiones/ }))
+    await user.click(await within(avisos).findByRole('link', { name: /^Corregir documento/ }))
     expect(await screen.findByText('Peticiones del expediente')).toBeInTheDocument()
   })
 })

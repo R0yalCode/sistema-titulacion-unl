@@ -17,6 +17,7 @@ import { KpiCard, KpiText } from '@/components/ui/KpiCard'
 import { KpiGrid } from '@/components/ui/KpiGrid'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useNotificaciones } from '@/features/dashboard'
+import { ListaAvisos } from '@/features/notificaciones'
 import { presentApiError } from '@/lib/apiErrorPresentation'
 import { formatFecha } from '@/lib/dates'
 import { presentarEstado } from '@/lib/estados'
@@ -195,29 +196,7 @@ export function PanelSinBandeja({ roles }: { roles: string[] }) {
         ) : recientes.length === 0 ? (
           <p className={styles.vacio}>No hay avisos dirigidos a su cuenta por ahora.</p>
         ) : (
-          <ul className={styles.avisos}>
-            {recientes.map((notificacion) => (
-              <li className={notificacion.leida ? styles.aviso : `${styles.aviso} ${styles.avisoNuevo}`} key={notificacion.id}>
-                <div className={styles.avisoTexto}>
-                  <span className={styles.avisoTitulo}>
-                    {notificacion.titulo}
-                    {!notificacion.leida && <span className="sr-only"> (no leída)</span>}
-                  </span>
-                  <span className={styles.avisoMeta}>
-                    {notificacion.expediente_numero} · {formatFecha(notificacion.fecha_creacion)}
-                  </span>
-                </div>
-                <Link
-                  className={styles.link}
-                  to={esSecretaria ? `/expedientes/${notificacion.expediente}/peticiones` : `/bandeja/${notificacion.expediente}`}
-                >
-                  {esSecretaria ? 'Ver peticiones' : 'Ver expediente'}
-                  <span className="sr-only"> {notificacion.expediente_numero}</span>
-                  <ArrowRightIcon size={16} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ListaAvisos avisos={recientes} esEstudiante={false} />
         )}
       </Card>
     </div>

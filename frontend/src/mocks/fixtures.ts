@@ -184,6 +184,11 @@ export const fixtureChecklist = fixtureExpedienteDetalle.peticiones.map((peticio
 }))
 
 export const fixtureNotificacion = {
+  tipo: 'INFORMATIVA' as const,
+  categoria: 'INFORMATIVA' as const,
+  pendiente: false,
+  atendida_en: null,
+  mensaje_interno: null,
   id: '55555555-5555-5555-5555-555555555555',
   expediente: fixtureBandejaExpediente.id,
   expediente_numero: fixtureBandejaExpediente.numero_expediente,

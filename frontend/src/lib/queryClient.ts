@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryClient } from '@tanstack/react-query'
 
 function hasNumericStatus(error: unknown): error is { status: number } {
   return (
@@ -9,7 +9,14 @@ function hasNumericStatus(error: unknown): error is { status: number } {
   )
 }
 
-export const queryClient = new QueryClient({
+export const queryClient: QueryClient = new QueryClient({
+  // Casi toda operación abre o cierra avisos en el servidor: tras cada una se
+  // vuelven a pedir, para que la campana refleje lo que se acaba de atender.
+  mutationCache: new MutationCache({
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['notificaciones'] })
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,
