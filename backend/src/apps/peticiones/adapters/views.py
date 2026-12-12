@@ -7,7 +7,7 @@ Endpoints:
 """
 import logging
 
-from django.http import FileResponse, Http404
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import (
     status,
@@ -27,6 +27,7 @@ from core.adapters.local_storage import (
     archivo_existe,
     calcular_sha256,
     obtener_ruta_absoluta,
+    respuesta_pdf_privado,
 )
 from core.adapters.throttling import MutantOperationThrottle
 from core.adapters.api_errors import (
@@ -183,8 +184,8 @@ class PeticionViewSet(
     def get_scope_grants(self, user, roles):
         """En la descarga (GET `peticiones:documento`) el ámbito sale de la matriz RBAC.
 
-        Esa celda concede SCOPE_ASIGNADO a funcionarios (la dependencia que
-        emite el documento), que `ROW_TO_SCOPE` no puede expresar. La carga
+        Esa celda concede el ámbito de cada rol (SCOPE_ASIGNADO al Director),
+        que `ROW_TO_SCOPE` no puede expresar por sí solo. La carga
         (POST) conserva el ámbito por rol y su contrato 403: la restricción
         de dependencia se valida en el servicio `cargar_documento`.
         """
@@ -322,16 +323,11 @@ class PeticionViewSet(
         # Obtener ruta absoluta
         ruta_absoluta = obtener_ruta_absoluta(documento.archivo_path)
 
-        # Servir archivo con FileResponse (streaming)
-        response = FileResponse(
-            open(ruta_absoluta, "rb"),
-            content_type=documento.tipo_mime or "application/pdf",
+        return respuesta_pdf_privado(
+            ruta_absoluta,
+            documento.nombre_original,
+            tipo_mime=documento.tipo_mime or "application/pdf",
         )
-        response["Content-Disposition"] = (
-            f'attachment; filename="{documento.nombre_original}"'
-        )
-        response["Content-Length"] = documento.tamanio_bytes
-        return response
 
 
 class PeticionDocumentalViewSet(

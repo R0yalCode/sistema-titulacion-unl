@@ -90,12 +90,37 @@ RBAC_MATRIX = {
             "DIRECTOR_CARRERA": SCOPE_ASIGNADO,
             "ADMINISTRADOR": ALLOW,
         },
+        # Lectura (autorizada por el responsable el 2026-12-12; H-07): quien
+        # revisa o decide lee los documentos de los expedientes de su ámbito.
         "GET": {
             "ESTUDIANTE": SCOPE_OWN,
-            "SECRETARIA_CARRERA": SCOPE_ASIGNADO,
-            "SECRETARIO_ABOGADO": SCOPE_ASIGNADO,
-            "ANALISTA_APOYO": SCOPE_ASIGNADO,
+            "SECRETARIA_CARRERA": SCOPE_CARRERA,
+            "SECRETARIO_ABOGADO": SCOPE_FACULTAD,
+            "ANALISTA_APOYO": SCOPE_FACULTAD,
+            "DECANO": SCOPE_FACULTAD,
             "DIRECTOR_CARRERA": SCOPE_ASIGNADO,
+            "ADMINISTRADOR": ALLOW,
+        },
+    },
+    # Lectura de las resoluciones emitidas. La Providencia 590 la leen quienes
+    # la elaboran y quien decide sobre ella; el Memorando 162, además, sus
+    # destinatarios (DEC-04: estudiante y autoridades en copia) y la Secretaría.
+    "resoluciones:informe": {
+        "GET": {
+            "SECRETARIO_ABOGADO": SCOPE_FACULTAD,
+            "ANALISTA_APOYO": SCOPE_FACULTAD,
+            "DECANO": SCOPE_FACULTAD,
+            "ADMINISTRADOR": ALLOW,
+        }
+    },
+    "resoluciones:memorando": {
+        "GET": {
+            "ESTUDIANTE": SCOPE_OWN,
+            "SECRETARIA_CARRERA": SCOPE_CARRERA,
+            "SECRETARIO_ABOGADO": SCOPE_FACULTAD,
+            "ANALISTA_APOYO": SCOPE_FACULTAD,
+            "DECANO": SCOPE_FACULTAD,
+            "DIRECTOR_CARRERA": SCOPE_CARRERA,
             "ADMINISTRADOR": ALLOW,
         }
     },

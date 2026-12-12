@@ -195,17 +195,16 @@ class TestDescargarDocumentoEndpoint:
         response = client.get(url)
         assert response.status_code == 401
 
-    def test_descarga_403_rol_no_autorizado(
+    def test_descarga_abogado_de_la_facultad(
         self, secretario_abogado, peticion_con_documento
     ):
-        """Rol no autorizado (Secretario Abogado) retorna 403 o 404 por IDOR."""
+        """El jurista lee los documentos de los expedientes de su facultad (H-07)."""
         peticion, _ = peticion_con_documento
         client = auth_client(secretario_abogado)
         url = f"/api/v1/peticiones/{peticion.id}/documento/"
 
         response = client.get(url)
-        # Debe ser 403 (sin permisos) o 404 (IDOR - no en su ámbito)
-        assert response.status_code in (403, 404)
+        assert response.status_code == 200
 
     def test_descarga_404_estudiante_ajeno(self, rol_estudiante, peticion_con_documento):
         """Estudiante que no es el propietario no puede descargar (IDOR)."""

@@ -33,7 +33,6 @@ from apps.entorno_pruebas.dataset import PREFIJO_CORREO_LOCAL
 from apps.expedientes.adapters.models import ExpedienteTitulacion, HistorialEstado
 from apps.notificaciones.adapters.models import EventoAuditoria, NotificacionInterna
 from apps.peticiones.adapters.management.commands.reconciliar_archivos import (
-    raiz_privada,
     rutas_referenciadas,
 )
 from apps.peticiones.adapters.models import DocumentoEntregado, PeticionDocumental
@@ -42,6 +41,7 @@ from apps.verificacion.adapters.models import (
     ChecklistVerification,
     ObservacionAccionable,
 )
+from core.adapters.local_storage import raiz_privada
 
 #: Únicas carpetas en las que se buscan archivos sin registro.
 CARPETAS = re.compile(r"^(expedientes/\d{4}/[0-9a-f-]{36}/|resoluciones/)[^/]+$")

@@ -47,3 +47,10 @@ Registra la Declaratoria de Aptitud (Memorando N.º 162) con el PDF firmado (T03
 | 201 | `{ id, expediente, expediente_numero, numero_memorando, decano, decano_nombre, archivo_memorando_firmado_path, fecha_declaratoria }` |
 | 400 | `{ "code": "declaratoria_ya_emitida" \| "expediente_invalido_para_declaratoria" \| "pdf_invalido" }` |
 | 404 | expediente ajeno; 401/403 |
+
+## GET /api/v1/expedientes/{id}/resoluciones/{tipo}/
+
+Entrega el PDF de la resolución. `tipo`: `informe` (Providencia 590) o `memorando` (Memorando 162).
+
+- **Roles:** celdas `resoluciones:informe` y `resoluciones:memorando` de la matriz RBAC ([roles y permisos](../../06-seguridad/roles-permisos.md)).
+- **200**: PDF con las mismas cabeceras que los documentos. **403** si el rol no tiene la celda. **404** si el expediente está fuera del ámbito o la resolución no existe.

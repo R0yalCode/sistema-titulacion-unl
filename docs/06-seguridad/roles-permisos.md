@@ -13,7 +13,10 @@ Fuente: `RBAC_MATRIX` (código) == literal 6.2 de `specs/001/specify.md` (verifi
 | expedientes GET | own | carrera | facultad | facultad | facultad | carrera | — | allow |
 | expedientes:enviar POST | own | — | — | — | — | — | — | — |
 | peticiones POST | own | — | — | — | — | — | — | allow |
-| peticiones:documento POST/GET | own | asignado* | asignado | asignado | — | asignado* | — | allow |
+| peticiones:documento POST | own | asignado* | asignado | asignado | — | asignado* | — | allow |
+| peticiones:documento GET | own | carrera | facultad | facultad | facultad | asignado* | — | allow |
+| resoluciones:informe GET | — | — | facultad | facultad | facultad | — | — | allow |
+| resoluciones:memorando GET | own | carrera | facultad | facultad | facultad | carrera | — | allow |
 | checklist GET | — | — | facultad | facultad | — | — | — | allow |
 | checklist PUT/PATCH | — | — | allow | borrador | — | — | — | allow |
 | checklist POST (subsanar) | own | carrera | — | — | — | — | — | allow |
@@ -27,6 +30,7 @@ Fuente: `RBAC_MATRIX` (código) == literal 6.2 de `specs/001/specify.md` (verifi
 
 ## Notas
 
-- `peticiones:documento` GET también concede `carrera` a SECRETARIA_CARRERA y `facultad` a juristas según la implementación de `_validar_ambito_descarga` (replica la matriz con soporte adicional `asignado`).
+- **Lectura de documentos (2026-12-12, autorizada por el responsable; cierra H-07):** quien revisa o decide lee todos los requisitos de los expedientes de su ámbito. Leer no concede cargar. El Director sigue limitado a lo asignado a su rol.
+- **Resoluciones:** la Providencia 590 la leen quienes la elaboran y el Decano; el Memorando 162, además, sus destinatarios (DEC-04) y la Secretaría.
 - La celda `catalogos:requisitos` no tiene endpoint aún (preparación futura).
 - El Administrador tiene `allow` en todo recurso declarado, pero **no** omite el filtro de propiedad en notificaciones (siempre `own` en la práctica).

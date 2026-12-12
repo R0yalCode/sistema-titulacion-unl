@@ -952,6 +952,40 @@ paths:
                 anyOf:
                 - $ref: '#/components/schemas/ErrorDominio'
                 - $ref: '#/components/schemas/ErrorSimple'
+  /api/v1/expedientes/{id}/resoluciones/{tipo}/:
+    get:
+      operationId: expedientes_resoluciones_retrieve
+      description: |-
+        GET /api/v1/expedientes/{id}/resoluciones/{tipo}/: PDF de la resolución.
+
+        `tipo` es `informe` (Providencia 590) o `memorando` (Memorando 162). El
+        ámbito sale de la matriz RBAC; fuera de él, o sin resolución, responde 404.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      - in: path
+        name: tipo
+        schema:
+          type: string
+          pattern: ^informe|memorando$
+        required: true
+      tags:
+      - expedientes
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/expedientes/bandeja/:
     get:
       operationId: expedientes_bandeja_list

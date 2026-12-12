@@ -179,13 +179,13 @@ def test_throttle_mutante_aplicado_a_vistas_criticas():
 # --- VULN-002: SCOPE_ASIGNADO ------------------------------------------------
 
 
-def test_descarga_secretaria_peticion_de_otra_dependencia_404(estudiante, expediente):
+def test_descarga_secretaria_peticion_de_otra_dependencia_de_su_carrera(estudiante, expediente):
     secretaria = _usuario("sec_inc01", ROLE_SECRETARIA_CARRERA, carrera_id=CARRERA_1)
     peticion, _ = _peticion_con_documento(
         expediente, estudiante, dependencia=ROLE_SECRETARIO_ABOGADO
     )
     response = _cliente(secretaria).get(f"/api/v1/peticiones/{peticion.id}/documento/")
-    assert response.status_code == 404
+    assert response.status_code == 200
 
 
 def test_descarga_secretaria_otra_carrera_404(estudiante, expediente):

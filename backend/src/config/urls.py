@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -35,6 +35,7 @@ from apps.verificacion.adapters.views import (
 from apps.resoluciones.adapters.views import (
     InformeViewSet,
     DeclaratoriaViewSet,
+    DocumentoResolucionView,
 )
 from apps.notificaciones.adapters.views import NotificacionViewSet
 from core.adapters.health import health
@@ -155,6 +156,12 @@ urlpatterns = [
         "api/v1/declaratorias/",
         DeclaratoriaViewSet.as_view({"post": "create"}),
         name="declaratorias-create",
+    ),
+    re_path(
+        r"^api/v1/expedientes/(?P<pk>[0-9a-f-]{36})/resoluciones/"
+        r"(?P<tipo>informe|memorando)/$",
+        DocumentoResolucionView.as_view(),
+        name="expedientes-resolucion",
     ),
     path(
         "api/v1/notificaciones/",
