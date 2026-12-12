@@ -76,7 +76,7 @@ unset SEED_DEMO_PASSWORD
 docker compose exec backend python manage.py seed_mock_sga --asignar-ambito-personal
 ```
 
-Las cuentas demo usan el correo `sgtdemo.<usuario>@unl.edu.ec`, por ejemplo `sgtdemo.estudiante_1@unl.edu.ec`. No son buzones reales. El dataset opcional de 80 cuentas está en [`dataset-sgt-siaaf.md`](../../docs/entorno-pruebas/dataset-sgt-siaaf.md).
+Las cuentas demo usan el correo `sgtdemo.<usuario>@unl.edu.ec`, por ejemplo `sgtdemo.estudiante_1@unl.edu.ec`. No son buzones reales. El dataset opcional de 25 cuentas está en [`DATASET_PRUEBAS_INSTITUCIONAL.md`](../../docs/testing/DATASET_PRUEBAS_INSTITUCIONAL.md).
 
 > **Nunca** registre como desarrollo una base real ni use estos comandos con credenciales de producción.
 

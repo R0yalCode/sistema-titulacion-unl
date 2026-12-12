@@ -419,7 +419,7 @@ La integración continua (`.github/workflows/`) añade pruebas con PostgreSQL 16
 | Docker y CI | [`DOCKER.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/DOCKER.md) |
 | Clonar y ejecutar `develop` | [`GUIA_COLABORADORES.md`](SIAAF-KNOWLEDGE/15-GIT-AND-WORKFLOWS/GUIA_COLABORADORES.md) |
 | Datos iniciales | [`INITIAL_DATA.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/INITIAL_DATA.md) |
-| Dataset sintético | [`dataset-sgt-siaaf.md`](docs/entorno-pruebas/dataset-sgt-siaaf.md) |
+| Dataset sintético | [`DATASET_PRUEBAS_INSTITUCIONAL.md`](docs/testing/DATASET_PRUEBAS_INSTITUCIONAL.md) |
 | Guía de acceso | [`USER_ACCESS_GUIDE.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/USER_ACCESS_GUIDE.md) |
 | Solución de problemas | [`TROUBLESHOOTING.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/TROUBLESHOOTING.md) |
 | Política del 2FA | [`politica-2fa.md`](docs/autenticacion/politica-2fa.md) · [`flujo-autenticacion.md`](docs/autenticacion/flujo-autenticacion.md) |

@@ -1,8 +1,8 @@
 # Refinamiento de «Mi perfil» (N1–N5) y cierre (C1–C6)
 
-Fecha: 2026-12-11. Estado: aprobado por el responsable e integrado en `develop` (sección 16). **Sin activar en `:8000`**: faltan migraciones no autorizadas. `main` no cambia.
+Fecha: 2026-12-11. Estado: aprobado por el responsable e integrado en `develop` (sección 16). **Activo en `:8000` desde el 2026-12-12** (sección 17). `main` no cambia.
 
-> Las secciones 1–15 describen el refinamiento antes del cierre. Donde difieran, manda la sección 16.
+> Las secciones 1–15 describen el refinamiento antes del cierre. Donde difieran, mandan las secciones 16 y 17.
 
 ## 1. Objetivo
 
@@ -184,3 +184,12 @@ Acumulado: R0yalCode, JuanCalopinoo y JJOC3S, 9 commits; Dan1el17 y 7777-C, 10.
 - Las columnas del perfil (`0006`–`0008`) dependen de `0005`, que se detiene mientras 11 cuentas conserven el rol `RESPONSABLE_DEPENDENCIA`. Esa dependencia ya estaba en `develop`.
 - Hasta entonces, `:8000` sirve el frontend nuevo con el backend anterior: «Mi perfil» muestra los datos, avisa de que la personalización no está disponible y deshabilita «Editar perfil». El perfil completo se prueba en `:8001`.
 - Para activarlo, con autorización expresa: respaldo; `retirar_cuentas_responsable_dependencia` con el código de `c56e0a8`; `migrate` con el de `develop`; y reconstruir el backend. Detalle en la sección 14 y en `docs/auditorias/PLAN_EJECUCION_RR_DK010.md` (O1–O8).
+
+## 17. Activación en `:8000` (2026-12-12)
+
+Sustituye a la sección 16.6. El responsable autorizó reemplazar los datos de prueba de `:8000`, incluidas las 11 cuentas `RESPONSABLE_DEPENDENCIA`, y aplicar las migraciones pendientes.
+
+- Respaldo verificado, limpieza, migraciones `authentication.0004`–`0008` y `peticiones.0004`–`0005`, y backend reconstruido con el código nuevo.
+- Ninguna cuenta tenía un accesorio retirado: la columna no existía antes de `0006`.
+- Foto, accesorio y banner comprobados en `:8000`, también tras recrear el contenedor.
+- Cuentas, procedimiento y resultados: `docs/testing/DATASET_PRUEBAS_INSTITUCIONAL.md`.
