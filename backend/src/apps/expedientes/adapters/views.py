@@ -9,6 +9,7 @@ El detalle por ID (IDOR generalizado) es sucesor (T018).
 
 import uuid
 
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import (
@@ -24,6 +25,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+from apps.academico.adapters.models import Carrera
 from apps.academico.adapters.views import error_fuente_academica
 from apps.academico.ports.fuente_academica import FuenteAcademicaNoDisponibleError
 from apps.authentication.adapters.permissions import HasRolePermission
@@ -338,6 +340,26 @@ class ExpedienteViewSet(
         return Response(serializer_out.data, status=status.HTTP_201_CREATED)
 
 
+def con_resumen_documental(queryset):
+    """Añade carrera, avance de documentos y trámites que espera la Secretaría."""
+    con_documento = ~Q(
+        peticiones_documentales__estado_peticion__in=("PENDIENTE", "SOLICITADO")
+    )
+    atiende_secretaria = Q(
+        estado="BORRADOR",
+        peticiones_documentales__estado_peticion="SOLICITADO",
+        peticiones_documentales__dependencia_emisora="SECRETARIA_CARRERA",
+    ) | Q(estado="OBSERVADA", peticiones_documentales__estado_peticion="OBSERVADO")
+    return queryset.annotate(
+        carrera_nombre=Subquery(
+            Carrera.objects.filter(pk=OuterRef("carrera_id")).values("nombre")
+        ),
+        documentos_total=Count("peticiones_documentales"),
+        documentos_cargados=Count("peticiones_documentales", filter=con_documento),
+        por_atender=Count("peticiones_documentales", filter=atiende_secretaria),
+    )
+
+
 class BandejaPagination(pagination.PageNumberPagination):
     """Paginacion de bandeja (T017): ?page=&page_size= (maximo 50)."""
 
@@ -351,12 +373,20 @@ class BandejaPagination(pagination.PageNumberPagination):
 # - DECANO: ejemplo literal de tasks.md (INFORME_EMITIDO para Decanato).
 # - ESTUDIANTE: {BORRADOR, OBSERVADA} (FL-01 paso 2 y subsanacion HU-008).
 # - ADMINISTRADOR: estados en curso (supervision integral del MVP).
-# - SECRETARIA_CARRERA / DIRECTOR_CARRERA: sin expedientes asignados en las
-#   fuentes (su intervencion es sobre peticiones/notificaciones; llegara con
-#   T021+).
+# - DIRECTOR_CARRERA: sin expedientes asignados en las fuentes (consulta desde
+#   sus avisos).
 MAPA_INTERVENCION_POR_ROL = {
     "ESTUDIANTE": ("BORRADOR", "OBSERVADA"),
-    "SECRETARIA_CARRERA": (),
+    # La Secretaría atiende solicitudes y correcciones, y da seguimiento a los
+    # demás expedientes de su carrera (matriz 6.2: GET por carrera).
+    "SECRETARIA_CARRERA": (
+        "BORRADOR",
+        "ENVIADA",
+        "EN_VERIFICACION",
+        "OBSERVADA",
+        "INFORME_EMITIDO",
+        "DECLARADA_APTA",
+    ),
     "SECRETARIO_ABOGADO": ("ENVIADA", "EN_VERIFICACION", "OBSERVADA"),
     "ANALISTA_APOYO": ("ENVIADA", "EN_VERIFICACION", "OBSERVADA"),
     "DECANO": ("INFORME_EMITIDO",),
@@ -397,9 +427,11 @@ class BandejaExpedienteViewSet(
         }
         if not estados:
             return queryset.none()
-        return queryset.filter(estado__in=estados).order_by(
-            "fecha_limite_atencion",
-            "fecha_creacion",
+        orden = ["fecha_limite_atencion", "fecha_creacion"]
+        if self.request.user.has_role("SECRETARIA_CARRERA"):
+            orden.insert(0, "-por_atender")  # primero, lo que espera su respuesta
+        return con_resumen_documental(queryset.filter(estado__in=estados)).order_by(
+            *orden
         )
 
 

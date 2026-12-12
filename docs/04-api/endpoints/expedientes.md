@@ -23,8 +23,8 @@ Crea la solicitud en BORRADOR con sus 5 peticiones documentales del Art. 235 (HU
 Bandeja operativa paginada, filtrada por los estados de intervención del rol (HU-005).
 
 - **Parámetros de consulta**: `page` (entero, opcional), `page_size` (entero, opcional, máx 50; por defecto 10).
-- **Roles**: según `MAPA_INTERVENCION_POR_ROL`; rol sin estados → lista vacía; SECRETARIA/DIRECTOR/RESPONSABLE → vacía por diseño.
-- **200**: `PaginatedBandejaExpedienteList` `{count, next, previous, results: [BandejaExpediente]}` con `id, numero_expediente, numero_providencia, estado, fecha_creacion, fecha_recepcion, fecha_limite_atencion, dias_laborables_acumulados, estudiante_*`. Orden: `fecha_limite_atencion, fecha_creacion`.
+- **Roles**: según `MAPA_INTERVENCION_POR_ROL`; DIRECTOR → vacía por diseño. SECRETARIA_CARRERA (desde el 2026-12-12) → todos los de su carrera salvo los cancelados, con los que esperan su respuesta primero.
+- **200**: `PaginatedBandejaExpedienteList` `{count, next, previous, results: [BandejaExpediente]}` con `id, numero_expediente, numero_providencia, estado, estudiante_id, estudiante_nombre, carrera_nombre, documentos_cargados, documentos_total, por_atender` y fechas. `por_atender`: solicitudes sin documento y correcciones que la Secretaría puede atender. Orden: `fecha_limite_atencion, fecha_creacion`.
 - **401 / 403**.
 
 ## GET /api/v1/expedientes/{id}/
@@ -32,7 +32,8 @@ Bandeja operativa paginada, filtrada por los estados de intervención del rol (H
 Detalle completo del expediente (aislamiento por ámbito).
 
 - **Parámetro de ruta**: `id` (UUID, obligatorio).
-- **200**: `ExpedienteDetalle` (datos del expediente + `facultad_id`).
+- **200**: `ExpedienteDetalle`: datos del expediente, `estudiante` (nombre, cédula y correo), `carrera_nombre`, `facultad_nombre`, `resoluciones` que el rol puede leer y `peticiones`.
+- Cada petición incluye `documento` (versión vigente, nombre, fecha y quién lo cargó) y `observacion` (motivo, fecha y `checklist_id` para corregirla). No incluye quién observó.
 - **404**: inexistente **o** fuera del ámbito del rol (anti-IDOR). **401/403**.
 
 ## POST /api/v1/expedientes/{id}/enviar/

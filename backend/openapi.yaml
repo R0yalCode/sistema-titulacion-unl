@@ -1711,9 +1711,16 @@ components:
         estudiante_id:
           type: string
           format: uuid
+        estudiante_nombre:
+          type: string
+          readOnly: true
         carrera_id:
           type: string
           format: uuid
+          readOnly: true
+          nullable: true
+        carrera_nombre:
+          type: string
           readOnly: true
           nullable: true
         facultad_id:
@@ -1725,6 +1732,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/EstadoEnum'
           readOnly: true
+        documentos_total:
+          type: integer
+          readOnly: true
+        documentos_cargados:
+          type: integer
+          readOnly: true
+        por_atender:
+          type: integer
+          readOnly: true
+          description: Solicitudes y correcciones que la Secretaría puede atender.
         fecha_creacion:
           type: string
           format: date-time
@@ -1745,8 +1762,12 @@ components:
           nullable: true
       required:
       - carrera_id
+      - carrera_nombre
+      - documentos_cargados
+      - documentos_total
       - estado
       - estudiante_id
+      - estudiante_nombre
       - facultad_id
       - fecha_creacion
       - fecha_limite_atencion
@@ -1754,6 +1775,7 @@ components:
       - id
       - numero_expediente
       - numero_providencia
+      - por_atender
     BannerEnum:
       enum:
       - graduacion
@@ -2032,6 +2054,27 @@ components:
       - tamanio_bytes
       - tipo_mime
       - version
+    DocumentoVigente:
+      type: object
+      properties:
+        version:
+          type: integer
+          readOnly: true
+        nombre_original:
+          type: string
+          readOnly: true
+        fecha_carga:
+          type: string
+          format: date-time
+          readOnly: true
+        subido_por:
+          type: string
+          readOnly: true
+      required:
+      - fecha_carga
+      - nombre_original
+      - subido_por
+      - version
     EnviarRequest:
       type: object
       properties:
@@ -2124,6 +2167,30 @@ components:
         * `LEGALIZADO` - LEGALIZADO
         * `VERIFICADO` - VERIFICADO
         * `OBSERVADO` - OBSERVADO
+    Estudiante:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        nombre:
+          type: string
+          readOnly: true
+        cedula:
+          type: string
+          readOnly: true
+          nullable: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Dirección de correo electrónico
+      required:
+      - cedula
+      - email
+      - id
+      - nombre
     EstudiantePerfil:
       type: object
       properties:
@@ -2155,12 +2222,24 @@ components:
         estudiante_id:
           type: string
           format: uuid
+        estudiante:
+          allOf:
+          - $ref: '#/components/schemas/Estudiante'
+          readOnly: true
         carrera_id:
           type: string
           format: uuid
+        carrera_nombre:
+          type: string
+          nullable: true
+          readOnly: true
         facultad_id:
           type: string
           format: uuid
+        facultad_nombre:
+          type: string
+          nullable: true
+          readOnly: true
         estado:
           allOf:
           - $ref: '#/components/schemas/EstadoEnum'
@@ -2192,15 +2271,23 @@ components:
         peticiones:
           type: array
           items:
-            $ref: '#/components/schemas/PeticionInicializada'
+            $ref: '#/components/schemas/PeticionDetalle'
+          readOnly: true
+        resoluciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resolucion'
           readOnly: true
       required:
       - activa
       - carrera_id
+      - carrera_nombre
       - dias_laborables_acumulados
       - estado
+      - estudiante
       - estudiante_id
       - facultad_id
+      - facultad_nombre
       - fecha_creacion
       - fecha_limite_atencion
       - fecha_recepcion
@@ -2208,6 +2295,7 @@ components:
       - numero_expediente
       - numero_providencia
       - peticiones
+      - resoluciones
     ExpedienteEnviado:
       type: object
       description: Salida 200 de `POST /api/v1/expedientes/{id}/enviar/` (CA-001).
@@ -2549,7 +2637,7 @@ components:
           readOnly: true
         tipo:
           allOf:
-          - $ref: '#/components/schemas/TipoEnum'
+          - $ref: '#/components/schemas/NotificacionInternaTipoEnum'
           readOnly: true
         categoria:
           allOf:
@@ -2614,9 +2702,53 @@ components:
       - peticion_requisito_nombre
       - tipo
       - titulo
+    NotificacionInternaTipoEnum:
+      enum:
+      - MENSAJE_RECIBIDO
+      - DOCUMENTO_PENDIENTE
+      - DOCUMENTO_OBSERVADO
+      - SOLICITUD_EMISION
+      - ENVIAR_EXPEDIENTE
+      - INICIAR_VERIFICACION
+      - REVISAR_REQUISITOS
+      - EMITIR_INFORME
+      - DECLARAR_APTITUD
+      - INFORMATIVA
+      type: string
+      description: |-
+        * `MENSAJE_RECIBIDO` - Mensaje recibido
+        * `DOCUMENTO_PENDIENTE` - Documento por cargar
+        * `DOCUMENTO_OBSERVADO` - Documento por corregir
+        * `SOLICITUD_EMISION` - Solicitud por atender
+        * `ENVIAR_EXPEDIENTE` - Expediente por enviar
+        * `INICIAR_VERIFICACION` - Verificación por iniciar
+        * `REVISAR_REQUISITOS` - Documentos por revisar
+        * `EMITIR_INFORME` - Informe por emitir
+        * `DECLARAR_APTITUD` - Declaratoria por registrar
+        * `INFORMATIVA` - Información
     NullEnum:
       enum:
       - null
+    ObservacionPendiente:
+      type: object
+      description: |-
+        Qué corregir y dónde (`POST /checklist/{checklist_id}/subsanar/`).
+
+        Nunca incluye quién registró la observación.
+      properties:
+        motivo:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+        checklist_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - checklist_id
+      - fecha
+      - motivo
     ObservacionRegistro:
       type: object
       description: Entrada para POST /api/v1/expedientes/{id}/observar/ (T028).
@@ -2911,6 +3043,38 @@ components:
       - motivos_bloqueo
       - perfil_validado
       - puede_iniciar_tramite
+    PeticionDetalle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        requisito_codigo:
+          type: string
+        requisito_nombre:
+          type: string
+        estado_peticion:
+          $ref: '#/components/schemas/EstadoPeticionEnum'
+        dependencia_emisora:
+          $ref: '#/components/schemas/DependenciaEmisoraEnum'
+        documento:
+          allOf:
+          - $ref: '#/components/schemas/DocumentoVigente'
+          nullable: true
+          readOnly: true
+        observacion:
+          allOf:
+          - $ref: '#/components/schemas/ObservacionPendiente'
+          nullable: true
+          readOnly: true
+      required:
+      - dependencia_emisora
+      - documento
+      - id
+      - observacion
+      - requisito_codigo
+      - requisito_nombre
     PeticionInicializada:
       type: object
       properties:
@@ -2948,6 +3112,29 @@ components:
       - dependencia_emisora
       - requisito_codigo
       - requisito_nombre
+    Resolucion:
+      type: object
+      description: Resolución emitida que el usuario puede leer.
+      properties:
+        tipo:
+          $ref: '#/components/schemas/ResolucionTipoEnum'
+        numero:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+      required:
+      - fecha
+      - numero
+      - tipo
+    ResolucionTipoEnum:
+      enum:
+      - informe
+      - memorando
+      type: string
+      description: |-
+        * `informe` - informe
+        * `memorando` - memorando
     ResponderRequest:
       type: object
       properties:
@@ -2985,30 +3172,6 @@ components:
           format: binary
       required:
       - archivo
-    TipoEnum:
-      enum:
-      - MENSAJE_RECIBIDO
-      - DOCUMENTO_PENDIENTE
-      - DOCUMENTO_OBSERVADO
-      - SOLICITUD_EMISION
-      - ENVIAR_EXPEDIENTE
-      - INICIAR_VERIFICACION
-      - REVISAR_REQUISITOS
-      - EMITIR_INFORME
-      - DECLARAR_APTITUD
-      - INFORMATIVA
-      type: string
-      description: |-
-        * `MENSAJE_RECIBIDO` - Mensaje recibido
-        * `DOCUMENTO_PENDIENTE` - Documento por cargar
-        * `DOCUMENTO_OBSERVADO` - Documento por corregir
-        * `SOLICITUD_EMISION` - Solicitud por atender
-        * `ENVIAR_EXPEDIENTE` - Expediente por enviar
-        * `INICIAR_VERIFICACION` - Verificación por iniciar
-        * `REVISAR_REQUISITOS` - Documentos por revisar
-        * `EMITIR_INFORME` - Informe por emitir
-        * `DECLARAR_APTITUD` - Declaratoria por registrar
-        * `INFORMATIVA` - Información
   securitySchemes:
     jwtAuth:
       type: http
