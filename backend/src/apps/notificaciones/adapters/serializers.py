@@ -8,7 +8,7 @@ from apps.notificaciones.adapters.models import NotificacionInterna
 class NotificacionInternaSerializer(serializers.ModelSerializer):
     """Serializador de notificación interna."""
 
-    expediente_numero = serializers.CharField(source="expediente.numero_expediente", read_only=True)
+    expediente_numero = serializers.CharField(source="expediente.numero_expediente", read_only=True, allow_null=True)
     peticion_requisito_nombre = serializers.CharField(source="peticion.requisito.nombre", read_only=True, allow_null=True)
 
     categoria = serializers.ChoiceField(
@@ -26,6 +26,7 @@ class NotificacionInternaSerializer(serializers.ModelSerializer):
             "atendida_en",
             "expediente",
             "expediente_numero",
+            "mensaje_interno",
             "peticion",
             "peticion_requisito_nombre",
             "titulo",

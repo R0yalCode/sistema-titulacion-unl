@@ -55,6 +55,16 @@ class NotificacionInterna(models.Model):
         "expedientes.ExpedienteTitulacion",
         on_delete=models.CASCADE,
         related_name="notificaciones",
+        null=True,
+        blank=True,
+    )
+    #: Solo en los avisos de mensaje recibido, que no tienen expediente.
+    mensaje_interno = models.ForeignKey(
+        "mensajeria.MensajeInterno",
+        on_delete=models.CASCADE,
+        related_name="+",
+        null=True,
+        blank=True,
     )
     peticion = models.ForeignKey(
         "peticiones.PeticionDocumental",

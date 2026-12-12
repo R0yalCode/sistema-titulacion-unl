@@ -17,6 +17,10 @@ class NotificacionInternaAdmin(admin.ModelAdmin):
     list_filter = ("leida",)
     ordering = ("-fecha_creacion",)
     date_hierarchy = "fecha_creacion"
+
+    def get_queryset(self, request):
+        # Remitente y asunto de un mensaje solo los ven sus participantes.
+        return super().get_queryset(request).filter(mensaje_interno__isnull=True)
     readonly_fields = ("usuario_destino", "expediente", "peticion", "titulo", "mensaje", "leida", "fecha_creacion")
     actions = None
 

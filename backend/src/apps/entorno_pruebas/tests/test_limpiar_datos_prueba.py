@@ -13,6 +13,7 @@ from apps.entorno_pruebas import limpieza
 from apps.entorno_pruebas.tests.conftest import ejecutar_seed, usuarios_del_dataset
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.services.crear_expediente import registrar_expediente
+from apps.mensajeria.services import mensajes
 from apps.notificaciones.adapters.models import EventoAuditoria
 from apps.peticiones.adapters.models import CatalogoDocumental
 
@@ -61,6 +62,8 @@ def test_borra_todo_lo_dependiente_y_conserva_admin_y_catalogos(
 ):
     _, usuario = usuarios_del_dataset()[0]
     MfaDevice.objects.create(user=usuario, secret_encrypted="cifrado")
+    _, otro = usuarios_del_dataset()[1]
+    mensajes.enviar(usuario, otro.pk, "Asunto", "Texto")
     requisitos, roles = CatalogoDocumental.objects.count(), Role.objects.count()
 
     _ejecutar()
@@ -77,6 +80,7 @@ def test_borra_todo_lo_dependiente_y_conserva_admin_y_catalogos(
         "resoluciones.DeclaratoriaAptitud",
         "notificaciones.NotificacionInterna",
         "notificaciones.EventoAuditoria",
+        "mensajeria.MensajeInterno",
         "academico.PerfilSGASimulado",
         "authentication.MfaDevice",
         "authentication.UserRole",

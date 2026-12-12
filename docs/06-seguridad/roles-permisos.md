@@ -24,6 +24,7 @@ Fuente: `RBAC_MATRIX` (código) == literal 6.2 de `specs/001/specify.md` (verifi
 | informes POST | — | — | allow | borrador | — | — | — | — |
 | declaratorias POST/PUT/PATCH | — | — | — | — | allow | — | — | — |
 | catalogos:requisitos POST/PUT | — | — | — | — | — | — | — | allow |
+| mensajes GET/POST/PATCH | own | own | own | own | own | own | — | own |
 | notificaciones GET/PATCH | own | carrera | facultad | facultad | facultad | carrera | — | allow |
 
 `*` En la descarga de documentos el scope `asignado` permite a la dependencia emisora acceder a las peticiones dirigidas a su rol. `—` = celda vacía = **denegado**.

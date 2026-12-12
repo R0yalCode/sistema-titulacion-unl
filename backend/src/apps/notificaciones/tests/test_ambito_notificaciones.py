@@ -34,6 +34,7 @@ CAMPOS_CONTRATO = {
     "categoria",
     "pendiente",
     "atendida_en",
+    "mensaje_interno",
     "id",
     "expediente",
     "expediente_numero",

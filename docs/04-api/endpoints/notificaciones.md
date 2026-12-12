@@ -30,7 +30,7 @@ Marca una notificación como leída.
 
 ## Tipos de aviso (2026-12-12)
 
-Cada aviso incluye `tipo`, `categoria`, `pendiente` y `atendida_en`. La categoría decide cómo se presenta:
+Cada aviso incluye `tipo`, `categoria`, `pendiente` y `atendida_en`. Los de mensajes llevan `mensaje_interno` y no tienen `expediente`. La categoría decide cómo se presenta:
 
 | Categoría | Tipos | Quién lo recibe | Se cierra cuando |
 |---|---|---|---|

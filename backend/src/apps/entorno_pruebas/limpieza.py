@@ -31,6 +31,7 @@ from apps.authentication.adapters.models import (
 from apps.entorno_pruebas.adapters.models import RegistroDatasetSintetico
 from apps.entorno_pruebas.dataset import PREFIJO_CORREO_LOCAL
 from apps.expedientes.adapters.models import ExpedienteTitulacion, HistorialEstado
+from apps.mensajeria.adapters.models import MensajeInterno
 from apps.notificaciones.adapters.models import EventoAuditoria, NotificacionInterna
 from apps.peticiones.adapters.management.commands.reconciliar_archivos import (
     rutas_referenciadas,
@@ -106,7 +107,17 @@ def planificar() -> Plan:
         ("checklist", ChecklistVerification.objects.filter(exp)),
         (
             "notificaciones",
-            NotificacionInterna.objects.filter(exp | Q(usuario_destino__in=usuarios)),
+            NotificacionInterna.objects.filter(
+                exp
+                | Q(usuario_destino__in=usuarios)
+                | Q(mensaje_interno__remitente__in=usuarios)
+            ),
+        ),
+        (
+            "mensajes",
+            MensajeInterno.objects.filter(
+                Q(remitente__in=usuarios) | Q(destinatario__in=usuarios)
+            ),
         ),
         (
             "eventos de auditoría",

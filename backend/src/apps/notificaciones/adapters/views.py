@@ -37,10 +37,13 @@ class NotificacionViewSet(ScopeFilterMixin, viewsets.ReadOnlyModelViewSet):
         return "notificaciones"
 
     def get_queryset(self):
-        """Notificaciones dirigidas al usuario y dentro de su ámbito."""
-        return self.scope_queryset(self.queryset, self.request).filter(
-            usuario_destino=self.request.user
-        )
+        """Notificaciones dirigidas al usuario y dentro de su ámbito.
+
+        Los avisos de mensajes no tienen expediente ni, por tanto, ámbito.
+        """
+        del_tramite = self.scope_queryset(self.queryset, self.request)
+        de_mensajes = self.queryset.filter(mensaje_interno__isnull=False)
+        return (del_tramite | de_mensajes).filter(usuario_destino=self.request.user)
 
     def list(self, request, *args, **kwargs):
         """GET /api/v1/notificaciones/ (T038).
