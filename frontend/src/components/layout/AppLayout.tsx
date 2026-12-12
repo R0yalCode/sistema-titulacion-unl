@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AuthContext } from '@/auth/AuthContext'
 import { OPERATIONAL_ROLES, ROLES_CON_NOTIFICACIONES } from '@/auth/roles'
-import { BellIcon, InboxIcon, InfoIcon, SettingsShieldIcon, UserIcon } from '@/components/ui/icons'
+import { BellIcon, InboxIcon, InfoIcon, MailIcon, SettingsShieldIcon, UserIcon } from '@/components/ui/icons'
 import { AdminSearch, enlacesConsola, type DestinoBusqueda } from '@/features/bandeja'
 import { useNotificaciones } from '@/features/dashboard'
 import { getEnv } from '@/lib/env'
@@ -15,7 +15,12 @@ import { useNombreVisible } from './useNombreVisible'
  * reales de cada rol (rutas y celdas RBAC existentes); el backend sigue
  * autorizando cada operación.
  */
-function buildNavItems(roles: string[], noLeidas: number, apiBaseUrl: string): ShellNavItem[] {
+function buildNavItems(
+  roles: string[],
+  noLeidas: number,
+  mensajesSinLeer: number,
+  apiBaseUrl: string,
+): ShellNavItem[] {
   const tiene = (lista: string[]) => roles.some((rol) => lista.includes(rol))
   const esAdministrador = roles.includes('ADMINISTRADOR')
   const group = esAdministrador ? 'Menú principal' : undefined
@@ -24,6 +29,7 @@ function buildNavItems(roles: string[], noLeidas: number, apiBaseUrl: string): S
     items.push({ to: '/bandeja', label: 'Bandeja de trabajo', icon: <InboxIcon />, group })
   }
   if (tiene(ROLES_CON_NOTIFICACIONES)) {
+    items.push({ to: '/mensajes', label: 'Mensajes', icon: <MailIcon />, count: mensajesSinLeer, group })
     items.push({ to: '/notificaciones', label: 'Notificaciones', icon: <BellIcon />, count: noLeidas, group })
   }
   if (tiene(OPERATIONAL_ROLES)) {
@@ -49,6 +55,7 @@ function seccionAdministrador(pathname: string): string {
   if (pathname === '/bandeja') return 'Panel'
   if (pathname.startsWith('/bandeja/') || pathname.startsWith('/expedientes/')) return 'Expediente'
   if (pathname.startsWith('/notificaciones')) return 'Notificaciones'
+  if (pathname.startsWith('/mensajes')) return 'Mensajes'
   if (pathname.startsWith('/perfil')) return 'Mi perfil'
   return 'Gestión de titulación'
 }
@@ -60,11 +67,13 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   const roles = auth?.user?.roles ?? []
   const conNotificaciones = roles.some((rol) => ROLES_CON_NOTIFICACIONES.includes(rol))
   const notificaciones = useNotificaciones({ enabled: conNotificaciones })
-  const noLeidas = notificaciones.data?.results.filter((notificacion) => !notificacion.leida).length ?? 0
+  const sinLeer = notificaciones.data?.results.filter((notificacion) => !notificacion.leida) ?? []
+  const noLeidas = sinLeer.length
+  const mensajesSinLeer = sinLeer.filter((notificacion) => notificacion.categoria === 'MENSAJE').length
   // AX-C: sin endpoint con el nombre del funcionario (BE-01) se muestra su rol y su cédula.
   const usuario = useNombreVisible()
   const esAdministrador = roles.includes('ADMINISTRADOR')
-  const navItems = buildNavItems(roles, noLeidas, env.apiBaseUrl)
+  const navItems = buildNavItems(roles, noLeidas, mensajesSinLeer, env.apiBaseUrl)
   const destinosBusqueda: DestinoBusqueda[] = esAdministrador
     ? [
         ...navItems
