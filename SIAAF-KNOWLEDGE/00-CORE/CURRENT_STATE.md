@@ -3,12 +3,20 @@ system: SGT-SIAAF
 type: current-state
 status: active
 source: verified-code + tasks.md + test-runs
-last_verified: 2026-12-09
+last_verified: 2026-12-11
 ---
 
 # Estado actual del proyecto
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
+
+## Refinamiento de «Mi perfil» del 2026-12-11 (rama `feat/perfil-avatar-tematico`, sin integrar)
+
+Sustituye la disposición y los diez accesorios descritos en el apartado siguiente. La vista principal es solo informativa; `/estudiante/perfil/editar` y `/perfil/editar` reúnen fotografía, accesorio y banner (cada uno «Sin accesorio» o «Graduación») con un único guardado. Banner persistido en `banner_perfil` (migración `authentication.0007`), aplicada solo en la copia de prueba de `:8001`.
+
+- Commits: N1 JuanCalopinoo `d7fc721`, N2 7777-C `40f50f1`, N3 JJOC3S `1ec7575`, N4 Dan1el17 `6b61dc3`, N5 R0yalCode.
+- Suite frontend 878/878; backend en SQLite 1060/1060.
+- Detalle: `docs/perfil/REFINAMIENTO_MI_PERFIL.md` y [[2026-12-11-refinamiento-mi-perfil]].
 
 ## Perfil personalizable y avatar temático del 2026-12-09 (rama `feat/perfil-avatar-tematico`, sin integrar)
 
