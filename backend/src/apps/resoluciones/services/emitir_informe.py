@@ -15,6 +15,7 @@ from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.verificacion.services import validar_checklist_completo
 from apps.resoluciones.adapters.pdf_generator import PDFGeneratorAdapter
 from apps.notificaciones.adapters.models import NotificacionInterna
+from core.adapters.pdf_institucional import leyenda_del_entorno
 from apps.expedientes.services.transiciones import (
     TransicionNoPermitidaError,
     transicion_permitida,
@@ -79,8 +80,14 @@ def _generar_numero_providencia(expediente: ExpedienteTitulacion) -> str:
 
 def _obtener_datos_expediente_para_pdf(expediente: ExpedienteTitulacion) -> dict:
     """Obtiene los datos del expediente formateados para el generador de PDF."""
+    from apps.academico.adapters.models import Carrera
     from apps.peticiones.adapters.models import PeticionDocumental
 
+    carrera = (
+        Carrera.objects.select_related("facultad")
+        .filter(pk=expediente.carrera_id)
+        .first()
+    )
     peticiones = PeticionDocumental.objects.filter(
         expediente=expediente
     ).select_related("requisito").order_by("requisito__codigo_requisito")
@@ -98,8 +105,8 @@ def _obtener_datos_expediente_para_pdf(expediente: ExpedienteTitulacion) -> dict
         "numero_expediente": expediente.numero_expediente,
         "estudiante_nombre": expediente.estudiante.get_full_name() or expediente.estudiante.username,
         "estudiante_cedula": expediente.estudiante.cedula or "N/A",
-        "carrera_nombre": "Computación",  # TODO: obtener de catálogo si está disponible
-        "facultad_nombre": "FEIRNNR",
+        "carrera_nombre": carrera.nombre if carrera else "No registrada",
+        "facultad_nombre": carrera.facultad.nombre if carrera else "No registrada",
         "fecha_recepcion": expediente.fecha_recepcion.strftime("%d/%m/%Y") if expediente.fecha_recepcion else "N/A",
         "fecha_limite_atencion": expediente.fecha_limite_atencion.strftime("%d/%m/%Y") if expediente.fecha_limite_atencion else "N/A",
     }, checklist
@@ -225,7 +232,7 @@ def execute(usuario, expediente_id, dictamen: str = "APTO", fundamentacion: str 
             datos_expediente, checklist = _obtener_datos_expediente_para_pdf(expediente)
             datos_secretario = {
                 "nombre_completo": usuario.get_full_name() or usuario.username,
-                "cargo": "SECRETARIO/A-ABOGADO/A - FEIRNNR",
+                "cargo": "SECRETARIO/A-ABOGADO/A",
                 "ci": usuario.cedula or "N/A",
             }
 
@@ -239,6 +246,7 @@ def execute(usuario, expediente_id, dictamen: str = "APTO", fundamentacion: str 
                 numero_providencia=numero_providencia,
                 archivo_salida=None,  # Auto-generar
                 es_borrador=False,  # Informe final
+                leyenda=leyenda_del_entorno(),
             )
             archivo_creado = archivo_pdf
 

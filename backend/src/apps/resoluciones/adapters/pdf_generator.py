@@ -58,6 +58,12 @@ def _raiz_almacenamiento_privado() -> str:
         raiz_privada = Path(settings.MEDIA_ROOT) / "private"
     return str(raiz_privada)
 
+from core.adapters.pdf_institucional import (
+    MARGEN_INFERIOR,
+    MARGEN_LATERAL,
+    MARGEN_SUPERIOR,
+    MarcoInstitucional,
+)
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
@@ -221,6 +227,13 @@ class PDFGeneratorAdapter:
                 alignment=TA_CENTER,
                 textColor=colors.grey,
             ),
+            "celda": ParagraphStyle(
+                "Celda",
+                parent=styles["Normal"],
+                fontName="Helvetica",
+                fontSize=8,
+                leading=10,
+            ),
             "pie_pagina": ParagraphStyle(
                 "PiePagina",
                 parent=styles["Normal"],
@@ -244,53 +257,6 @@ class PDFGeneratorAdapter:
     # ============================================================
     # COMPONENTES REUTILIZABLES
     # ============================================================
-
-    def _build_header(self, styles: Dict[str, ParagraphStyle]) -> List:
-        """Construye el encabezado institucional UNL-FEIRNNR."""
-        elements = []
-
-        # Logo placeholder + textos institucionales
-        header_data = [
-            [
-                "",  # Placeholder para logo
-                [
-                    Paragraph(
-                        "UNIVERSIDAD NACIONAL DE LOJA",
-                        styles["titulo_institucional"],
-                    ),
-                    Paragraph(
-                        "FACULTAD DE LA ENERGÍA, LAS INDUSTRIAS Y LOS RECURSOS NATURALES NO RENOVABLES",
-                        styles["subtitulo_institucional"],
-                    ),
-                    Paragraph(
-                        "CARRERA DE COMPUTACIÓN",
-                        styles["subtitulo_institucional"],
-                    ),
-                    Paragraph(
-                        "SECRETARÍA GENERAL DE ABOGACÍA / DECANATO",
-                        styles["subtitulo_institucional"],
-                    ),
-                ],
-            ]
-        ]
-
-        header_table = Table(header_data, colWidths=[3.5 * cm, 14 * cm])
-        header_table.setStyle(
-            TableStyle(
-                [
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("ALIGN", (0, 0), (0, 0), "CENTER"),
-                    ("ALIGN", (1, 0), (1, 0), "CENTER"),
-                    ("TOPPADDING", (0, 0), (-1, -1), 6),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                    ("LINEBELOW", (0, 0), (-1, -1), 1.5, self.COLOR_UNL_AZUL),
-                ]
-            )
-        )
-        elements.append(header_table)
-        elements.append(Spacer(1, 8))
-
-        return elements
 
     def _build_linea_horizontal(self, color=None, width=1) -> HRFlowable:
         """Línea horizontal decorativa."""
@@ -332,20 +298,20 @@ class PDFGeneratorAdapter:
                 colors.green if item.get("estado") == "VERIFICADO" else colors.red
             )
             estado_style = ParagraphStyle(
-                "EstadoStyle", parent=styles["texto_normal"], textColor=estado_color
+                "EstadoStyle", parent=styles["celda"], textColor=estado_color
             )
 
             data.append(
                 [
-                    Paragraph(str(i), styles["texto_normal"]),
-                    Paragraph(item.get("codigo", ""), styles["texto_normal"]),
-                    Paragraph(item.get("nombre", ""), styles["texto_normal"]),
+                    Paragraph(str(i), styles["celda"]),
+                    Paragraph(item.get("codigo", ""), styles["celda"]),
+                    Paragraph(item.get("nombre", ""), styles["celda"]),
                     Paragraph(item.get("estado", ""), estado_style),
-                    Paragraph(item.get("observacion", "-"), styles["texto_normal"]),
+                    Paragraph(item.get("observacion") or "—", styles["celda"]),
                 ]
             )
 
-        col_widths = [0.8 * cm, 2 * cm, 7 * cm, 2.5 * cm, 4.7 * cm]
+        col_widths = [0.8 * cm, 5.7 * cm, 5.8 * cm, 2.2 * cm, 2.5 * cm]
         table = Table(data, colWidths=col_widths, repeatRows=1)
         table.setStyle(
             TableStyle(
@@ -393,7 +359,7 @@ class PDFGeneratorAdapter:
         elements = []
 
         # Línea de firma
-        elements.append(Spacer(1, 40))
+        elements.append(Spacer(1, 12))
         elements.append(
             Paragraph("________________________________________", s["firma"])
         )
@@ -405,23 +371,30 @@ class PDFGeneratorAdapter:
 
         return elements
 
-    def _build_footer(
+    def _marco(
         self,
+        expediente: Dict[str, Any],
         numero_documento: str,
-        fecha: datetime,
-        styles: Dict[str, ParagraphStyle],
-    ) -> List:
-        """Construye pie de página con metadatos."""
-        elements = []
-        elements.append(Spacer(1, 20))
-        elements.append(self._build_linea_horizontal(self.COLOR_GRIS_MEDIO, 0.5))
-        elements.append(
-            Paragraph(
-                f"Documento: {numero_documento} | Generado: {fecha.strftime('%d/%m/%Y %H:%M')} | UNL-FEIRNNR - Sistema de Titulación",
-                styles["pie_pagina"],
-            )
+        leyenda: Optional[str],
+        es_borrador: bool,
+    ):
+        """Encabezado y pie institucionales de cada página (y marca de borrador)."""
+        marco = MarcoInstitucional(
+            facultad=expediente.get("facultad_nombre") or "",
+            carrera=expediente.get("carrera_nombre") or "",
+            pie=(
+                f"{numero_documento} · Generado el "
+                f"{datetime.now().strftime('%d/%m/%Y %H:%M')} · SGT-SIAAF"
+            ),
+            leyenda=leyenda,
         )
-        return elements
+
+        def dibujar(canvas, doc):
+            marco(canvas, doc)
+            if es_borrador:
+                self._build_marca_borrador(canvas, doc)
+
+        return dibujar
 
     def _build_marca_borrador(self, canvas, doc):
         """Dibuja marca de agua 'BORRADOR' en cada página."""
@@ -446,6 +419,7 @@ class PDFGeneratorAdapter:
         numero_providencia: Optional[str] = None,
         archivo_salida: Optional[str] = None,
         es_borrador: bool = True,
+        leyenda: Optional[str] = None,
     ) -> str:
         """
         Genera Providencia N° 590 (Informe de Aptitud Legal).
@@ -458,6 +432,7 @@ class PDFGeneratorAdapter:
             numero_providencia: Número de providencia (se autogenera si None)
             archivo_salida: Ruta completa del archivo PDF (se autogenera si None)
             es_borrador: Si True, agrega marca de agua "BORRADOR"
+            leyenda: Aviso visible en cada página (p. ej. documento de prueba)
 
         Returns:
             Ruta absoluta del archivo PDF generado
@@ -484,14 +459,12 @@ class PDFGeneratorAdapter:
         doc = SimpleDocTemplate(
             archivo_salida,
             pagesize=A4,
-            leftMargin=2 * cm,
-            rightMargin=2 * cm,
-            topMargin=1.5 * cm,
-            bottomMargin=2 * cm,
+            leftMargin=MARGEN_LATERAL,
+            rightMargin=MARGEN_LATERAL,
+            topMargin=MARGEN_SUPERIOR,
+            bottomMargin=MARGEN_INFERIOR,
+            title=f"Providencia N° 590 · {numero_providencia}",
         )
-
-        # ===== ENCABEZADO INSTITUCIONAL =====
-        elements.extend(self._build_header(styles))
 
         # ===== TÍTULO DEL DOCUMENTO =====
         elements.append(self._build_linea_horizontal())
@@ -511,7 +484,7 @@ class PDFGeneratorAdapter:
             ("Estudiante:", expediente.get("estudiante_nombre", "N/A")),
             ("Cédula:", expediente.get("estudiante_cedula", "N/A")),
             ("Carrera:", expediente.get("carrera_nombre", "N/A")),
-            ("Facultad:", "FEIRNNR"),
+            ("Facultad:", expediente.get("facultad_nombre", "N/A")),
             ("Fecha Recepción:", self._formato_fecha(expediente.get("fecha_recepcion"))),
             ("Fecha Límite:", self._formato_fecha(expediente.get("fecha_limite_atencion"))),
         ]
@@ -557,6 +530,7 @@ class PDFGeneratorAdapter:
         )
 
         # ===== DICTAMEN LEGAL =====
+        inicio_dictamen = len(elements)
         elements.append(Paragraph("IV. DICTAMEN LEGAL", styles["encabezado_seccion"]))
 
         dictamen_color = colors.green if dictamen == "APTO" else colors.red
@@ -618,7 +592,7 @@ class PDFGeneratorAdapter:
             )
         )
 
-        elements.append(Spacer(1, 15))
+        elements.append(Spacer(1, 6))
         elements.append(
             Paragraph(
                 f"Loja, {self._formato_fecha_larga(datetime.now())}",
@@ -626,21 +600,18 @@ class PDFGeneratorAdapter:
             )
         )
 
-        # ===== PIE DE PÁGINA =====
-        elements.extend(self._build_footer(numero_providencia, datetime.now(), styles))
-
         # Construir PDF (si falla, se libera el archivo reservado)
-        if es_borrador:
-            _construir_o_liberar(
-                doc,
-                archivo_salida,
-                reservada,
-                flowables=elements,
-                onFirstPage=self._build_marca_borrador,
-                onLaterPages=self._build_marca_borrador,
-            )
-        else:
-            _construir_o_liberar(doc, archivo_salida, reservada, flowables=elements)
+        # El dictamen y su firma van siempre en la misma página.
+        elements[inicio_dictamen:] = [KeepTogether(elements[inicio_dictamen:])]
+        marco = self._marco(expediente, numero_providencia, leyenda, es_borrador)
+        _construir_o_liberar(
+            doc,
+            archivo_salida,
+            reservada,
+            flowables=elements,
+            onFirstPage=marco,
+            onLaterPages=marco,
+        )
 
         return archivo_salida
 
@@ -652,6 +623,7 @@ class PDFGeneratorAdapter:
         numero_memorando: Optional[str] = None,
         archivo_salida: Optional[str] = None,
         es_borrador: bool = True,
+        leyenda: Optional[str] = None,
     ) -> str:
         """
         Genera Memorando N° 162 (Declaratoria de Aptitud Legal).
@@ -663,6 +635,7 @@ class PDFGeneratorAdapter:
             numero_memorando: Número de memorando (se autogenera si None)
             archivo_salida: Ruta completa del archivo PDF
             es_borrador: Si True, agrega marca de agua "BORRADOR"
+            leyenda: Aviso visible en cada página (p. ej. documento de prueba)
 
         Returns:
             Ruta absoluta del archivo PDF generado
@@ -687,14 +660,12 @@ class PDFGeneratorAdapter:
         doc = SimpleDocTemplate(
             archivo_salida,
             pagesize=A4,
-            leftMargin=2 * cm,
-            rightMargin=2 * cm,
-            topMargin=1.5 * cm,
-            bottomMargin=2 * cm,
+            leftMargin=MARGEN_LATERAL,
+            rightMargin=MARGEN_LATERAL,
+            topMargin=MARGEN_SUPERIOR,
+            bottomMargin=MARGEN_INFERIOR,
+            title=f"Memorando N° 162 · {numero_memorando}",
         )
-
-        # ===== ENCABEZADO INSTITUCIONAL =====
-        elements.extend(self._build_header(styles))
 
         # ===== TÍTULO =====
         elements.append(self._build_linea_horizontal())
@@ -736,7 +707,6 @@ class PDFGeneratorAdapter:
 
         for considerando in considerandos:
             elements.append(Paragraph(considerando, styles["texto_normal"]))
-            elements.append(Spacer(1, 4))
 
         # ===== RESUELVE =====
         elements.append(Paragraph("RESUELVE:", styles["encabezado_seccion"]))
@@ -754,19 +724,18 @@ class PDFGeneratorAdapter:
 
         for item in resuelve_items:
             elements.append(Paragraph(item, styles["texto_normal"]))
-            elements.append(Spacer(1, 6))
 
         # ===== FIRMA DECANO =====
         elements.extend(
             self._build_firma_block(
                 nombre=decano.get("nombre_completo", "__________________________"),
-                cargo=decano.get("cargo", "DECANO/A - FEIRNNR"),
+                cargo=decano.get("cargo", "DECANO/A"),
                 ci=decano.get("ci"),
                 styles=styles,
             )
         )
 
-        elements.append(Spacer(1, 15))
+        elements.append(Spacer(1, 6))
         elements.append(
             Paragraph(
                 f"Loja, {self._formato_fecha_larga(datetime.now())}",
@@ -775,7 +744,6 @@ class PDFGeneratorAdapter:
         )
 
         # ===== CC =====
-        elements.append(Spacer(1, 20))
         elements.append(self._build_linea_horizontal(self.COLOR_GRIS_MEDIO, 0.5))
         elements.append(
             Paragraph(
@@ -788,21 +756,16 @@ class PDFGeneratorAdapter:
             )
         )
 
-        # ===== PIE DE PÁGINA =====
-        elements.extend(self._build_footer(numero_memorando, datetime.now(), styles))
-
         # Construir PDF (si falla, se libera el archivo reservado)
-        if es_borrador:
-            _construir_o_liberar(
-                doc,
-                archivo_salida,
-                reservada,
-                flowables=elements,
-                onFirstPage=self._build_marca_borrador,
-                onLaterPages=self._build_marca_borrador,
-            )
-        else:
-            _construir_o_liberar(doc, archivo_salida, reservada, flowables=elements)
+        marco = self._marco(expediente, numero_memorando, leyenda, es_borrador)
+        _construir_o_liberar(
+            doc,
+            archivo_salida,
+            reservada,
+            flowables=elements,
+            onFirstPage=marco,
+            onLaterPages=marco,
+        )
 
         return archivo_salida
 
