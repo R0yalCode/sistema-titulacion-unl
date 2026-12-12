@@ -16,5 +16,6 @@ segno>=1.6,<2.0
 cryptography>=50.0.0,<51.0
 # Fotografías de perfil (P3, autorizado por el responsable el 2026-12-09):
 # decodificación, normalización a WebP y eliminación de metadatos en el
-# servidor. Ya se instalaba como dependencia de reportlab; se declara.
-pillow>=11.0,<14.0
+# servidor. Ya se instalaba como dependencia de reportlab; se declara. Mínimo
+# 13.0.0: las versiones anteriores tienen vulnerabilidades publicadas.
+pillow>=13.0.0,<14.0
