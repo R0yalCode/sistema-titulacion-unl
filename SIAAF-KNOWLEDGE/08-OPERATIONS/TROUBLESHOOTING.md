@@ -25,7 +25,7 @@ Para reconstruir el backend tras cambios de código:
 docker compose up --build -d backend
 ```
 
-> ⚠️ Este comando **recrea** el contenedor `backend`. En desarrollo los PDF se guardan en `backend/src/media`, fuera del volumen `media_data`, así que **se pierden** y sus filas quedan sin archivo. Ver [[INITIAL_DATA]] §8.
+> Este comando **recrea** el contenedor `backend`. Los PDF y las fotos de perfil se conservan en el volumen `media_data`. Si el contenedor es anterior al 2026-12-11, copie antes sus archivos: `docs/08-infraestructura/docker.md`.
 
 ## Problemas frecuentes
 

@@ -18,8 +18,9 @@ const MfaResetRequestPage = lazy(() => import('@/features/auth/MfaResetRequestPa
 const MfaResetConfirmPage = lazy(() => import('@/features/auth/MfaResetConfirmPage'))
 const StudentDashboardPage = lazy(() => import('@/features/dashboard/StudentDashboardPage'))
 const NotificacionesPage = lazy(() => import('@/features/dashboard/NotificacionesPage'))
-const PerfilEstudiantePage = lazy(() => import('@/features/dashboard/PerfilPage'))
-const PerfilFuncionarioPage = lazy(() => import('@/features/cuenta/PerfilFuncionarioPage'))
+// «Mi perfil» único para estudiantes y funcionarios (P1, perfil y avatar).
+const MiPerfilPage = lazy(() => import('@/features/perfil/MiPerfilPage'))
+const EditarPerfilPage = lazy(() => import('@/features/perfil/EditarPerfilPage'))
 const NuevaSolicitudPage = lazy(() => import('@/features/solicitud/NuevaSolicitudPage'))
 const ExpedientePage = lazy(() => import('@/features/expediente/ExpedientePage'))
 const PeticionesPage = lazy(() => import('@/features/peticiones/PeticionesPage'))
@@ -126,7 +127,8 @@ export function AppRouter() {
                 <Route element={<StudentDashboardPage />} path="/estudiante" />
                 <Route element={<NuevaSolicitudPage />} path="/estudiante/solicitud/nueva" />
                 <Route element={<NotificacionesPage />} path="/estudiante/notificaciones" />
-                <Route element={<PerfilEstudiantePage />} path="/estudiante/perfil" />
+                <Route element={<MiPerfilPage />} path="/estudiante/perfil" />
+                <Route element={<EditarPerfilPage />} path="/estudiante/perfil/editar" />
               </Route>
             </Route>
             <Route element={<ExpedienteLayout />}>
@@ -145,7 +147,8 @@ export function AppRouter() {
                   element={<NotificacionesPage expedienteHref={(id) => `/bandeja/${id}`} />}
                   path="/notificaciones"
                 />
-                <Route element={<PerfilFuncionarioPage />} path="/perfil" />
+                <Route element={<MiPerfilPage />} path="/perfil" />
+                <Route element={<EditarPerfilPage />} path="/perfil/editar" />
               </Route>
               <Route element={<NoHabilitadoPage />} path="/no-habilitado" />
             </Route>

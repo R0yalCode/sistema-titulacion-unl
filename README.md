@@ -172,7 +172,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/login # 200
 
 > Use **`localhost`**, no `127.0.0.1`. El navegador los trata como orígenes distintos y las llamadas a la API pueden fallar.
 
-> ⚠️ **Documentos en desarrollo:** los PDF se guardan en `backend/src/media`, fuera del volumen `media_data`. **Recrear el contenedor `backend` borra los documentos cargados** y deja sus registros sin archivo. `docker compose down -v` elimina además la base de datos.
+> ⚠️ **Documentos en desarrollo:** los PDF y las fotografías de perfil se guardan en el volumen `media_data` y sobreviven a la reconstrucción del contenedor `backend`. `docker compose down -v` **elimina ese volumen y la base de datos**. Si su contenedor es anterior al 2026-12-11, siga antes [esta actualización](docs/08-infraestructura/docker.md#actualizar-un-contenedor-anterior-al-2026-12-11).
 
 Operaciones habituales y solución de problemas: [`TROUBLESHOOTING.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/TROUBLESHOOTING.md).
 

@@ -5,6 +5,9 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
 
+from apps.authentication.domain.accesorios_perfil import ACCESORIOS_PERFIL
+from apps.authentication.domain.banners_perfil import BANNERS_PERFIL
+
 ROLE_ESTUDIANTE = "ESTUDIANTE"
 ROLE_SECRETARIA_CARRERA = "SECRETARIA_CARRERA"
 ROLE_SECRETARIO_ABOGADO = "SECRETARIO_ABOGADO"
@@ -93,6 +96,20 @@ class User(AbstractUser):
     )
     carrera_id = models.UUIDField(null=True, blank=True)
     facultad_id = models.UUIDField(null=True, blank=True)
+    # Perfil personalizable (P4). La fotografía se guarda normalizada en el
+    # almacenamiento privado (media/private/perfiles/); aquí solo su ruta
+    # relativa, nunca la imagen. La versión cambia con cada cambio de foto
+    # (invalida cachés del cliente). Valores por defecto: sin foto ni
+    # accesorio, de modo que las cuentas existentes no cambian.
+    foto_perfil = models.CharField(max_length=255, blank=True, default="")
+    foto_perfil_version = models.PositiveIntegerField(default=0)
+    accesorio_perfil = models.CharField(
+        max_length=32, blank=True, default="", choices=ACCESORIOS_PERFIL
+    )
+    # Banner de «Mi perfil» (N1); vacío = banner institucional sin decoración.
+    banner_perfil = models.CharField(
+        max_length=32, blank=True, default="", choices=BANNERS_PERFIL
+    )
 
     objects = UserManager()
 

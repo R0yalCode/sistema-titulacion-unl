@@ -24,7 +24,7 @@ Red `backend_net`. Desde el 2026-11-12 (rama `fix/docker-nginx-frontend`), el fr
 - **React Router:** la ruta `/` y el resto de rutas usan `try_files $uri $uri/ /index.html`. Los recursos de `/assets/` con hash llevan `Cache-Control: public, max-age=31536000, immutable` y responden 404 si no existen; `index.html` se sirve con `no-cache`.
 - **Redirecciones:** `absolute_redirect off`, para que `/admin` redirija a `/admin/` conservando el puerto 8000.
 - **`/media/`:** no se sirve desde el volumen `media_data`, porque los PDF del trámite son privados y solo salen por la API.
-- **Persistencia de documentos en desarrollo:** `MEDIA_ROOT` es `backend/src/media`, mientras el volumen `media_data` se monta en `/app/backend/media`. Recrear el contenedor `backend` **borra los PDF cargados** ([[INITIAL_DATA]] §8).
+- **Persistencia de documentos en desarrollo:** `media_data` se monta en `/app/backend/src/media`, que es `MEDIA_ROOT`: los PDF y las fotos de perfil sobreviven a la recreación del contenedor. Hasta el 2026-12-11 se montaba en `/app/backend/media` y se perdían; para actualizar, `docs/08-infraestructura/docker.md`.
 - **Configuración montada:** `nginx/nginx.conf` es un archivo montado suelto. Tras editarlo, `docker compose restart nginx`; ni `nginx -s reload` ni `up --build` ven el archivo nuevo, porque el contenedor conserva el inodo antiguo. Esa fue la causa del 404 de Django en `/`.
 
 El servidor de desarrollo de Vite (`npm --prefix frontend run dev`, puerto 5173) sigue disponible para trabajar con recarga en caliente.

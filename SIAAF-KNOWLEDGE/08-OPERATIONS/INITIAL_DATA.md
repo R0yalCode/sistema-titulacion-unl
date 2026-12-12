@@ -190,7 +190,7 @@ El superusuario también necesita un rol, por ejemplo `ADMINISTRADOR`, para usar
 |---|---|
 | `registrar_entorno_bd desarrollo` sobre una base real sin marca | **Habilitaría la carga.** Confirme siempre que la base es local |
 | Repetir `seed_initial_data` tras retirar un rol | Restaura ese rol en la cuenta |
-| Recrear el contenedor `backend` de desarrollo | Borra los PDF, que están en `backend/src/media`, fuera del volumen. Sus filas quedan sin archivo |
+| Recrear el contenedor `backend` de desarrollo | Conserva los PDF y las fotos, que están en el volumen `media_data` (desde el 2026-12-11) |
 | `docker compose down -v` | Elimina la base de datos y los volúmenes |
 | `reconciliar_archivos --eliminar --confirmar` | Borra archivos huérfanos. Sin esas opciones es de solo lectura |
 | Cambiar `SECRET_KEY` en desarrollo | Invalida los autenticadores registrados |

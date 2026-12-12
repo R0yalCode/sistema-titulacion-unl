@@ -169,6 +169,15 @@ def test_rutas_de_produccion_coinciden_con_los_volumenes(tmp_path):
     assert "static_data_prod:/app/backend/staticfiles" in volumenes
 
 
+def test_desarrollo_monta_el_volumen_en_media_root():
+    """Fuera del volumen, los PDF y las fotos se pierden al recrear el backend."""
+    from config.settings import base
+
+    compose = yaml.safe_load((RAIZ / "docker-compose.yml").read_text(encoding="utf-8"))
+    media = Path("/app/backend") / Path(base.MEDIA_ROOT).relative_to(BACKEND)
+    assert f"media_data:{media}" in compose["services"]["backend"]["volumes"]
+
+
 def test_nginx_no_monta_documentos_y_lee_estaticos_en_solo_lectura():
     nginx = _servicios()["nginx"]
     assert not any("media" in volumen for volumen in nginx["volumes"])

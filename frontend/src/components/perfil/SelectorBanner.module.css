@@ -1,0 +1,9 @@
+.miniatura {
+  height: 7rem;
+}
+
+@media (max-width: 480px) {
+  .miniatura {
+    height: 5rem;
+  }
+}

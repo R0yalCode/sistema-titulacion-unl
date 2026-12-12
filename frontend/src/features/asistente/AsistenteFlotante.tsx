@@ -1,6 +1,7 @@
 import { useContext, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useNombreVisible } from '@/components/layout/useNombreVisible'
+import { AvatarUsuarioActual } from '@/components/perfil/AvatarUsuarioActual'
 import { CloseIcon, SendIcon } from '@/components/ui/icons'
 import {
   AsistenteNoDisponibleError,
@@ -220,6 +221,9 @@ export function AsistenteFlotante() {
                   key={mensaje.id}
                 >
                   <p className="sr-only">{mensaje.autor === 'usuario' ? 'Tú:' : `${ASISTENTE.nombre}:`}</p>
+                  {mensaje.autor === 'usuario' && (
+                    <AvatarUsuarioActual className={styles.avatarMensaje} decorativo nombre={usuario.nombre} tamano="xs" />
+                  )}
                   {mensaje.parrafos.map((parrafo) => (
                     <p key={parrafo}>{parrafo}</p>
                   ))}

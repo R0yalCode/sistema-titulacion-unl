@@ -349,9 +349,18 @@
 }
 
 .usuario {
+  position: relative;
+  margin-right: 2.25rem;
   align-self: flex-end;
   background: var(--color-brand);
   color: var(--color-text-inverse);
+}
+
+/* Avatar propio junto a cada mensaje del usuario, fuera de la burbuja. */
+.avatarMensaje {
+  position: absolute;
+  top: 0.4rem;
+  right: -2.25rem;
 }
 
 .asistente {

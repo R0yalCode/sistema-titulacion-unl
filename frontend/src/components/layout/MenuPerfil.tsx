@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDownIcon, LockIcon, LogoutIcon, UserIcon } from '@/components/ui/icons'
-import { iniciales } from './nombreVisible'
+import { AvatarUsuarioActual } from '@/components/perfil/AvatarUsuarioActual'
 import styles from './MenuPerfil.module.css'
 
 /** Mecanismo de recuperación existente (correo con enlace): no hay cambio de contraseña con sesión iniciada. */
@@ -127,7 +127,6 @@ export function MenuPerfil({ nombre, detalle, perfilTo, onCerrarSesion }: MenuPe
     onCerrarSesion()
   }
 
-  const avatar = iniciales(nombre)
   // Nombre accesible explícito: los <span> contiguos se concatenarían sin
   // separador ("…PruebaEstudiante"). Contiene el texto visible (WCAG 2.5.3).
   const etiqueta = `Menú de usuario: ${nombre}${detalle ? `, ${detalle}` : ''}`
@@ -146,9 +145,7 @@ export function MenuPerfil({ nombre, detalle, perfilTo, onCerrarSesion }: MenuPe
         onClick={() => (abierto ? cerrar(false) : abrir('primero'))}
         onKeyDown={alPulsarTeclaBoton}
       >
-        <span aria-hidden="true" className={styles.avatar}>
-          {avatar || <UserIcon size={18} />}
-        </span>
+        <AvatarUsuarioActual className={styles.avatar} decorativo nombre={nombre} tamano="sm" />
         <span aria-hidden="true" className={styles.texto}>
           <span className={styles.nombre}>{nombre}</span>
           {detalle && <span className={styles.detalle}>{detalle}</span>}
@@ -159,9 +156,7 @@ export function MenuPerfil({ nombre, detalle, perfilTo, onCerrarSesion }: MenuPe
       {abierto && (
         <div className={styles.desplegable}>
           <div className={styles.cabecera}>
-            <span aria-hidden="true" className={styles.avatarGrande}>
-              {avatar || <UserIcon size={20} />}
-            </span>
+            <AvatarUsuarioActual className={styles.avatarGrande} decorativo nombre={nombre} tamano="md" />
             <span className={styles.identidad}>
               <span className={styles.nombreCabecera}>{nombre}</span>
               {detalle && <span className={styles.detalle}>{detalle}</span>}

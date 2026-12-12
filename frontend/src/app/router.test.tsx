@@ -101,7 +101,7 @@ describe('AppRouter', () => {
     it('muestra el perfil con los datos reales del estudiante', async () => {
       renderRouterAs(ESTUDIANTE, '/estudiante/perfil')
       expect(await screen.findByRole('heading', { level: 1, name: 'Mi perfil' })).toBeInTheDocument()
-      expect(await screen.findByText('estudiante.prueba@unl.edu.ec')).toBeInTheDocument()
+      expect((await screen.findAllByText('estudiante.prueba@unl.edu.ec')).length).toBeGreaterThan(0)
     })
 
     it('el estudiante ve /expedientes/:id dentro de su portal', async () => {

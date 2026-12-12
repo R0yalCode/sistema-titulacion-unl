@@ -58,8 +58,8 @@ registrada en `DECISION_LOG.md`, no en `backend/`):
 | Estáticos | `/app/backend/staticfiles` | `static_data_prod` | Nginx, en solo lectura desde `/var/www/static` |
 
 Estas rutas se aplican solo a `config.settings.production`. En desarrollo,
-`MEDIA_ROOT` sigue siendo `backend/src/media`, fuera del volumen `media_data`:
-recrear el contenedor de desarrollo elimina los documentos subidos.
+`MEDIA_ROOT` es `backend/src/media`, donde se monta el volumen `media_data`:
+los documentos subidos sobreviven a la recreación del contenedor.
 
 ### Procedimiento
 
