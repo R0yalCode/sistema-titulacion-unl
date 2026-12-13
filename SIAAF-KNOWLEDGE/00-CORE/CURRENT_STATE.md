@@ -10,9 +10,16 @@ last_verified: 2026-12-12
 
 > Instantánea general del **2026-11-11**, con la integración del **2026-11-22** añadida abajo. Actualizar al cerrar cada tarea ([[KNOWLEDGE_MAINTENANCE]]).
 
+## Demostración institucional integral del 2026-12-12 (rama local `feat/demo-institucional-integral`; activa en `:8000`, **sin integrar**)
+
+Mensajería interna (`apps/mensajeria`), notificaciones por categoría con tareas que se cierran solas, bandeja y gestión documental de la Secretaría, lectura de los PDF para Abogado, Analista y Decano (cierra H-07) y dataset de 26 cuentas con identidades propias fuera de Git. Migraciones `mensajeria.0001` y `notificaciones.0003`–`0004`, aplicadas en `:8000`.
+
+- Commits DI-1 a DI-10, dos por integrante. Frontend 902/902; backend 1455 en SQLite.
+- Detalle: `docs/testing/DEMO_INSTITUCIONAL_INTEGRAL.md`, DK-016 y [[2026-12-12-demo-institucional-integral]].
+
 ## Dataset institucional de pruebas del 2026-12-12 (integrado en `develop`; cargado en `:8000`)
 
-25 cuentas ficticias: 3 escenarios por cada uno de los 7 roles y 4 estudiantes de apoyo, con 6 expedientes y 33 PDF completos (1,26 MB; antes 806 MB). `:8000` está migrado (`authentication.0008`, `peticiones.0005`) y ejecuta el backend de esta versión, con «Mi perfil» activo. Comandos: `seed_sgt_siaaf` y `limpiar_datos_prueba`. Pendiente conocido: H-07 (Abogado y Analista no abren los PDF).
+25 cuentas ficticias: 3 escenarios por cada uno de los 7 roles y 4 estudiantes de apoyo, con 6 expedientes y 33 PDF completos (1,26 MB; antes 806 MB). `:8000` está migrado (`authentication.0008`, `peticiones.0005`) y ejecuta el backend de esta versión, con «Mi perfil» activo. Comandos: `seed_sgt_siaaf` y `limpiar_datos_prueba`. H-07 (Abogado y Analista no abrían los PDF) se resuelve en la fase del apartado anterior.
 
 - Commits: DS-1 7777-C `78597a1`, DS-2 JuanCalopinoo `9f9462b`, DS-3 JJOC3S `588a815`, DS-4 Dan1el17 `ec4fbf8`, DS-5 R0yalCode.
 - Detalle: `docs/testing/DATASET_PRUEBAS_INSTITUCIONAL.md` y [[2026-12-12-dataset-institucional]].

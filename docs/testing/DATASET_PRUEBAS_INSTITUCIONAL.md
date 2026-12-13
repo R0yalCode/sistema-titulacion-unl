@@ -1,6 +1,6 @@
 # Dataset institucional de pruebas (`sgt-siaaf-v2`)
 
-Fecha: 2026-12-12. Sustituye al lote `sgt-siaaf-v1` (70 u 80 cuentas). **Solo para bases locales de desarrollo.** Las identidades son ficticias y los documentos no tienen validez oficial.
+Fecha: 2026-12-12 (segunda revisión: identidades propias, expediente observado y mensajes). Sustituye al lote `sgt-siaaf-v1` (70 u 80 cuentas). **Solo para bases locales de desarrollo.** Las identidades son ficticias y los documentos no tienen validez oficial.
 
 ## 1. Roles vigentes
 
@@ -8,7 +8,7 @@ Siete: `ESTUDIANTE`, `SECRETARIA_CARRERA`, `DIRECTOR_CARRERA`, `SECRETARIO_ABOGA
 
 ## 2. Cuentas
 
-25 en total: **21 principales** (3 por rol) y **4 estudiantes de apoyo** (D–G). Las de apoyo existen porque cada estudiante solo puede tener un expediente activo (RN-001) y Abogado, Analista y Decano necesitan expedientes en sus etapas.
+26 en total: **21 principales** (3 por rol) y **5 estudiantes de apoyo** (D–H). Las de apoyo existen porque cada estudiante solo puede tener un expediente activo (RN-001) y Abogado, Analista y Decano necesitan expedientes en sus etapas. H aporta la única etapa que faltaba: un documento observado.
 
 Cada letra trabaja en un ámbito propio:
 
@@ -20,7 +20,9 @@ Cada letra trabaja en un ámbito propio:
 
 ## 3. Credenciales
 
-- **Correo:** `sgtdemo.<usuario>@unl.edu.ec` (no son buzones reales).
+- **Identidades:** nombres, apellidos y usuario `nombre.apellido` ficticios, leídos de un archivo JSON local con `--identidades`. **No se versionan:** el repositorio es público y los correos usan el dominio institucional. En este documento las cuentas se nombran por rol y letra.
+- **Sin ese archivo:** `--correo-institucional` crea `sgtdemo.<usuario>@unl.edu.ec` con nombres neutros.
+- **Ninguno es un buzón verificado.** El comando se niega a ejecutarse si el sistema puede enviar correo real.
 - **Contraseña inicial:** una sola para todas. No está en el repositorio: la define quien carga el dataset en `SEED_DATASET_PASSWORD`. Guárdela fuera del repositorio con permisos 600.
 - **Estado:** activas, sin `is_staff`, sin `is_superuser` y **sin 2FA registrado**.
 
@@ -35,21 +37,22 @@ Cada letra trabaja en un ámbito propio:
 | `estudiante.e` | Apoyo | `EN_VERIFICACION`, 3 de 5 verificados | Esperar la revisión |
 | `estudiante.f` | Apoyo | `INFORME_EMITIDO` | Esperar la declaratoria |
 | `estudiante.g` | Apoyo | `DECLARADA_APTA` | Consultar y descargar |
+| `estudiante.h` | Apoyo | `OBSERVADA`, idioma por corregir | Corregir el documento en línea |
 
 | Rol (`.a` / `.b` / `.c`) | A | B | C |
 |---|---|---|---|
-| `secretaria` | Sin avisos | 20 solicitudes; pendiente el certificado de idioma de Estudiante B | 4 solicitudes, todas atendidas |
-| `director` | Sin avisos | 6 avisos; pendiente el certificado de Estudiante B | 2 avisos, trámite terminado |
-| `abogado` | Bandeja vacía | 2 expedientes: iniciar la verificación de D y completar la de E | Bandeja vacía: informe emitido |
-| `analista` | Bandeja vacía | 2 expedientes: revisar los requisitos de E | Bandeja vacía: revisión terminada |
-| `decano` | Bandeja vacía | 1 expediente: declarar la aptitud de F (la de G ya está declarada) | Bandeja vacía: declaratoria emitida |
+| `secretaria` | Bandeja vacía | 6 expedientes: cargar el idioma de B y corregir el de H; un mensaje por leer | 1 expediente terminado |
+| `director` | Sin avisos | Avisos informativos de su carrera | Avisos de un trámite terminado |
+| `abogado` | Bandeja vacía | 3 expedientes: iniciar la verificación de D, completar la de E y seguir la corrección de H | Bandeja vacía: informe emitido |
+| `analista` | Bandeja vacía | 3 expedientes: revisar los requisitos de E; un mensaje por leer | Bandeja vacía: revisión terminada |
+| `decano` | Bandeja vacía | 1 expediente: declarar la aptitud de F | Bandeja vacía: declaratoria emitida |
 | `administrador` | Los tres ven todos los expedientes | | |
 
 ## 5. Documentos
 
-33 archivos PDF: 28 documentos de requisitos, 3 Providencias N° 590 (las genera el sistema) y 2 Memorandos N° 162.
+38 archivos PDF: 33 documentos de requisitos, 3 Providencias N° 590 (las genera el sistema) y 2 Memorandos N° 162.
 
-Todos llevan logotipo de la UNL, facultad y carrera, tablas, fechas y la leyenda «DOCUMENTO DE PRUEBA — SIN VALIDEZ OFICIAL» en cada página. Las firmas de los requisitos son un trazo rotulado «Firma simulada de muestra». No hay sellos ni nombres de autoridades reales. El logotipo es el mismo recurso que usa el frontend.
+Todos llevan logotipo de la UNL, facultad y carrera, tablas, fechas y la leyenda «DOCUMENTO DE PRUEBA — SIN VALIDEZ OFICIAL» en cada página. Las firmas de los requisitos son un trazo rotulado «Firma simulada de muestra». Donde firma la Secretaría figura el nombre de la cuenta ficticia de esa carrera. No hay sellos ni nombres de autoridades reales. El archivo se llama como el documento y su titular (`certificado-idioma-b1-<nombre>.pdf`). El logotipo es el mismo recurso que usa el frontend.
 
 La leyenda también aparece en cualquier Providencia emitida en una base registrada como `desarrollo`; en producción no.
 
@@ -65,26 +68,36 @@ La leyenda también aparece en cualquier Providencia emitida en una base registr
 
 ## 7. Estados
 
-Seis expedientes: `BORRADOR` 1, `ENVIADA` 1, `EN_VERIFICACION` 1, `INFORME_EMITIDO` 1 y `DECLARADA_APTA` 2. Se construyen solo con los servicios de negocio: historial, auditoría, plazos y notificaciones son los que produce el sistema. Las fechas son las del momento de la carga.
+Siete expedientes: `BORRADOR` 1, `ENVIADA` 1, `EN_VERIFICACION` 1, `OBSERVADA` 1, `INFORME_EMITIDO` 1 y `DECLARADA_APTA` 2. Se construyen solo con los servicios de negocio: historial, auditoría, plazos y notificaciones son los que produce el sistema. Las fechas son las del momento de la carga.
 
 ## 8. Tamaño
 
-33 archivos, **1,26 MB** (antes, 6910 archivos y 806 MB). Cada documento ocupa unos 40 KB.
+38 archivos, unos **1,4 MB** (el lote `v1` ocupaba 806 MB en 6910 archivos). Cada documento ocupa unos 40 KB.
 
 ## 9. Regenerar
 
 Requiere la base migrada, registrada como `desarrollo` y con los roles creados. **Haga antes un respaldo** (sección 10).
 
 ```bash
+docker compose exec backend python manage.py migrate                          # antes de limpiar
 docker compose exec backend python manage.py limpiar_datos_prueba            # simulación
 docker compose exec backend python manage.py limpiar_datos_prueba --ejecutar --confirmar-base sgt_siaaf
 docker compose exec backend python manage.py limpiar_datos_prueba --archivos --ejecutar --confirmar-base sgt_siaaf
 
 read -rsp "Contraseña del dataset: " SEED_DATASET_PASSWORD; echo; export SEED_DATASET_PASSWORD
-docker compose exec -e SEED_DATASET_PASSWORD backend python manage.py seed_sgt_siaaf --correo-institucional
+docker compose exec -T -e SEED_DATASET_PASSWORD backend python manage.py seed_sgt_siaaf \
+  --identidades /dev/stdin < ~/.config/sgt-siaaf/identidades-dataset.json
 unset SEED_DATASET_PASSWORD
 docker compose exec backend python manage.py seed_sgt_siaaf --listar
 ```
+
+El archivo de identidades asigna una a cada cuenta:
+
+```json
+{"ESTUDIANTE": {"A": {"nombres": "…", "apellidos": "…", "usuario": "nombre.apellido"}}}
+```
+
+El comando lo rechaza, sin crear nada, si falta una cuenta, si un usuario se repite o si ya existe.
 
 `limpiar_datos_prueba` solo retira cuentas marcadas por el dataset o con correo `sgtdemo.*`, junto con todo lo que depende de ellas. Conserva los superusuarios, los roles y los catálogos. Se detiene sin borrar nada si encuentra una cuenta o una dependencia que no pueda atribuir a las pruebas. También borra el 2FA registrado en esas cuentas.
 
@@ -114,25 +127,11 @@ Un respaldo anterior a las migraciones `authentication.0004`–`0008` necesita t
 
 Repita el proceso en cada cuenta; cada una tiene su propio secreto. El sistema admite 5 ingresos por minuto: si aparece el aviso de demasiados intentos, espere un minuto. Si pierde el autenticador, use un código de recuperación (retira el autenticador y obliga a registrar uno nuevo) o «Recuperar acceso a la aplicación de autenticación». En desarrollo el enlace no se envía por correo: aparece en `docker compose logs backend`.
 
-## 12. Pruebas realizadas (2026-12-12)
+## 12. Pruebas realizadas
 
-| Verificación | Resultado |
-|---|---|
-| Suite backend completa (SQLite, raíz del repositorio montada) | 1412 en verde, 26 omitidas |
-| Ensayo de limpieza, migración y carga en una copia desechable de la base | Correcto, sin huérfanos |
-| `:8000`, 25 cuentas por HTTP: contraseña, QR, activación del 2FA y segundo ingreso con código | 25/25 |
-| Código 2FA incorrecto y código de recuperación repetido | Rechazados |
-| Restablecer el 2FA por enlace (de un solo uso) | Correcto |
-| Rol, bandeja, notificaciones y expedientes visibles por cuenta | Los esperados en las 25; las cuentas de otro ámbito no los ven |
-| Iniciar una verificación con un rol distinto de Abogado | 403 |
-| Descarga de los 28 documentos: PDF válido y SHA-256 igual al registrado | Correcto |
-| «Mi perfil» en navegador: foto, accesorio y banner | Correcto; persisten tras recrear el backend |
-| Archivos tras recrear el backend | 33, con hashes idénticos; 0 sin registro |
-| Restauración de los respaldos de base y archivos | Verificada en contenedores desechables |
+Las de esta revisión (cuentas, 2FA, documentos por rol, Secretaría, mensajería y notificaciones en `:8000`) están en [DEMO_INSTITUCIONAL_INTEGRAL.md](DEMO_INSTITUCIONAL_INTEGRAL.md).
 
-Después de las pruebas se borraron los registros de 2FA que habían creado.
-
-### Sustitución en `:8000`
+### Primera sustitución en `:8000` (2026-12-12)
 
 - Todas las cuentas menos el superusuario `admin` (91) tenían marca de prueba: lote `sgt-siaaf-v1` o correo `sgtdemo.*`. Se retiraron con sus 9 expedientes, 45 peticiones, 34 documentos y demás dependencias. `admin`, roles y catálogos se conservaron.
 - De los 6910 archivos, 37 pertenecían a esos registros y 6873 no estaban vinculados a ninguno: eran restos de pruebas automáticas.
@@ -152,8 +151,7 @@ Modalidad: implementación centralizada (DK-010; RG-001). Autor Git: responsable
 
 ## 14. Limitaciones
 
-- **Abogado, Analista y Decano no pueden abrir los PDF** de los requisitos que revisan (403/404): es el hallazgo H-07 (PLB-E2-03), pendiente de autorización. Sí pueden revisar y declarar. El Administrador, el estudiante y la Secretaría (en lo que tramita) sí los descargan.
-- **Secretaría y Director no tienen bandeja** por diseño: su trabajo llega por Notificaciones. El Director no puede cargar su certificado: lo carga el estudiante.
+- **Dirección de Carrera** no tiene bandeja por diseño: consulta cada expediente desde sus avisos. No puede cargar su certificado: lo carga el estudiante.
 - **Administrador:** no interviene en el trámite, así que sus tres cuentas ven lo mismo.
 - Todas las fechas del trámite son del día de la carga. El servidor usa UTC: un documento generado después de las 19:00 de Ecuador lleva la fecha del día siguiente.
 - Trabajar con las cuentas cambia los escenarios. Para volver al punto de partida, regenere el dataset (sección 9).
