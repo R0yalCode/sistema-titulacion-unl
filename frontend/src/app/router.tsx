@@ -17,7 +17,8 @@ const ResetPasswordPage = lazy(() => import('@/features/auth/ResetPasswordPage')
 const MfaResetRequestPage = lazy(() => import('@/features/auth/MfaResetRequestPage'))
 const MfaResetConfirmPage = lazy(() => import('@/features/auth/MfaResetConfirmPage'))
 const StudentDashboardPage = lazy(() => import('@/features/dashboard/StudentDashboardPage'))
-const NotificacionesPage = lazy(() => import('@/features/dashboard/NotificacionesPage'))
+const MensajesPage = lazy(() => import('@/features/mensajes/MensajesPage'))
+const NotificacionesPage = lazy(() => import('@/features/notificaciones/NotificacionesPage'))
 // «Mi perfil» único para estudiantes y funcionarios (P1, perfil y avatar).
 const MiPerfilPage = lazy(() => import('@/features/perfil/MiPerfilPage'))
 const EditarPerfilPage = lazy(() => import('@/features/perfil/EditarPerfilPage'))
@@ -127,6 +128,7 @@ export function AppRouter() {
                 <Route element={<StudentDashboardPage />} path="/estudiante" />
                 <Route element={<NuevaSolicitudPage />} path="/estudiante/solicitud/nueva" />
                 <Route element={<NotificacionesPage />} path="/estudiante/notificaciones" />
+                <Route element={<MensajesPage />} path="/estudiante/mensajes/:id?" />
                 <Route element={<MiPerfilPage />} path="/estudiante/perfil" />
                 <Route element={<EditarPerfilPage />} path="/estudiante/perfil/editar" />
               </Route>
@@ -143,10 +145,8 @@ export function AppRouter() {
               <Route element={<RequireRole roles={OPERATIONAL_ROLES} />}>
                 <Route element={<BandejaPage />} path="/bandeja" />
                 <Route element={<DetalleFuncionarioPage />} path="/bandeja/:id" />
-                <Route
-                  element={<NotificacionesPage expedienteHref={(id) => `/bandeja/${id}`} />}
-                  path="/notificaciones"
-                />
+                <Route element={<NotificacionesPage />} path="/notificaciones" />
+                <Route element={<MensajesPage />} path="/mensajes/:id?" />
                 <Route element={<MiPerfilPage />} path="/perfil" />
                 <Route element={<EditarPerfilPage />} path="/perfil/editar" />
               </Route>

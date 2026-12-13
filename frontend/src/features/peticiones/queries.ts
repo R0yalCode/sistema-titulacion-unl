@@ -8,13 +8,14 @@ import {
 import type { OpcionesSubida } from '@/api/client'
 import type { ApiRequestError } from '@/api/errors'
 import { BANDEJA_ESTUDIANTE_QUERY_KEY } from '@/features/dashboard'
-import { EXPEDIENTE_DETALLE_QUERY_KEY } from '@/features/expediente'
+import { BANDEJA_OPERATIVA_QUERY_KEY, EXPEDIENTE_DETALLE_QUERY_KEY } from '@/features/expediente'
 
 function useInvalidarExpediente(expedienteId: string) {
   const queryClient = useQueryClient()
   return () => {
     queryClient.invalidateQueries({ queryKey: [EXPEDIENTE_DETALLE_QUERY_KEY, expedienteId] })
     queryClient.invalidateQueries({ queryKey: [BANDEJA_ESTUDIANTE_QUERY_KEY] })
+    queryClient.invalidateQueries({ queryKey: [BANDEJA_OPERATIVA_QUERY_KEY] })
   }
 }
 

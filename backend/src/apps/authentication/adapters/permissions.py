@@ -68,6 +68,21 @@ RBAC_MATRIX = {
         }
         for metodo in ("GET", "PATCH", "PUT", "DELETE")
     },
+    # Mensajería interna (decisión del responsable, 2026-12-12): todos los roles
+    # escriben a cualquier usuario activo, pero solo alcanzan sus mensajes. El
+    # ámbito es `own` también para el Administrador.
+    "mensajes": {
+        metodo: {
+            "ESTUDIANTE": SCOPE_OWN,
+            "SECRETARIA_CARRERA": SCOPE_OWN,
+            "SECRETARIO_ABOGADO": SCOPE_OWN,
+            "ANALISTA_APOYO": SCOPE_OWN,
+            "DECANO": SCOPE_OWN,
+            "DIRECTOR_CARRERA": SCOPE_OWN,
+            "ADMINISTRADOR": SCOPE_OWN,
+        }
+        for metodo in ("GET", "POST", "PATCH")
+    },
     "expedientes:enviar": {"POST": {"ESTUDIANTE": SCOPE_OWN}},
     # Dashboard del estudiante (2026-11-19): resumen de solo lectura de su
     # propio trámite; la vista no acepta identificadores (alcance own).
@@ -90,12 +105,37 @@ RBAC_MATRIX = {
             "DIRECTOR_CARRERA": SCOPE_ASIGNADO,
             "ADMINISTRADOR": ALLOW,
         },
+        # Lectura (autorizada por el responsable el 2026-12-12; H-07): quien
+        # revisa o decide lee los documentos de los expedientes de su ámbito.
         "GET": {
             "ESTUDIANTE": SCOPE_OWN,
-            "SECRETARIA_CARRERA": SCOPE_ASIGNADO,
-            "SECRETARIO_ABOGADO": SCOPE_ASIGNADO,
-            "ANALISTA_APOYO": SCOPE_ASIGNADO,
+            "SECRETARIA_CARRERA": SCOPE_CARRERA,
+            "SECRETARIO_ABOGADO": SCOPE_FACULTAD,
+            "ANALISTA_APOYO": SCOPE_FACULTAD,
+            "DECANO": SCOPE_FACULTAD,
             "DIRECTOR_CARRERA": SCOPE_ASIGNADO,
+            "ADMINISTRADOR": ALLOW,
+        },
+    },
+    # Lectura de las resoluciones emitidas. La Providencia 590 la leen quienes
+    # la elaboran y quien decide sobre ella; el Memorando 162, además, sus
+    # destinatarios (DEC-04: estudiante y autoridades en copia) y la Secretaría.
+    "resoluciones:informe": {
+        "GET": {
+            "SECRETARIO_ABOGADO": SCOPE_FACULTAD,
+            "ANALISTA_APOYO": SCOPE_FACULTAD,
+            "DECANO": SCOPE_FACULTAD,
+            "ADMINISTRADOR": ALLOW,
+        }
+    },
+    "resoluciones:memorando": {
+        "GET": {
+            "ESTUDIANTE": SCOPE_OWN,
+            "SECRETARIA_CARRERA": SCOPE_CARRERA,
+            "SECRETARIO_ABOGADO": SCOPE_FACULTAD,
+            "ANALISTA_APOYO": SCOPE_FACULTAD,
+            "DECANO": SCOPE_FACULTAD,
+            "DIRECTOR_CARRERA": SCOPE_CARRERA,
             "ADMINISTRADOR": ALLOW,
         }
     },

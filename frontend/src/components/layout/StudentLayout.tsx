@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BellIcon, DocumentIcon, FolderIcon, HomeIcon, UserIcon } from '@/components/ui/icons'
+import { BellIcon, DocumentIcon, FolderIcon, HomeIcon, MailIcon, UserIcon } from '@/components/ui/icons'
 import { useMiTramite, useNotificaciones } from '@/features/dashboard'
 import { AppShell, type ShellNavItem } from './AppShell'
 import { useNombreVisible } from './useNombreVisible'
@@ -9,7 +9,7 @@ import { useNombreVisible } from './useNombreVisible'
  * y "Documentos" aparecen cuando existe un expediente (sus rutas dependen del
  * id real); sin expediente se ofrece "Nueva solicitud".
  */
-function buildNavItems(expedienteId: string | null, noLeidas: number): ShellNavItem[] {
+function buildNavItems(expedienteId: string | null, noLeidas: number, mensajesSinLeer: number): ShellNavItem[] {
   const items: ShellNavItem[] = [{ to: '/estudiante', label: 'Inicio', icon: <HomeIcon />, end: true }]
   if (expedienteId) {
     items.push(
@@ -20,6 +20,7 @@ function buildNavItems(expedienteId: string | null, noLeidas: number): ShellNavI
     items.push({ to: '/estudiante/solicitud/nueva', label: 'Nueva solicitud', icon: <FolderIcon /> })
   }
   items.push(
+    { to: '/estudiante/mensajes', label: 'Mensajes', icon: <MailIcon />, count: mensajesSinLeer },
     { to: '/estudiante/notificaciones', label: 'Notificaciones', icon: <BellIcon />, count: noLeidas },
     { to: '/estudiante/perfil', label: 'Mi perfil', icon: <UserIcon /> },
   )
@@ -33,11 +34,13 @@ export function StudentLayout({ children }: { children?: ReactNode }) {
   const usuario = useNombreVisible()
 
   const expedienteId = miTramite.data?.expediente?.id ?? null
-  const noLeidas = notificaciones.data?.results.filter((notificacion) => !notificacion.leida).length ?? 0
+  const sinLeer = notificaciones.data?.results.filter((notificacion) => !notificacion.leida) ?? []
+  const noLeidas = sinLeer.length
+  const mensajesSinLeer = sinLeer.filter((notificacion) => notificacion.categoria === 'MENSAJE').length
 
   return (
     <AppShell
-      navItems={buildNavItems(expedienteId, noLeidas)}
+      navItems={buildNavItems(expedienteId, noLeidas, mensajesSinLeer)}
       notificationsTo="/estudiante/notificaciones"
       glass
       portalLabel="Portal del estudiante"

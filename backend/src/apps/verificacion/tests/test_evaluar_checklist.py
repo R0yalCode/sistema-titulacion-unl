@@ -261,7 +261,7 @@ class TestEvaluarChecklistService:
             peticion=peticion,
         ).first()
         assert notificacion is not None
-        assert "Observación" in notificacion.titulo
+        assert notificacion.tipo == "DOCUMENTO_OBSERVADO"
         assert motivo in notificacion.mensaje
 
     def test_falla_si_checklist_no_existe(self, secretario_abogado):

@@ -21,6 +21,7 @@ import errno
 import hashlib
 import logging
 import os
+import posixpath
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -28,6 +29,7 @@ from typing import BinaryIO
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
+from django.http import FileResponse
 
 logger = logging.getLogger(__name__)
 
@@ -246,6 +248,45 @@ def calcular_sha256(ruta_relativa: str, tamanio_bloque: int = 64 * 1024) -> str:
         for bloque in iter(lambda: fh.read(tamanio_bloque), b""):
             digest.update(bloque)
     return digest.hexdigest()
+
+
+def raiz_privada() -> Path:
+    raiz = getattr(settings, "PRIVATE_MEDIA_ROOT", None)
+    if raiz is None:
+        raiz = Path(settings.MEDIA_ROOT) / "private"
+    return Path(raiz).resolve()
+
+
+def relativa_a_raiz(valor: str, raiz: Path) -> str | None:
+    """Ruta canónica relativa a la raíz, o None si queda fuera (D-01)."""
+    texto = str(valor).strip().replace("\\", "/")
+    if not texto:
+        return None
+    if texto.startswith("/"):
+        try:
+            return Path(texto).resolve().relative_to(raiz).as_posix()
+        except ValueError:
+            return None
+    canonica = posixpath.normpath(texto)
+    if canonica in (".", "..") or canonica.startswith("../"):
+        return None
+    return canonica
+
+
+def respuesta_pdf_privado(
+    ruta: Path, nombre: str, *, tipo_mime: str = "application/pdf"
+) -> FileResponse:
+    """Entrega un archivo privado a quien ya superó la comprobación de permisos.
+
+    El navegador no puede guardarlo en cachés compartidas ni interpretarlo como
+    otro tipo. `FileResponse` codifica el nombre (RFC 6266), también con tildes.
+    """
+    respuesta = FileResponse(
+        open(ruta, "rb"), as_attachment=True, filename=nombre, content_type=tipo_mime
+    )
+    respuesta["Cache-Control"] = "private, no-store"
+    respuesta["X-Content-Type-Options"] = "nosniff"
+    return respuesta
 
 
 def eliminar_archivo(ruta_relativa: str) -> bool:

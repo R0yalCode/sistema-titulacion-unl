@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { fixtureExpedienteBorrador } from '@/mocks/fixtures'
+import type { PeticionDetalle } from '@/api/endpoints/expedientes'
+import { fixtureExpedienteDetalle } from '@/mocks/fixtures'
 import {
+  accionDeCarga,
   presentarEstadoPeticion,
-  puedeCargarDocumento,
   puedeSolicitarEmision,
-  tieneDocumento,
 } from './accionesPeticion'
 
 describe('puedeSolicitarEmision', () => {
@@ -25,45 +25,49 @@ describe('puedeSolicitarEmision', () => {
   })
 })
 
-describe('puedeCargarDocumento', () => {
-  it('el ESTUDIANTE puede cargar en los estados que admite el servicio', () => {
-    for (const estado of ['PENDIENTE', 'SOLICITADO', 'OBSERVADO', 'CARGADO']) {
-      expect(puedeCargarDocumento(['ESTUDIANTE'], estado, 'DIRECCION_INVESTIGACION')).toBe(true)
+describe('accionDeCarga', () => {
+  const peticion = (datos: Partial<PeticionDetalle> = {}): PeticionDetalle => ({
+    ...fixtureExpedienteDetalle.peticiones[0]!,
+    estado_peticion: 'SOLICITADO',
+    documento: null,
+    ...datos,
+  })
+  const observada = peticion({
+    estado_peticion: 'OBSERVADO',
+    observacion: { motivo: 'Ilegible', fecha: '2026-12-12T10:00:00Z', checklist_id: 'chk-1' },
+  })
+
+  it('en BORRADOR carga el estudiante, en los estados que admite el servicio', () => {
+    for (const estado_peticion of ['PENDIENTE', 'SOLICITADO', 'CARGADO']) {
+      expect(accionDeCarga(['ESTUDIANTE'], 'BORRADOR', peticion({ estado_peticion }))).toBe('cargar')
+    }
+    expect(accionDeCarga(['ESTUDIANTE'], 'BORRADOR', peticion({ estado_peticion: 'VERIFICADO' }))).toBeNull()
+  })
+
+  it('la Secretaría solo carga lo que tramita (DEC-02, Opción A)', () => {
+    expect(accionDeCarga(['SECRETARIA_CARRERA'], 'BORRADOR', peticion())).toBe('cargar')
+    expect(
+      accionDeCarga(['SECRETARIA_CARRERA'], 'BORRADOR', peticion({ dependencia_emisora: 'DIRECTOR_CARRERA' })),
+    ).toBeNull()
+  })
+
+  it('una petición observada se corrige, nunca se carga sin más', () => {
+    expect(accionDeCarga(['ESTUDIANTE'], 'OBSERVADA', observada)).toBe('corregir')
+    expect(accionDeCarga(['SECRETARIA_CARRERA'], 'OBSERVADA', observada)).toBe('corregir')
+    expect(accionDeCarga(['ESTUDIANTE'], 'OBSERVADA', peticion({ estado_peticion: 'CARGADO' }))).toBeNull()
+  })
+
+  it('después del envío no se cambian documentos', () => {
+    for (const estado of ['ENVIADA', 'EN_VERIFICACION', 'INFORME_EMITIDO', 'DECLARADA_APTA'] as const) {
+      expect(accionDeCarga(['ESTUDIANTE'], estado, peticion({ estado_peticion: 'CARGADO' }))).toBeNull()
     }
   })
 
-  it('no se ofrece en estados que el servicio rechaza', () => {
-    expect(puedeCargarDocumento(['ESTUDIANTE'], 'LEGALIZADO', 'SECRETARIA_CARRERA')).toBe(false)
-    expect(puedeCargarDocumento(['ESTUDIANTE'], 'VERIFICADO', 'SECRETARIA_CARRERA')).toBe(false)
-  })
-
-  it('la Secretaría de Carrera solo en peticiones asignadas a la Secretaría (VULN-002)', () => {
-    expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', 'SECRETARIA_CARRERA')).toBe(true)
-    expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', 'DIRECTOR_CARRERA')).toBe(false)
-  })
-
-  it('DEC-02, Opción A: la Secretaría puede cargar prácticas, idioma B1 y Tesorería', () => {
-    const opcionA = ['ART235-02-PRACTICAS-VINCULACION', 'ART235-03-IDIOMA-B1', 'ART235-05-TESORERIA']
-    const peticiones = fixtureExpedienteBorrador.peticiones.filter((p) => opcionA.includes(p.requisito_codigo))
-    expect(peticiones).toHaveLength(3)
-    for (const peticion of peticiones) {
-      expect(puedeCargarDocumento(['SECRETARIA_CARRERA'], 'SOLICITADO', peticion.dependencia_emisora)).toBe(true)
-    }
-  })
-
-  it('no se ofrece a funcionarios que el servicio rechaza aunque la matriz RBAC los incluya', () => {
+  it('el resto del personal no carga ni corrige', () => {
     for (const rol of ['SECRETARIO_ABOGADO', 'ANALISTA_APOYO', 'DIRECTOR_CARRERA', 'DECANO']) {
-      expect(puedeCargarDocumento([rol], 'SOLICITADO', 'SECRETARIA_CARRERA')).toBe(false)
+      expect(accionDeCarga([rol], 'BORRADOR', peticion())).toBeNull()
+      expect(accionDeCarga([rol], 'OBSERVADA', observada)).toBeNull()
     }
-  })
-})
-
-describe('tieneDocumento', () => {
-  it('solo los estados posteriores a una carga', () => {
-    expect(tieneDocumento('CARGADO')).toBe(true)
-    expect(tieneDocumento('OBSERVADO')).toBe(true)
-    expect(tieneDocumento('PENDIENTE')).toBe(false)
-    expect(tieneDocumento('SOLICITADO')).toBe(false)
   })
 })
 

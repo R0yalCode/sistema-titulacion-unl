@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ChecklistItem } from '@/api/endpoints/checklist'
 import type { ApiRequestError } from '@/api/errors'
-import type { EstadoExpediente } from '@/api/endpoints/expedientes'
+import type { EstadoExpediente, PeticionDetalle } from '@/api/endpoints/expedientes'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { useConfirm } from '@/components/ui/ConfirmDialog'
@@ -15,7 +15,8 @@ import { Textarea } from '@/components/ui/Textarea'
 import { presentApiError } from '@/lib/apiErrorPresentation'
 import { puedeEnviarseDocumento } from '@/lib/revisionDocumento'
 import { estadoSubida, useProgresoSubida } from '@/lib/subidas'
-import { puedeEvaluarItem, puedeSubsanarItem, puedeVerChecklist } from './accionesPorRolEstado'
+import { AccionesDocumento, rutaDocumento } from './AccionesDocumento'
+import { puedeDescargar, puedeEvaluarItem, puedeSubsanarItem } from './accionesPorRolEstado'
 import { describeAccionError } from './errors'
 import { useEvaluarChecklist, useSubsanarChecklist } from './queries'
 import styles from './ChecklistSection.module.css'
@@ -26,18 +27,18 @@ type ChecklistSectionProps = {
   estadoExpediente: EstadoExpediente
   esPropietario: boolean
   expedienteId: string
+  /** Para abrir desde cada requisito el documento que se evalúa. */
+  peticiones: PeticionDetalle[]
 }
 
-export function ChecklistSection({ query, roles, estadoExpediente, esPropietario, expedienteId }: ChecklistSectionProps) {
-  if (!puedeVerChecklist(roles)) {
-    return (
-      <ForbiddenState
-        description="El checklist de verificación no está disponible para su rol."
-        title="No disponible para su rol"
-      />
-    )
-  }
-
+export function ChecklistSection({
+  query,
+  roles,
+  estadoExpediente,
+  esPropietario,
+  expedienteId,
+  peticiones,
+}: ChecklistSectionProps) {
   if (query.isError) {
     const presentation = presentApiError(query.error)
     if (presentation.kind === 'forbidden') {
@@ -70,6 +71,7 @@ export function ChecklistSection({ query, roles, estadoExpediente, esPropietario
           expedienteId={expedienteId}
           item={item}
           key={item.id}
+          peticion={peticiones.find((peticion) => peticion.requisito_codigo === item.requisito_codigo)}
           roles={roles}
         />
       ))}
@@ -83,9 +85,10 @@ type ChecklistRowProps = {
   estadoExpediente: EstadoExpediente
   esPropietario: boolean
   expedienteId: string
+  peticion?: PeticionDetalle
 }
 
-function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expedienteId }: ChecklistRowProps) {
+function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expedienteId, peticion }: ChecklistRowProps) {
   const [observando, setObservando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -176,6 +179,14 @@ function ChecklistRow({ item, roles, estadoExpediente, esPropietario, expediente
         <strong className={styles.nombre}>{item.requisito_nombre}</strong>
         <StatusBadge dominio="checklist" valor={item.estado_verificacion} />
       </div>
+
+      {peticion?.documento && puedeDescargar(roles, peticion.dependencia_emisora) && (
+        <AccionesDocumento
+          nombre={`${item.requisito_codigo}.pdf`}
+          ruta={rutaDocumento(peticion.id)}
+          titulo={item.requisito_nombre}
+        />
+      )}
 
       {error && <Alert variant="danger">{error}</Alert>}
 

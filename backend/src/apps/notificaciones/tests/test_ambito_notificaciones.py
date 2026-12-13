@@ -30,6 +30,11 @@ ROLES_FACULTAD = ["SECRETARIO_ABOGADO", "ANALISTA_APOYO", "DECANO"]
 ROLES_AFECTADOS = ROLES_CARRERA + ROLES_FACULTAD
 
 CAMPOS_CONTRATO = {
+    "tipo",
+    "categoria",
+    "pendiente",
+    "atendida_en",
+    "mensaje_interno",
     "id",
     "expediente",
     "expediente_numero",

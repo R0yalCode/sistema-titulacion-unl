@@ -3,16 +3,26 @@
 Endpoints:
 - POST /api/v1/informes/ (T034, emisión de informe legal por Secretaría-Abogacía)
 - POST /api/v1/declaratorias/ (T035, registro de declaratoria por Decano/a)
+- GET /api/v1/expedientes/{id}/resoluciones/{tipo}/ (PDF de la resolución)
 """
+from typing import ClassVar
+
+from django.http import Http404
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import status, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
-from apps.authentication.adapters.permissions import HasRolePermission
+from apps.authentication.adapters.permissions import (
+    ALLOW,
+    HasRolePermission,
+    get_granted_scopes,
+)
 from apps.resoluciones.adapters.models import InformeAptitud, DeclaratoriaAptitud
 from apps.resoluciones.adapters.serializers import InformeAptitudSerializer, DeclaratoriaAptitudSerializer
 from apps.resoluciones.services import (
@@ -37,7 +47,14 @@ from core.adapters.api_errors import (
     TransicionInvalidaAPI,
 )
 from core.adapters.throttling import MutantOperationThrottle
-from core.adapters.scope_filter import ScopeFilterMixin
+from core.adapters.local_storage import (
+    archivo_existe,
+    obtener_ruta_absoluta,
+    raiz_privada,
+    relativa_a_raiz,
+    respuesta_pdf_privado,
+)
+from core.adapters.scope_filter import SCOPE_ALL, ScopeFilterMixin
 
 
 class InformeEmitidoAPI(ErrorDominioAPI):
@@ -269,6 +286,50 @@ class DeclaratoriaViewSet(ScopeFilterMixin, viewsets.GenericViewSet):
             context={"request": request},
         )
         return Response(serializer_out.data, status=status.HTTP_201_CREATED)
+
+
+class DocumentoResolucionView(ScopeFilterMixin, APIView):
+    """GET /api/v1/expedientes/{id}/resoluciones/{tipo}/: PDF de la resolución.
+
+    `tipo` es `informe` (Providencia 590) o `memorando` (Memorando 162). El
+    ámbito sale de la matriz RBAC; fuera de él, o sin resolución, responde 404.
+    """
+
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated, HasRolePermission]
+    scope_owner_field = "expediente__estudiante_id"
+    scope_carrera_field = "expediente__carrera_id"
+    scope_facultad_field = "expediente__facultad_id"
+    TIPOS: ClassVar[dict] = {
+        "informe": (InformeAptitud, "archivo_informe_path", "numero_providencia"),
+        "memorando": (
+            DeclaratoriaAptitud,
+            "archivo_memorando_firmado_path",
+            "numero_memorando",
+        ),
+    }
+
+    def get_rbac_resource(self):
+        return f"resoluciones:{self.kwargs['tipo']}"
+
+    def get_scope_grants(self, user, roles):
+        concedidos = get_granted_scopes(user, self.get_rbac_resource(), "GET")
+        return {SCOPE_ALL if s == ALLOW else s for s in concedidos}
+
+    @extend_schema(
+        request=None, responses={(200, "application/pdf"): OpenApiTypes.BINARY}
+    )
+    def get(self, request, pk, tipo):
+        modelo, campo_ruta, campo_numero = self.TIPOS[tipo]
+        resolucion = get_object_or_404(
+            self.scope_queryset(modelo.objects.all(), request), expediente_id=pk
+        )
+        relativa = relativa_a_raiz(getattr(resolucion, campo_ruta), raiz_privada())
+        if relativa is None or not archivo_existe(relativa):
+            raise Http404("El archivo no existe en el almacenamiento.")
+        return respuesta_pdf_privado(
+            obtener_ruta_absoluta(relativa), f"{getattr(resolucion, campo_numero)}.pdf"
+        )
 
 
 # Import para validación de checklist

@@ -29,6 +29,11 @@ function item(n: number, overrides: Partial<BandejaOperativaItem> = {}): Bandeja
     fecha_recepcion: '2026-11-02T10:00:00Z',
     numero_providencia: null,
     fecha_limite_atencion: new Date(Date.now() + 5 * DIA).toISOString(),
+    estudiante_nombre: `Estudiante ${n}`,
+    carrera_nombre: 'Computación',
+    documentos_total: 5,
+    documentos_cargados: 3,
+    por_atender: 0,
     ...overrides,
   }
 }
@@ -78,6 +83,9 @@ describe('resumirBandeja (indicadores con datos reales)', () => {
 
   it('marca el resumen como incompleto si la bandeja supera la página recibida', () => {
     expect(resumirBandeja([item(1)], 80, ahora).completo).toBe(false)
+    // Un trámite concluido ya no vence.
+    const concluido = item(1, { estado: 'DECLARADA_APTA', fecha_limite_atencion: '2020-01-01T00:00:00Z' })
+    expect(resumirBandeja([concluido], 1, ahora).vencidos).toBe(0)
   })
 })
 
@@ -89,7 +97,11 @@ describe('contextoRol', () => {
       'EN_VERIFICACION',
       'OBSERVADA',
     ])
-    expect(contextoRol(['SECRETARIA_CARRERA']).accionesRapidas).toEqual([])
+    expect(contextoRol(['SECRETARIA_CARRERA']).accionesRapidas.map((a) => a.estado)).toEqual([
+      'BORRADOR',
+      'OBSERVADA',
+      'EN_VERIFICACION',
+    ])
     expect(contextoRol(['DIRECTOR_CARRERA']).accionesRapidas).toEqual([])
   })
 })
@@ -141,13 +153,14 @@ describe('Panel de inicio del funcionario', () => {
     expect(within(panel).getByRole('link', { name: /Auditoría/ })).toBeInTheDocument()
   })
 
-  it('la Secretaría de carrera ve sus avisos con acceso directo a las peticiones del expediente', async () => {
+  it('la Dirección de carrera ve sus avisos con acceso directo al documento', async () => {
+    const aviso = { ...fixtureNotificacion, tipo: 'DOCUMENTO_OBSERVADO', categoria: 'DOCUMENTO' }
+    server.use(http.get(NOTIFICACIONES_URL, () => HttpResponse.json({ results: [aviso] })))
     const user = userEvent.setup()
-    server.use(http.get(NOTIFICACIONES_URL, () => HttpResponse.json({ results: [fixtureNotificacion] })))
-    renderBandeja(['SECRETARIA_CARRERA'])
+    renderBandeja(['DIRECTOR_CARRERA'])
 
     const avisos = (await screen.findByRole('heading', { name: 'Avisos recientes' })).closest('section') as HTMLElement
-    await user.click(await within(avisos).findByRole('link', { name: /Ver peticiones/ }))
+    await user.click(await within(avisos).findByRole('link', { name: /^Corregir documento/ }))
     expect(await screen.findByText('Peticiones del expediente')).toBeInTheDocument()
   })
 })

@@ -22,6 +22,17 @@ describe('fetchAuthenticatedFile', () => {
     expect(result.blob).toBeInstanceOf(Blob)
   })
 
+  it.each([
+    ["attachment; filename*=utf-8''R%C3%A9cord%20acad%C3%A9mico.pdf", 'Récord académico.pdf'],
+    ["attachment; filename*=utf-8''%E0%A4%A", 'fallback.pdf'],
+  ])('interpreta los nombres codificados: %s', async (cabecera, esperado) => {
+    server.use(
+      http.get(DOWNLOAD_URL, () => new HttpResponse(new Blob(['x']), { headers: { 'Content-Disposition': cabecera } })),
+    )
+    const result = await fetchAuthenticatedFile('/api/v1/descarga-de-prueba/', 'fallback.pdf')
+    expect(result.filename).toBe(esperado)
+  })
+
   it('usa el nombre de respaldo si no hay Content-Disposition', async () => {
     server.use(http.get(DOWNLOAD_URL, () => new HttpResponse(new Blob(['x']))))
 

@@ -20,12 +20,6 @@
   background: var(--color-primary-subtle);
 }
 
-.id {
-  color: var(--color-text-muted);
-  font-family: var(--font-family-mono);
-  font-size: var(--text-xs);
-}
-
 @media (pointer: coarse) {
   .abrir {
     min-height: var(--touch-target);

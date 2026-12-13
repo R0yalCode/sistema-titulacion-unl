@@ -111,15 +111,10 @@
   padding-top: var(--space-2);
 }
 
-.uuidNote {
+.unidad {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-xs);
-}
-
-.uuidNote code {
-  font-family: var(--font-family-mono);
-  word-break: break-all;
 }
 
 @media (max-width: 1024px) {
@@ -145,4 +140,12 @@
   .actions > * {
     width: 100%;
   }
+}
+
+.estudiante {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
 }

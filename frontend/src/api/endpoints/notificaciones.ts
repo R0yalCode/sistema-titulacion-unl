@@ -1,9 +1,30 @@
 import { request } from '../client'
 
+export type CategoriaAviso = 'MENSAJE' | 'DOCUMENTO' | 'TAREA' | 'INFORMATIVA'
+
+export type TipoAviso =
+  | 'MENSAJE_RECIBIDO'
+  | 'DOCUMENTO_PENDIENTE'
+  | 'DOCUMENTO_OBSERVADO'
+  | 'SOLICITUD_EMISION'
+  | 'ENVIAR_EXPEDIENTE'
+  | 'INICIAR_VERIFICACION'
+  | 'REVISAR_REQUISITOS'
+  | 'EMITIR_INFORME'
+  | 'DECLARAR_APTITUD'
+  | 'INFORMATIVA'
+
 export type NotificacionInterna = {
   id: string
-  expediente: string
-  expediente_numero: string
+  tipo: TipoAviso
+  categoria: CategoriaAviso
+  /** Hay una tarea por hacer; leer el aviso no la da por hecha. */
+  pendiente: boolean
+  atendida_en: string | null
+  /** Solo en los avisos de mensaje, que no tienen expediente. */
+  mensaje_interno: string | null
+  expediente: string | null
+  expediente_numero: string | null
   peticion: string | null
   peticion_requisito_nombre: string | null
   titulo: string

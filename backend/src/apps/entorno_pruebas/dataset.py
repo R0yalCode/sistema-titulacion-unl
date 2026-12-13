@@ -1,7 +1,7 @@
 """Definición determinista del dataset institucional de pruebas (`sgt-siaaf-v2`).
 
 Tres cuentas principales por rol (A sin actividad, B a medias, C completo) y
-cuatro estudiantes de apoyo (D–G), porque cada estudiante solo puede tener un
+cinco estudiantes de apoyo (D–H), porque cada estudiante solo puede tener un
 expediente activo (RN-001) y los demás roles necesitan expedientes en otras
 etapas. Cada letra de personal trabaja en un ámbito propio:
 
@@ -9,7 +9,9 @@ etapas. Cada letra de personal trabaja en un ámbito propio:
 - B: expedientes en curso, uno por etapa del trámite.
 - C: un único expediente, terminado.
 
-Identidades claramente FICTICIAS: `Estudiante B de Prueba`. El dominio
+Identidades FICTICIAS: por defecto `Estudiante B de Prueba`; una instalación local
+puede darles nombres corrientes con un archivo que no se versiona
+(`identidades.py`). El dominio
 `.example` está reservado por la RFC 2606. Las cédulas empiezan por `99`, que no
 corresponde a ninguna provincia. El catálogo académico es SIMULADO (`MOCK-…`,
 `es_simulada=True`); no es el catálogo oficial de la UNL.
@@ -89,6 +91,7 @@ SIN_EXPEDIENTE = "sin_expediente"
 BORRADOR_CON_DOCUMENTOS = "borrador_con_documentos"
 ENVIADA = "enviada"
 EN_VERIFICACION = "en_verificacion"
+OBSERVADA = "observada"
 INFORME_EMITIDO = "informe_emitido"
 DECLARADA_APTA = "declarada_apta"
 
@@ -101,6 +104,7 @@ ESTUDIANTES = {
     "E": ("B", EN_VERIFICACION),
     "F": ("B", INFORME_EMITIDO),
     "G": ("B", DECLARADA_APTA),
+    "H": ("B", OBSERVADA),
 }
 PRINCIPALES = ("A", "B", "C")
 DESCRIPCION_PERSONAL = {
@@ -135,10 +139,13 @@ USUARIO_ROL = {
 class Persona:
     rol: str
     letra: str
-    numero: int  # 1..25, único en el dataset
+    numero: int  # 1..26, único en el dataset
     carrera: str | None
     facultad: str | None
     escenario: str | None
+    #: (nombres, apellidos) y usuario propios; sin ellos se derivan del rol.
+    identidad: tuple[str, str] | None = None
+    usuario: str | None = None
 
     @property
     def clave(self) -> str:
@@ -146,11 +153,11 @@ class Persona:
 
     @property
     def nombres(self) -> str:
-        return ETIQUETA_ROL[self.rol]
+        return self.identidad[0] if self.identidad else ETIQUETA_ROL[self.rol]
 
     @property
     def apellidos(self) -> str:
-        return f"{self.letra} de Prueba"
+        return self.identidad[1] if self.identidad else f"{self.letra} de Prueba"
 
     @property
     def cedula(self) -> str:
@@ -169,7 +176,9 @@ class Persona:
         return DESCRIPCION_PERSONAL[self.letra]
 
     def candidatos_usuario(self) -> list[str]:
-        """Nombres de usuario posibles, derivados del rol y de la letra."""
+        """Nombres de usuario posibles. El propio no tiene alternativas."""
+        if self.usuario:
+            return [self.usuario]
         base = f"{USUARIO_ROL[self.rol]}.{self.letra.lower()}"
         return [base, f"{base}.v2", f"{base}.v3"]
 

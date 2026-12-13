@@ -4,6 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '@/auth/AuthContext'
+import { fixturePerfilUsuario } from '@/mocks/fixtures'
 import { server } from '@/test/server'
 import { useNombreVisible } from './useNombreVisible'
 
@@ -52,10 +53,13 @@ describe('useNombreVisible (AX-C)', () => {
     await waitFor(() => expect(result.current.nombre).toBe('1100000000'))
   })
 
-  it('funcionario: su rol y su cédula, sin consultar endpoints del estudiante', async () => {
+  it('funcionario: su nombre registrado y su rol, sin consultar endpoints del estudiante', async () => {
     const perfil = vi.fn()
     const miTramite = vi.fn()
     server.use(
+      http.get('*/api/v1/auth/perfil/', () =>
+        HttpResponse.json({ ...fixturePerfilUsuario, nombres: 'Rosa Elena', apellidos: 'Cueva Ortiz' }),
+      ),
       http.get(PERFIL_ACADEMICO_URL, () => {
         perfil()
         return HttpResponse.json({}, { status: 403 })
@@ -66,7 +70,9 @@ describe('useNombreVisible (AX-C)', () => {
       }),
     )
     const { result } = renderHook(() => useNombreVisible(), { wrapper: wrapper(['SECRETARIO_ABOGADO']) })
-    expect(result.current).toEqual({ nombre: 'Secretaría abogada', detalle: 'C.I. 1100000000', esEstudiante: false })
+    expect(result.current).toMatchObject({ nombre: 'Secretaría abogada', detalle: 'C.I. 1100000000' })
+    await waitFor(() => expect(result.current.nombre).toBe('Rosa Cueva'))
+    expect(result.current).toMatchObject({ detalle: 'Secretaría abogada', esEstudiante: false })
     await new Promise((resolver) => setTimeout(resolver, 50))
     expect(perfil).not.toHaveBeenCalled()
     expect(miTramite).not.toHaveBeenCalled()

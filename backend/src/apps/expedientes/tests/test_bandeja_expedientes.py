@@ -142,13 +142,14 @@ def test_administrador_solo_estados_en_curso(db, escuela):
     assert str(esperados[3].id) not in ids
 
 
-def test_secretaria_carrera_bandeja_vacia(db, escuela):
-    """Mapa aprobado: sin expedientes asignados (intervencion via peticiones)."""
-    crear_expediente(escuela["A"], estado="ENVIADA")
+def test_secretaria_carrera_ve_los_de_su_carrera(db, escuela):
+    """Decisión del responsable (2026-12-12): antes su bandeja estaba vacía."""
+    propio = crear_expediente(escuela["A"], estado="ENVIADA")
+    crear_expediente(escuela["A"], estado="CANCELADA")
     secretaria = crear_usuario("t017_secretaria", "SECRETARIA_CARRERA", C1)
     respuesta = cliente(secretaria).get(URL)
     assert respuesta.status_code == status.HTTP_200_OK
-    assert respuesta.json()["results"] == []
+    assert [item["id"] for item in respuesta.json()["results"]] == [str(propio.id)]
 
 
 def test_rol_sin_concesion_403(escuela):

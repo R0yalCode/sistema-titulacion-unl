@@ -27,3 +27,24 @@ Marca una notificación como leída.
 | 200 | `NotificacionInterna` con `leida: true` |
 | 404 | inexistente o de otro usuario |
 | 401 | sin token |
+
+## Tipos de aviso (2026-12-12)
+
+Cada aviso incluye `tipo`, `categoria`, `pendiente` y `atendida_en`. Los de mensajes llevan `mensaje_interno` y no tienen `expediente`. La categoría decide cómo se presenta:
+
+| Categoría | Tipos | Quién lo recibe | Se cierra cuando |
+|---|---|---|---|
+| `MENSAJE` | `MENSAJE_RECIBIDO` | Destinatario del mensaje | Lo lee |
+| `DOCUMENTO` | `DOCUMENTO_PENDIENTE` | Estudiante, con documentos sin cargar | Están todos cargados |
+| `DOCUMENTO` | `SOLICITUD_EMISION` | Secretaría de la carrera | Alguien carga el documento |
+| `DOCUMENTO` | `DOCUMENTO_OBSERVADO` | Estudiante y Secretaría de la carrera | Se carga la corrección |
+| `TAREA` | `ENVIAR_EXPEDIENTE` | Estudiante | Envía el expediente |
+| `TAREA` | `INICIAR_VERIFICACION` | Abogado de la facultad | Se inicia la verificación |
+| `TAREA` | `REVISAR_REQUISITOS` | Abogado y Analista de la facultad | No quedan requisitos por revisar, o uno se observa |
+| `TAREA` | `EMITIR_INFORME` | Abogado de la facultad | Se emite el informe |
+| `TAREA` | `DECLARAR_APTITUD` | Decano de la facultad | Se registra la declaratoria |
+| `INFORMATIVA` | `INFORMATIVA` | Según el hecho | No requiere acción |
+
+- Las tareas se calculan del estado real del expediente (`services/tareas.py`) en la misma transacción que lo cambia. Hay como máximo una abierta por persona, tipo y documento.
+- `leida` solo indica si el usuario vio el aviso: leer una tarea no la da por hecha (`pendiente` sigue en `true`). Al atenderla queda leída y con `atendida_en`.
+- Los avisos anteriores a la migración `notificaciones.0003` quedan como `INFORMATIVA`.

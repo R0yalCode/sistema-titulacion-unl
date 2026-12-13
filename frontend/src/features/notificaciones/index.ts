@@ -1,0 +1,1 @@
+export { ListaAvisos } from './ListaAvisos'

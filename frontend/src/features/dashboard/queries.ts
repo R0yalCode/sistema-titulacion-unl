@@ -47,6 +47,7 @@ export function useNotificaciones(options: { enabled?: boolean } = {}) {
     queryFn: listNotificaciones,
     retry: false,
     enabled: options.enabled ?? true,
+    refetchInterval: 30_000,
   })
 }
 

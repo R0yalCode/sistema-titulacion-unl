@@ -60,7 +60,7 @@ def _codigo(secreto: str, desfase_pasos: int = 0) -> str:
     return pyotp.TOTP(secreto).at(time.time() + desfase_pasos * mfa.TOTP_INTERVAL)
 
 
-def test_las_80_cuentas_inician_el_registro_con_secretos_independientes(
+def test_todas_las_cuentas_inician_el_registro_con_secretos_independientes(
     dataset_creado, clave_dataset
 ):
     request = RequestFactory().post(LOGIN)
@@ -90,8 +90,8 @@ def test_las_80_cuentas_inician_el_registro_con_secretos_independientes(
         assert secreto not in MfaDevice.objects.get(user=user).secret_encrypted
         secretos[persona.clave] = secreto
 
-    assert len(secretos) == 25
-    assert len(set(secretos.values())) == 25
+    assert len(secretos) == 26
+    assert len(set(secretos.values())) == 26
     # Ninguna cuenta queda registrada solo por iniciar el proceso.
     assert not MfaDevice.objects.filter(confirmed_at__isnull=False).exists()
 

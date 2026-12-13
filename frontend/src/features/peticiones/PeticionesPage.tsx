@@ -1,8 +1,6 @@
-import { useContext, useState } from 'react'
+import { useContext } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import type { PeticionInicializada } from '@/api/endpoints/expedientes'
 import { AuthContext } from '@/auth/AuthContext'
-import { ToastContext } from '@/components/feedback/ToastProvider'
 import { Alert } from '@/components/ui/Alert'
 import { Card } from '@/components/ui/Card'
 import { NotFoundState } from '@/components/ui/NotFoundState'
@@ -11,12 +9,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { DocumentIcon } from '@/components/ui/icons'
 import { OPERATIONAL_ROLES } from '@/auth/roles'
-import { describeAccionError, useExpedienteDetalle } from '@/features/expediente'
-import { esperarConfirmacion, useProgresoSubida } from '@/lib/subidas'
-import { CargarDocumentoDialog } from './CargarDocumentoDialog'
-import { PeticionesTabla } from './PeticionesTabla'
-import { SolicitarEmisionDialog } from './SolicitarEmisionDialog'
-import { useCargarDocumento, useSolicitarEmision } from './queries'
+import { useExpedienteDetalle } from '@/features/expediente'
+import { GestionPeticiones } from './GestionPeticiones'
 import styles from './PeticionesPage.module.css'
 import { QueryErrorView } from '@/components/errors/QueryErrorView'
 
@@ -29,19 +23,9 @@ import { QueryErrorView } from '@/components/errors/QueryErrorView'
 export default function PeticionesPage() {
   const { id } = useParams<{ id: string }>()
   const auth = useContext(AuthContext)
-  const toast = useContext(ToastContext)
   const roles = auth?.user?.roles ?? []
 
-  const [aSolicitar, setASolicitar] = useState<PeticionInicializada | null>(null)
-  const [aCargar, setACargar] = useState<PeticionInicializada | null>(null)
-  const [solicitarError, setSolicitarError] = useState<string | null>(null)
-  const [cargarError, setCargarError] = useState<string | null>(null)
-
   const detalleQuery = useExpedienteDetalle(id ?? '')
-  const solicitarMutation = useSolicitarEmision(id ?? '')
-  const cargarMutation = useCargarDocumento(id ?? '')
-  const progresoCarga = useProgresoSubida()
-  const [cargaCompletada, setCargaCompletada] = useState(false)
 
   if (!id) {
     return <NotFoundState description="No se indicó un expediente." title="Expediente no encontrado" />
@@ -65,52 +49,6 @@ export default function PeticionesPage() {
   const expediente = detalleQuery.data
   if (!expediente) {
     return null
-  }
-
-  function abrirSolicitud(peticion: PeticionInicializada) {
-    setSolicitarError(null)
-    setASolicitar(peticion)
-  }
-
-  function abrirCarga(peticion: PeticionInicializada) {
-    setCargarError(null)
-    setCargaCompletada(false)
-    progresoCarga.reiniciar()
-    setACargar(peticion)
-  }
-
-  async function confirmarSolicitud(peticion: PeticionInicializada) {
-    setSolicitarError(null)
-    try {
-      await solicitarMutation.mutateAsync(peticion.id)
-      setASolicitar(null)
-      toast?.showToast(`Emisión solicitada: ${peticion.requisito_nombre}.`, 'success')
-    } catch (error) {
-      setSolicitarError(describeAccionError(error))
-    }
-  }
-
-  async function confirmarCarga(peticion: PeticionInicializada, archivo: File) {
-    // Evita un segundo envío si ya hay uno en curso (doble clic o "Reintentar").
-    if (cargarMutation.isPending) {
-      return
-    }
-    setCargarError(null)
-    progresoCarga.reiniciar()
-    try {
-      const documento = await cargarMutation.mutateAsync({
-        peticionId: peticion.id,
-        archivo,
-        onProgress: progresoCarga.onProgress,
-      })
-      // Confirmación visible solo después del 201 real del servidor.
-      setCargaCompletada(true)
-      await esperarConfirmacion()
-      setACargar(null)
-      toast?.showToast(`Documento cargado (versión ${documento.version}).`, 'success')
-    } catch (error) {
-      setCargarError(describeAccionError(error))
-    }
   }
 
   const soloEstudiante = roles.includes('ESTUDIANTE') && !roles.some((rol) => OPERATIONAL_ROLES.includes(rol))
@@ -139,34 +77,8 @@ export default function PeticionesPage() {
       </Alert>
 
       <Card icon={<DocumentIcon />} title="Requisitos y peticiones">
-        <PeticionesTabla
-          estadoExpediente={expediente.estado}
-          expedienteId={id}
-          numeroExpediente={expediente.numero_expediente}
-          peticiones={expediente.peticiones}
-          roles={roles}
-          onCargar={abrirCarga}
-          onSolicitar={abrirSolicitud}
-        />
+        <GestionPeticiones expediente={expediente} roles={roles} />
       </Card>
-
-      <SolicitarEmisionDialog
-        error={solicitarError}
-        peticion={aSolicitar}
-        submitting={solicitarMutation.isPending}
-        onClose={() => setASolicitar(null)}
-        onConfirm={(peticion) => void confirmarSolicitud(peticion)}
-      />
-      <CargarDocumentoDialog
-        key={aCargar?.id ?? 'cerrado'}
-        error={cargarError}
-        peticion={aCargar}
-        completed={cargaCompletada}
-        submitting={cargarMutation.isPending}
-        uploadPercent={progresoCarga.percent}
-        onClose={() => setACargar(null)}
-        onConfirm={(peticion, archivo) => void confirmarCarga(peticion, archivo)}
-      />
     </div>
   )
 }

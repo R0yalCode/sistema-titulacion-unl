@@ -5,18 +5,22 @@ import { DataList } from '@/components/ui/DataList'
 import { ChevronRightIcon } from '@/components/ui/icons'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { formatFecha } from '@/lib/dates'
-import { abreviarId, calcularVencimiento } from './bandejaReglas'
+import { vencimientoDe } from './bandejaReglas'
 import styles from './BandejaTable.module.css'
 
 type BandejaTableProps = {
   filas: BandejaOperativaItem[]
   ahora: Date
   onPrecargar: (id: string) => void
+  /** Secretaría: destaca lo que espera su respuesta. */
+  mostrarPorAtender?: boolean
 }
 
-function Plazo({ fechaLimite, ahora }: { fechaLimite: string | null; ahora: Date }) {
-  const vencimiento = calcularVencimiento(fechaLimite, ahora)
+function Plazo({ fila, ahora }: { fila: BandejaOperativaItem; ahora: Date }) {
+  const vencimiento = vencimientoDe(fila, ahora)
   switch (vencimiento.tipo) {
+    case 'concluido':
+      return <span>Trámite concluido</span>
     case 'sin-fecha':
       return <span>Sin fecha límite</span>
     case 'vencido':
@@ -48,42 +52,32 @@ function Plazo({ fechaLimite, ahora }: { fechaLimite: string | null; ahora: Date
  * escritura: solo navegación a V-08 (`/bandeja/:id`), con precarga del
  * detalle al enfocar o pasar el puntero sobre el enlace.
  */
-export function BandejaTable({ filas, ahora, onPrecargar }: BandejaTableProps) {
+export function BandejaTable({ filas, ahora, onPrecargar, mostrarPorAtender = false }: BandejaTableProps) {
   return (
     <DataList
       emptyDescription="Ningún expediente de esta página coincide con los filtros."
       emptyTitle="Sin coincidencias en esta página"
       fields={[
+        {
+          key: 'documentos',
+          label: 'Documentos',
+          render: (row) => `${row.documentos_cargados} de ${row.documentos_total}`,
+        },
         { key: 'limite', label: 'Fecha límite', render: (row) => formatFecha(row.fecha_limite_atencion) },
-        { key: 'plazo', label: 'Plazo', render: (row) => <Plazo ahora={ahora} fechaLimite={row.fecha_limite_atencion} /> },
+        { key: 'plazo', label: 'Plazo', render: (row) => <Plazo ahora={ahora} fila={row} /> },
         { key: 'recepcion', label: 'Recepción', render: (row) => formatFecha(row.fecha_recepcion), secondary: true },
-        {
-          key: 'estudiante',
-          label: 'Estudiante (id)',
-          render: (row) => <code className={styles.id}>{abreviarId(row.estudiante_id)}</code>,
-          secondary: true,
-        },
-        {
-          key: 'carrera',
-          label: 'Carrera / facultad (id)',
-          render: (row) => (
-            <code className={styles.id}>
-              {abreviarId(row.carrera_id)} / {abreviarId(row.facultad_id)}
-            </code>
-          ),
-          secondary: true,
-        },
+        { key: 'carrera', label: 'Carrera', render: (row) => row.carrera_nombre ?? '—', secondary: true },
       ]}
       getKey={(row) => row.id}
       getTone={(row) => {
-        const tipo = calcularVencimiento(row.fecha_limite_atencion, ahora).tipo
+        const tipo = vencimientoDe(row, ahora).tipo
         return tipo === 'vencido' ? 'danger' : tipo === 'hoy' ? 'warning' : undefined
       }}
       items={filas}
       label="Expedientes de la bandeja"
       renderActions={(row) => (
         <Link
-          aria-label={`Abrir expediente ${row.numero_expediente}`}
+          aria-label={`Abrir expediente ${row.numero_expediente} de ${row.estudiante_nombre}`}
           className={styles.abrir}
           to={`/bandeja/${row.id}`}
           onFocus={() => onPrecargar(row.id)}
@@ -93,11 +87,20 @@ export function BandejaTable({ filas, ahora, onPrecargar }: BandejaTableProps) {
           <ChevronRightIcon size={16} />
         </Link>
       )}
-      renderStatus={(row) => <StatusBadge dominio="expediente" valor={row.estado} />}
+      renderStatus={(row) => (
+        <>
+          <StatusBadge dominio="expediente" valor={row.estado} />
+          {mostrarPorAtender && row.por_atender > 0 && (
+            <Badge icon variant="warning">
+              {row.por_atender} por atender
+            </Badge>
+          )}
+        </>
+      )}
       renderSubtitle={(row) =>
-        `${row.numero_providencia ?? 'Sin providencia'} · creado ${formatFecha(row.fecha_creacion)}`
+        `${row.numero_expediente} · ${row.numero_providencia ?? 'Sin providencia'} · creado ${formatFecha(row.fecha_creacion)}`
       }
-      renderTitle={(row) => row.numero_expediente}
+      renderTitle={(row) => row.estudiante_nombre}
     />
   )
 }

@@ -21,7 +21,7 @@ last_verified: 2026-12-03
 | BE-06 | `opcion_titulacion` (modalidad) | V-03, V-04 | ✅ Ausente |
 | BE-07 | Exponer `motivo_observacion` | V-04, V-08 | No reverificado |
 | BE-08 | CORS para el origen del frontend | Todas | `django-cors-headers` instalado y `CORS_ALLOWED_ORIGINS` en `.env.example` para producción; configuración de desarrollo no reverificada |
-| BE-09 | Bandeja para roles sin expedientes + filtros | V-07 | ✅ `MAPA_INTERVENCION_POR_ROL` vacío para SEC_CAR, DIR_CAR y RESP_DEP |
+| BE-09 | Bandeja para roles sin expedientes + filtros | V-07 | Resuelto para SEC_CAR (DK-016, 2026-12-12). DIR_CAR sigue sin bandeja y los filtros actúan por página |
 | BE-10 | Catálogo de carreras `GET /carreras/` | V-03 | Catálogo interno `Carrera`/`Facultad` creado el 2026-11-22 (datos de demostración `MOCK-…`); sin endpoint público de listado: V-03 ya no lo necesita (la carrera sale de `GET /api/v1/perfil-academico/`) |
 | BE-11 | 409/412/428 con ETag/If-Match | Formularios | ✅ Ausente |
 

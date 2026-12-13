@@ -14,7 +14,7 @@ import { ChecklistSection } from './ChecklistSection'
 import { ExpedienteHeader } from './ExpedienteHeader'
 import { ObservarDialog } from './ObservarDialog'
 import { PeticionesSection } from './PeticionesSection'
-import { puedeEnviar, puedeObservar } from './accionesPorRolEstado'
+import { puedeEnviar, puedeObservar, puedeVerChecklist } from './accionesPorRolEstado'
 import { describeAccionError } from './errors'
 import { useChecklist, useEnviarExpediente, useExpedienteDetalle, useObservarExpediente } from './queries'
 import styles from './ExpedientePage.module.css'
@@ -132,18 +132,26 @@ export default function ExpedientePage() {
       )}
 
       <Card icon={<DocumentIcon />} title="Peticiones documentales">
-        <PeticionesSection numeroExpediente={expediente.numero_expediente} peticiones={expediente.peticiones} roles={roles} />
-      </Card>
-
-      <Card icon={<ClipboardCheckIcon />} title="Checklist de verificación">
-        <ChecklistSection
-          esPropietario
-          estadoExpediente={expediente.estado}
+        <PeticionesSection
           expedienteId={id}
-          query={checklistQuery}
+          numeroExpediente={expediente.numero_expediente}
+          peticiones={expediente.peticiones}
           roles={roles}
         />
       </Card>
+
+      {puedeVerChecklist(roles) && (
+        <Card icon={<ClipboardCheckIcon />} title="Checklist de verificación">
+          <ChecklistSection
+            esPropietario
+            peticiones={expediente.peticiones}
+            estadoExpediente={expediente.estado}
+            expedienteId={id}
+            query={checklistQuery}
+            roles={roles}
+          />
+        </Card>
+      )}
 
       <ObservarDialog
         error={observarError}

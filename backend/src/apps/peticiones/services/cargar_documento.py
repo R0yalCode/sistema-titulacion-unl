@@ -7,6 +7,7 @@ Versionado N+1: cada carga incrementa version y marca anterior como no vigente.
 from django.db import transaction
 from django.utils import timezone
 
+from apps.notificaciones.services.tareas import informar, sincronizar_tareas
 from apps.peticiones.adapters.models import (
     ESTADO_CARGADO,
     ESTADO_PENDIENTE,
@@ -171,4 +172,16 @@ def execute(
         peticion.fecha_actualizacion = timezone.now()
         peticion.save(update_fields=["estado_peticion", "fecha_actualizacion"])
 
+        sincronizar_tareas(expediente)
+        if not es_estudiante_propietario:
+            informar(
+                usuario=expediente.estudiante,
+                expediente=expediente,
+                peticion=peticion,
+                titulo=f"Documento disponible: {peticion.requisito.nombre}",
+                mensaje=(
+                    f"La Secretaría de Carrera cargó este documento en "
+                    f"{expediente.numero_expediente}. Ya puede consultarlo."
+                ),
+            )
         return documento

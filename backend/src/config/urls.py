@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularSwaggerView,
@@ -35,8 +35,10 @@ from apps.verificacion.adapters.views import (
 from apps.resoluciones.adapters.views import (
     InformeViewSet,
     DeclaratoriaViewSet,
+    DocumentoResolucionView,
 )
 from apps.notificaciones.adapters.views import NotificacionViewSet
+from apps.mensajeria.adapters.views import MensajeViewSet
 from core.adapters.health import health
 
 urlpatterns = [
@@ -155,6 +157,38 @@ urlpatterns = [
         "api/v1/declaratorias/",
         DeclaratoriaViewSet.as_view({"post": "create"}),
         name="declaratorias-create",
+    ),
+    re_path(
+        r"^api/v1/expedientes/(?P<pk>[0-9a-f-]{36})/resoluciones/"
+        r"(?P<tipo>informe|memorando)/$",
+        DocumentoResolucionView.as_view(),
+        name="expedientes-resolucion",
+    ),
+    # Mensajería interna: cada usuario solo alcanza sus propios mensajes.
+    path(
+        "api/v1/mensajes/",
+        MensajeViewSet.as_view({"get": "list", "post": "create"}),
+        name="mensajes-list",
+    ),
+    path(
+        "api/v1/mensajes/destinatarios/",
+        MensajeViewSet.as_view({"get": "destinatarios"}),
+        name="mensajes-destinatarios",
+    ),
+    path(
+        "api/v1/mensajes/<uuid:pk>/",
+        MensajeViewSet.as_view({"get": "retrieve", "patch": "partial_update"}),
+        name="mensajes-detail",
+    ),
+    path(
+        "api/v1/mensajes/<uuid:pk>/conversacion/",
+        MensajeViewSet.as_view({"get": "conversacion"}),
+        name="mensajes-conversacion",
+    ),
+    path(
+        "api/v1/mensajes/<uuid:pk>/responder/",
+        MensajeViewSet.as_view({"post": "responder"}),
+        name="mensajes-responder",
     ),
     path(
         "api/v1/notificaciones/",

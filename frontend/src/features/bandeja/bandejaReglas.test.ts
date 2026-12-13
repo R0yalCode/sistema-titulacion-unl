@@ -3,7 +3,7 @@ import { HttpResponse, http } from 'msw'
 import { listBandejaOperativa } from '@/api/endpoints/expedientes'
 import { server } from '@/test/server'
 import { aplicarFiltros } from './BandejaFilters'
-import { abreviarId, calcularVencimiento, estadosAtendidos, explicarBandejaVacia } from './bandejaReglas'
+import { calcularVencimiento, estadosAtendidos, explicarBandejaVacia } from './bandejaReglas'
 
 const AHORA = new Date(2026, 10, 12, 10, 0, 0)
 
@@ -28,7 +28,8 @@ describe('estadosAtendidos y explicarBandejaVacia', () => {
   it('reflejan el mapa real del backend por rol', () => {
     expect(estadosAtendidos(['DECANO'])).toEqual(['INFORME_EMITIDO'])
     expect(estadosAtendidos(['SECRETARIO_ABOGADO'])).toEqual(['ENVIADA', 'EN_VERIFICACION', 'OBSERVADA'])
-    expect(estadosAtendidos(['SECRETARIA_CARRERA', 'DIRECTOR_CARRERA'])).toEqual([])
+    expect(estadosAtendidos(['SECRETARIA_CARRERA'])).toContain('BORRADOR')
+    expect(estadosAtendidos(['DIRECTOR_CARRERA'])).toEqual([])
   })
 
   it('explica BE-09 para roles sin bandeja y un vacío normal para el resto', () => {
@@ -42,21 +43,15 @@ describe('estadosAtendidos y explicarBandejaVacia', () => {
 
 describe('aplicarFiltros', () => {
   const filas = [
-    { estado: 'ENVIADA', numero_expediente: 'EXP-2026-0001' },
-    { estado: 'OBSERVADA', numero_expediente: 'EXP-2026-0002' },
+    { estado: 'ENVIADA', numero_expediente: 'EXP-2026-0001', estudiante_nombre: 'Ana Pérez' },
+    { estado: 'OBSERVADA', numero_expediente: 'EXP-2026-0002', estudiante_nombre: 'Luis Muñoz' },
   ]
 
-  it('filtra por estado y por número sin distinguir mayúsculas', () => {
+  it('filtra por estado, número o estudiante sin distinguir mayúsculas', () => {
     expect(aplicarFiltros(filas, { estado: 'OBSERVADA', numero: '' })).toEqual([filas[1]])
     expect(aplicarFiltros(filas, { estado: '', numero: 'exp-2026-0001' })).toEqual([filas[0]])
+    expect(aplicarFiltros(filas, { estado: '', numero: 'muñoz' })).toEqual([filas[1]])
     expect(aplicarFiltros(filas, { estado: '', numero: '  ' })).toEqual(filas)
-  })
-})
-
-describe('abreviarId', () => {
-  it('abrevia el UUID real y marca la ausencia', () => {
-    expect(abreviarId('88888888-1234-5678-9999-000000000000')).toBe('88888888')
-    expect(abreviarId(null)).toBe('—')
   })
 })
 

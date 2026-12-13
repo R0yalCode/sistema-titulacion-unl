@@ -1,0 +1,159 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+}
+
+.subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* En estrecho se ve la bandeja o la conversación, no ambas. */
+.rejilla:not(.conDetalle) > .detalle,
+.conDetalle > .bandeja {
+  display: none;
+}
+
+.carpetas {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--border-divider);
+}
+
+.carpetas a {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.carpetas a:hover {
+  color: var(--color-primary);
+}
+
+.carpetas a[aria-current] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.lista {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.lista li + li {
+  border-top: var(--border-divider);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+  padding: var(--space-3);
+  border-left: 3px solid transparent;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.fila:hover,
+.fila[aria-current] {
+  background: var(--color-primary-subtle);
+}
+
+.fila[aria-current] {
+  border-left-color: var(--color-primary);
+}
+
+.fila:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: -2px;
+}
+
+.persona {
+  overflow-wrap: anywhere;
+}
+
+.persona strong {
+  font-weight: var(--font-weight-medium);
+}
+
+.rol,
+.fecha {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.rol {
+  text-align: right;
+}
+
+.asunto {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pendiente .persona strong,
+.pendiente .asunto {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-bold);
+}
+
+.marca {
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-info-text);
+  color: var(--color-text-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+@media (min-width: 1100px) {
+  .rejilla {
+    grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr);
+  }
+
+  .rejilla:not(.conDetalle) > .detalle,
+  .conDetalle > .bandeja {
+    display: block;
+  }
+
+  .volver {
+    display: none;
+  }
+}

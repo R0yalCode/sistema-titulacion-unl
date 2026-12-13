@@ -363,7 +363,7 @@ class TestDeclararAptitudService:
             expediente=expediente_con_informe,
         ).first()
         assert notif_est is not None
-        assert "Declaratoria de Aptitud" in notif_est.titulo
+        assert "Declaratoria de aptitud" in notif_est.titulo
         assert expediente_con_informe.numero_expediente in notif_est.mensaje
 
         # Notificación a autoridad (copia)
@@ -372,7 +372,7 @@ class TestDeclararAptitudService:
             expediente=expediente_con_informe,
         ).first()
         assert notif_dir is not None
-        assert "Copia: Declaratoria" in notif_dir.titulo
+        assert "Copia: declaratoria" in notif_dir.titulo
 
     def test_falla_si_expediente_no_en_informe_emitido(self, decano, expediente_en_verificacion_sin_informe):
         """Falla si expediente no está en INFORME_EMITIDO."""

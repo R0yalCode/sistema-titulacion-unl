@@ -380,7 +380,7 @@ class TestFlujoCompletoTitulacionE2E:
             peticion=peticion_obs,
         ).first()
         assert notif_est is not None
-        assert "Observación" in notif_est.titulo
+        assert notif_est.tipo == "DOCUMENTO_OBSERVADO"
         assert motivo in notif_est.mensaje
 
         # ============================================================
@@ -472,7 +472,7 @@ class TestFlujoCompletoTitulacionE2E:
         # Verificar notificación al Decano
         notif_decano = NotificacionInterna.objects.filter(
             expediente=expediente_enviado,
-            titulo__icontains="Informe Legal Emitido",
+            tipo="DECLARAR_APTITUD",
         ).first()
         assert notif_decano is not None
 
@@ -506,7 +506,7 @@ class TestFlujoCompletoTitulacionE2E:
         notif_est = NotificacionInterna.objects.filter(
             usuario_destino=estudiante,
             expediente=expediente_enviado,
-            titulo__icontains="Declaratoria de Aptitud Emitida",
+            titulo__icontains="Declaratoria de aptitud emitida",
         ).first()
         assert notif_est is not None
 

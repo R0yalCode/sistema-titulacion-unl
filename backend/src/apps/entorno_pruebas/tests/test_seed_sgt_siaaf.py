@@ -24,6 +24,7 @@ ESTADO_POR_ESCENARIO = {
     dataset.ENVIADA: E.ESTADO_ENVIADA,
     dataset.EN_VERIFICACION: E.ESTADO_EN_VERIFICACION,
     dataset.INFORME_EMITIDO: E.ESTADO_INFORME_EMITIDO,
+    dataset.OBSERVADA: E.ESTADO_OBSERVADA,
     dataset.DECLARADA_APTA: E.ESTADO_DECLARADA_APTA,
 }
 
@@ -44,14 +45,14 @@ def _bandeja(rol, letra):
     return {fila["numero_expediente"] for fila in respuesta.json()["results"]}
 
 
-def test_tres_cuentas_principales_por_rol_y_cuatro_de_apoyo(
+def test_tres_cuentas_principales_por_rol_y_cinco_de_apoyo(
     dataset_creado, clave_dataset
 ):
     cuentas = usuarios_del_dataset()
-    assert len(cuentas) == 25
+    assert len(cuentas) == 26
     principales = Counter(p.rol for p, _ in cuentas if p.principal)
     assert principales == {rol: 3 for rol in dataset.ROLES}
-    assert [p.letra for p, _ in cuentas if not p.principal] == ["D", "E", "F", "G"]
+    assert [p.letra for p, _ in cuentas if not p.principal] == ["D", "E", "F", "G", "H"]
     assert all(p.rol == "ESTUDIANTE" for p, _ in cuentas if not p.principal)
     for persona, user in cuentas:
         assert user.get_roles() == [persona.rol]
@@ -60,7 +61,7 @@ def test_tres_cuentas_principales_por_rol_y_cuatro_de_apoyo(
         assert user.email == f"{user.username}@{dataset.DOMINIO_CORREO}"
         assert user.cedula.startswith("99") and len(user.cedula) == 10
         assert user.last_name == f"{persona.letra} de Prueba"
-    assert len({u.cedula for _, u in cuentas}) == 25
+    assert len({u.cedula for _, u in cuentas}) == 26
 
 
 def test_mfa_pendiente_sin_dispositivo(dataset_creado):
@@ -128,6 +129,9 @@ def test_estudiante_b_a_medias_y_c_completo(dataset_creado):
     assert estados("B") == {"CARGADO": 3, "SOLICITADO": 2}
     assert estados("C") == {"VERIFICADO": 5}
     assert estados("E") == {"VERIFICADO": 3, "CARGADO": 2}
+    assert estados("H") == {"VERIFICADO": 1, "CARGADO": 3, "OBSERVADO": 1}
+    observacion = _expediente("H").observaciones.get()
+    assert observacion.registrada_por.get_roles() == ["SECRETARIO_ABOGADO"]
     for letra in ("C", "G"):
         expediente = _expediente(letra)
         assert expediente.informe_aptitud.dictamen == "APTO"
@@ -135,10 +139,18 @@ def test_estudiante_b_a_medias_y_c_completo(dataset_creado):
 
 
 def test_cada_rol_con_bandeja_tiene_su_escenario(dataset_creado):
-    numeros = {x: _expediente(x).numero_expediente for x in "BCDEFG"}
+    numeros = {x: _expediente(x).numero_expediente for x in "BCDEFGH"}
     for rol in ("SECRETARIO_ABOGADO", "ANALISTA_APOYO"):
-        assert _bandeja(rol, "B") == {numeros["D"], numeros["E"]}
+        assert _bandeja(rol, "B") == {
+            numeros["D"],
+            numeros["E"],
+            numeros["H"],
+        }
     assert _bandeja("DECANO", "B") == {numeros["F"]}
+    # La Secretaría sigue todos los de su carrera, también los terminados.
+    assert _bandeja("SECRETARIA_CARRERA", "A") == set()
+    assert _bandeja("SECRETARIA_CARRERA", "B") == {numeros[x] for x in "BDEFGH"}
+    assert _bandeja("SECRETARIA_CARRERA", "C") == {numeros["C"]}
     # A no tiene trabajo; el de C ya está terminado.
     for rol in ("SECRETARIO_ABOGADO", "ANALISTA_APOYO", "DECANO"):
         assert _bandeja(rol, "A") == _bandeja(rol, "C") == set()
@@ -173,7 +185,7 @@ def test_salida_sin_contrasena_ni_cedulas(dataset_creado, clave_dataset):
     listado = ejecutar_seed("--listar")
     assert clave_dataset not in listado
     assert "estudiante.a@sgt-siaaf.example" in listado
-    assert len(listado.strip().splitlines()) == 25
+    assert len(listado.strip().splitlines()) == 26
 
 
 def test_idempotente_no_modifica_ni_regenera(dataset_creado, monkeypatch):

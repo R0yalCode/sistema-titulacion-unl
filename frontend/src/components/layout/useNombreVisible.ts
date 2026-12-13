@@ -6,15 +6,18 @@ import type { ApiRequestError } from '@/api/errors'
 import { AuthContext } from '@/auth/AuthContext'
 import { OPERATIONAL_ROLES } from '@/auth/roles'
 import { MI_TRAMITE_QUERY_KEY } from '@/features/dashboard'
+import { usePerfil } from '@/features/perfil'
 import { PERFIL_ACADEMICO_QUERY_KEY } from '@/features/solicitud'
 import { nombreRol } from '@/lib/estados'
-import { nombreEstudiante } from './nombreVisible'
+import { nombreCorto, nombreEstudiante } from './nombreVisible'
 
 export type NombreVisible = {
-  /** Texto principal: primer nombre y primer apellido, o el rol del funcionario. */
+  /** Primer nombre y primer apellido; sin ellos, el rol del funcionario. */
   nombre: string
-  /** Texto secundario real: "Estudiante" o la cédula del funcionario. */
+  /** "Estudiante" o el rol del funcionario (su cédula si no hay nombre). */
   detalle: string
+  /** Rol legible del funcionario. */
+  rol: string
   esEstudiante: boolean
 }
 
@@ -48,18 +51,20 @@ export function useNombreVisible(): NombreVisible {
     retry: false,
   })
 
+  const cuenta = usePerfil(Boolean(auth?.isAuthenticated) && !esEstudiante && roles.length > 0)
+
   if (esEstudiante) {
     const nombre = nombreEstudiante({
       perfil: perfil.data?.estudiante ?? null,
       nombreCompleto: miTramite.data?.estudiante.nombre_completo ?? null,
     })
-    return { nombre: nombre ?? auth?.user?.cedula ?? 'Estudiante', detalle: 'Estudiante', esEstudiante }
+    return { nombre: nombre ?? auth?.user?.cedula ?? 'Estudiante', detalle: 'Estudiante', rol: 'Estudiante', esEstudiante }
   }
 
   const rolPrincipal = roles.find((rol) => rol !== 'ESTUDIANTE') ?? roles[0]
-  return {
-    nombre: rolPrincipal ? nombreRol(rolPrincipal) : 'Usuario',
-    detalle: auth?.user?.cedula ? `C.I. ${auth.user.cedula}` : '',
-    esEstudiante,
-  }
+  const rol = rolPrincipal ? nombreRol(rolPrincipal) : 'Usuario'
+  const nombre = cuenta.data && nombreCorto(cuenta.data.nombres, cuenta.data.apellidos)
+  return nombre
+    ? { nombre, detalle: rol, rol, esEstudiante }
+    : { nombre: rol, detalle: auth?.user?.cedula ? `C.I. ${auth.user.cedula}` : '', rol, esEstudiante }
 }

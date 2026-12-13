@@ -22,6 +22,7 @@ import { KpiCard, KpiText } from '@/components/ui/KpiCard'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useNotificaciones } from '@/features/dashboard'
+import { ListaAvisos } from '@/features/notificaciones'
 import { presentApiError } from '@/lib/apiErrorPresentation'
 import { formatFecha, formatFechaHora } from '@/lib/dates'
 import { presentarEstado } from '@/lib/estados'
@@ -237,19 +238,7 @@ export function AdminDashboard({ apiBaseUrl, accionesRapidas, onFiltrarEstado }:
           ) : actividad.length === 0 ? (
             <p className={styles.empty}>Sin actividad reciente en su cuenta.</p>
           ) : (
-            <ol className={styles.timeline}>
-              {actividad.map((notificacion) => (
-                <li className={notificacion.leida ? styles.event : `${styles.event} ${styles.eventNew}`} key={notificacion.id}>
-                  <Link className={styles.rowLink} to={`/bandeja/${notificacion.expediente}`}>
-                    {notificacion.titulo}
-                    {!notificacion.leida && <span className="sr-only"> (no leída)</span>}
-                  </Link>
-                  <span className={styles.meta}>
-                    {notificacion.expediente_numero} · {formatFechaHora(notificacion.fecha_creacion)}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <ListaAvisos avisos={actividad} esEstudiante={false} />
           )}
         </Card>
 

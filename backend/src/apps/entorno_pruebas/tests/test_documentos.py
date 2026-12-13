@@ -23,6 +23,7 @@ def _titular(carrera, numero=7):
         facultad_nombre=facultad.nombre,
         numero=numero,
         fecha=date(2026, 12, 4),
+        secretaria="Secretaría B de Prueba",
     )
 
 
@@ -43,13 +44,17 @@ def test_documento_completo_con_leyenda_en_cada_pagina(codigo, carrera):
     titular = _titular(carrera)
     archivo = documentos.generar(codigo, titular)
 
-    assert archivo.name.endswith(".pdf")
+    assert archivo.name.endswith("-estudiante-g-de-prueba.pdf")
     assert len(archivo.getvalue()) < 60_000
     paginas = _texto(archivo)
     assert all(LEYENDA_PRUEBA in pagina for pagina in paginas)
     texto = " ".join(paginas)
     for dato in (titular.nombre, titular.cedula, carrera.nombre, "Firma simulada"):
         assert dato in texto
+    if "Secretaría de Carrera" in texto and codigo.startswith(
+        ("ART235-01", "ART235-02")
+    ):
+        assert f"{titular.secretaria} · Secretaría de Carrera" in texto
     assert len(texto) > 900  # no es un marcador de posición
 
 

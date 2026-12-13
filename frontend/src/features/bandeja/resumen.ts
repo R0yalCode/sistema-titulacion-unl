@@ -1,6 +1,6 @@
 import type { BandejaOperativaItem } from '@/api/endpoints/expedientes'
 import { presentarEstado } from '@/lib/estados'
-import { calcularVencimiento } from './bandejaReglas'
+import { vencimientoDe } from './bandejaReglas'
 
 /**
  * Indicadores del panel del funcionario calculados SOLO con los expedientes
@@ -13,6 +13,7 @@ export type ResumenBandeja = {
   completo: boolean
   vencidos: number
   vencenHoy: number
+  porAtender: number
   porEstado: Array<{ estado: string; label: string; cantidad: number }>
 }
 
@@ -22,7 +23,7 @@ export function resumirBandeja(items: BandejaOperativaItem[], total: number, aho
   let vencenHoy = 0
   for (const item of items) {
     conteo.set(item.estado, (conteo.get(item.estado) ?? 0) + 1)
-    const vencimiento = calcularVencimiento(item.fecha_limite_atencion, ahora)
+    const vencimiento = vencimientoDe(item, ahora)
     if (vencimiento.tipo === 'vencido') {
       vencidos += 1
     } else if (vencimiento.tipo === 'hoy') {
@@ -34,6 +35,7 @@ export function resumirBandeja(items: BandejaOperativaItem[], total: number, aho
     completo: items.length >= total,
     vencidos,
     vencenHoy,
+    porAtender: items.reduce((suma, item) => suma + item.por_atender, 0),
     porEstado: [...conteo.entries()]
       .map(([estado, cantidad]) => ({ estado, label: presentarEstado('expediente', estado).label, cantidad }))
       .sort((a, b) => b.cantidad - a.cantidad),
@@ -94,6 +96,17 @@ export function contextoRol(roles: string[]): ContextoRol {
       ],
     }
   }
+  if (roles.includes('SECRETARIA_CARRERA')) {
+    return {
+      titulo: 'Gestión documental de la carrera',
+      subtitulo: 'Atienda las solicitudes de los estudiantes y dé seguimiento a sus trámites.',
+      accionesRapidas: [
+        { label: 'En preparación', estado: 'BORRADOR', descripcion: 'Pueden tener solicitudes pendientes' },
+        { label: 'Con observaciones', estado: 'OBSERVADA', descripcion: 'Esperan una corrección' },
+        { label: 'En verificación', estado: 'EN_VERIFICACION', descripcion: 'En manos de la facultad' },
+      ],
+    }
+  }
   if (roles.includes('DIRECTOR_CARRERA')) {
     return {
       titulo: 'Seguimiento de la carrera',
@@ -101,9 +114,5 @@ export function contextoRol(roles: string[]): ContextoRol {
       accionesRapidas: [],
     }
   }
-  return {
-    titulo: 'Gestión documental de la carrera',
-    subtitulo: 'Documentos asignados a la Secretaría de carrera y avisos del sistema.',
-    accionesRapidas: [],
-  }
+  return { titulo: 'Gestión de titulación', subtitulo: 'Avisos del sistema.', accionesRapidas: [] }
 }

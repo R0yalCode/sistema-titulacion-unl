@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue, type AuthUser } from '@/auth/AuthContext'
 import type { ChecklistItem } from '@/api/endpoints/checklist'
@@ -57,6 +57,7 @@ function renderAs(roles: string[]) {
             <Routes>
               <Route element={<DetalleFuncionarioPage />} path="/bandeja/:id" />
               <Route element={<p>Bandeja</p>} path="/bandeja" />
+              <Route element={<EstadoDeMensaje />} path="/mensajes" />
             </Routes>
           </ToastProvider>
         </AuthContext.Provider>
@@ -64,6 +65,10 @@ function renderAs(roles: string[]) {
     </QueryClientProvider>,
   )
   return { ...utils, queryClient }
+}
+
+function EstadoDeMensaje() {
+  return <pre>{JSON.stringify(useLocation().state)}</pre>
 }
 
 async function seccion(titulo: string): Promise<HTMLElement> {
@@ -201,7 +206,8 @@ describe('DetalleFuncionarioPage (V-08a)', () => {
 
     await screen.findByRole('heading', { level: 1, name: fixtureExpedienteDetalle.numero_expediente })
     expect(checklistPedido).toBe(false)
-    expect(screen.queryByRole('button', { name: 'Descargar' })).not.toBeInTheDocument()
+    // Lee los documentos para decidir, aunque no evalúe el checklist.
+    expect(screen.getAllByRole('button', { name: /^Ver documento: / })).toHaveLength(5)
   })
 
   it('FE-T806: descarga el documento de una petición desde V-08', async () => {
@@ -219,7 +225,7 @@ describe('DetalleFuncionarioPage (V-08a)', () => {
     renderAs(['SECRETARIO_ABOGADO'])
 
     const peticiones = await seccion('Peticiones documentales')
-    await user.click(within(peticiones).getAllByRole('button', { name: 'Descargar' })[0]!)
+    await user.click(within(peticiones).getAllByRole('button', { name: /^Descargar: / })[0]!)
 
     await waitFor(() => expect(descargado).toBe(fixtureExpedienteDetalle.peticiones[0]!.id))
   })
@@ -244,6 +250,35 @@ describe('DetalleFuncionarioPage (V-08a)', () => {
     expect(screen.getByText('El expediente no existe o está fuera del ámbito de su cuenta.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ir al inicio' }))
     expect(await screen.findByText('Bandeja')).toBeInTheDocument()
+  })
+
+  it('la Secretaría ve al estudiante, carga lo solicitado y le escribe, sin acciones de verificación', async () => {
+    const user = userEvent.setup()
+    const [pedida, ...resto] = fixtureExpedienteDetalle.peticiones
+    server.use(
+      http.get(DETALLE_URL, () =>
+        HttpResponse.json({
+          ...fixtureExpedienteDetalle,
+          estado: 'BORRADOR',
+          peticiones: [{ ...pedida!, estado_peticion: 'SOLICITADO', documento: null }, ...resto],
+        }),
+      ),
+    )
+    const { container } = renderAs(['SECRETARIA_CARRERA'])
+
+    expect(await screen.findByText('C.I. 9900000001 · estudiante.prueba@unl.edu.ec')).toBeInTheDocument()
+    expect(screen.getByText('Computación · Facultad de prueba')).toBeInTheDocument()
+    expect(screen.getAllByText('Falta cargarlo').length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { name: 'Checklist de verificación' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Iniciar verificación|Observar/ })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+
+    await user.click(screen.getAllByRole('button', { name: `Cargar documento: ${pedida!.requisito_nombre}` })[0]!)
+    const dialogo = await screen.findByRole('dialog', { name: 'Cargar documento' })
+    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+
+    await user.click(screen.getByRole('button', { name: 'Escribir al estudiante' }))
+    expect(await screen.findByText(/"nombre":"Estudiante De Prueba".*Expediente EXP-2026-0003/)).toBeInTheDocument()
   })
 
   it('un 403 muestra acceso restringido con enlace a V-09', async () => {

@@ -26,6 +26,11 @@ function item(numero: number, overrides: Partial<BandejaOperativaItem> = {}): Ba
     fecha_recepcion: '2026-11-02T10:00:00Z',
     numero_providencia: `PROV-${numero}`,
     fecha_limite_atencion: new Date(Date.now() + 10 * DIA).toISOString(),
+    estudiante_nombre: `Estudiante ${numero}`,
+    carrera_nombre: 'Computación',
+    documentos_total: 5,
+    documentos_cargados: 3,
+    por_atender: 0,
     ...overrides,
   }
 }
@@ -88,14 +93,14 @@ describe('BandejaPage (V-07)', () => {
     const { container } = renderAs(['SECRETARIO_ABOGADO'])
 
     expect(await screen.findByText('3 expedientes en la bandeja · página 1 de 1')).toBeInTheDocument()
-    expect(primero(screen.getAllByRole('link', { name: 'Abrir expediente EXP-2026-0001' }))).toHaveAttribute(
+    expect(primero(screen.getAllByRole('link', { name: /^Abrir expediente EXP-2026-0001/ }))).toHaveAttribute(
       'href',
       `/bandeja/${item(1).id}`,
     )
     expect(screen.getAllByText('En verificación').length).toBeGreaterThan(0)
     expect(screen.queryByText('EN_VERIFICACION')).not.toBeInTheDocument()
     expect(screen.getAllByText(/PROV-3/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('22222222').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Estudiante 1').length).toBeGreaterThan(0)
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -107,13 +112,29 @@ describe('BandejaPage (V-07)', () => {
     expect(screen.getAllByText('Informe emitido').length).toBeGreaterThan(0)
   })
 
-  it('CA-V07-03: un rol sin bandeja (BE-09) ve un panel explicativo con sus avisos y no consulta la bandeja', async () => {
+  it('CA-V07-03: la Dirección, sin bandeja, ve sus avisos y no consulta la bandeja', async () => {
     const urls = servirBandeja(() => pagina([], 0))
-    renderAs(['SECRETARIA_CARRERA'])
+    renderAs(['DIRECTOR_CARRERA'])
 
-    expect(await screen.findByText(/no asigna expedientes a la bandeja de su rol por ahora \(dependencia BE-09\)/)).toBeInTheDocument()
+    expect(await screen.findByText(/en modo de solo lectura/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Avisos recientes' })).toBeInTheDocument()
     expect(urls).toHaveLength(0)
+  })
+
+  it('la Secretaría ve los expedientes de su carrera y cuánto espera su respuesta', async () => {
+    servirBandeja(() =>
+      pagina([item(1, { estado: 'BORRADOR', por_atender: 2, documentos_cargados: 1 }), item(2, { estado: 'EN_VERIFICACION' })]),
+    )
+    renderAs(['SECRETARIA_CARRERA'])
+
+    const porAtender = (await screen.findByRole('heading', { name: 'Por atender' })).closest('article') as HTMLElement
+    expect(within(porAtender).getByText('2')).toBeInTheDocument()
+    expect(screen.getAllByText('2 por atender').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('1 de 5').length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: 'Abrir expediente EXP-2026-0001 de Estudiante 1' })[0]).toHaveAttribute(
+      'href',
+      `/bandeja/${item(1).id}`,
+    )
   })
 
   it('un rol con bandeja pero sin pendientes ve un vacío distinto', async () => {
@@ -136,7 +157,7 @@ describe('BandejaPage (V-07)', () => {
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
 
     expect(await screen.findByText('25 expedientes en la bandeja · página 2 de 3')).toBeInTheDocument()
-    expect(screen.getAllByText('EXP-2026-0200').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/^EXP-2026-0200/).length).toBeGreaterThan(0)
     expect(urls.at(-1)?.searchParams.get('page')).toBe('2')
     expect(urls.at(-1)?.searchParams.get('page_size')).toBe('10')
   })
@@ -153,7 +174,7 @@ describe('BandejaPage (V-07)', () => {
     await user.selectOptions(screen.getByLabelText('Estado (página actual)'), 'OBSERVADA')
 
     expect(screen.getByText(/\(1 de 2 expedientes visibles\)/)).toBeInTheDocument()
-    expect(screen.queryAllByText('EXP-2026-0001')).toHaveLength(0)
+    expect(screen.queryAllByText(/^EXP-2026-0001/)).toHaveLength(0)
     expect(urls.length).toBe(peticionesAntes)
   })
 
@@ -187,7 +208,7 @@ describe('BandejaPage (V-07)', () => {
     servirBandeja(() => pagina([item(1)]))
     renderAs(['SECRETARIO_ABOGADO'])
 
-    const enlace = primero(await screen.findAllByRole('link', { name: 'Abrir expediente EXP-2026-0001' }))
+    const enlace = primero(await screen.findAllByRole('link', { name: /^Abrir expediente EXP-2026-0001/ }))
     enlace.focus()
     await waitFor(() => expect(detallesPedidos).toBe(1))
     await user.keyboard('{Enter}')

@@ -41,20 +41,22 @@ Uso::
 import json
 import logging
 import os
-import posixpath
 import re
 import time
 import uuid
 from pathlib import Path
 
-from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import OperationalError, transaction
 
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.peticiones.adapters.models import DocumentoEntregado
 from apps.resoluciones.adapters.models import DeclaratoriaAptitud, InformeAptitud
-from core.adapters.local_storage import PREFIJO_TEMPORAL
+from core.adapters.local_storage import (
+    PREFIJO_TEMPORAL,
+    raiz_privada,
+    relativa_a_raiz,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -72,29 +74,6 @@ ELIMINABLES = ("huerfanos", "temporales")
 ANTIGUEDAD_MINIMA_ELIMINACION_HORAS = 1.0
 MAX_ELIMINACIONES_POR_DEFECTO = 50
 _CARPETA_EXPEDIENTE = re.compile(r"^expedientes/\d{4}/([^/]+)/")
-
-
-def raiz_privada() -> Path:
-    raiz = getattr(settings, "PRIVATE_MEDIA_ROOT", None)
-    if raiz is None:
-        raiz = Path(settings.MEDIA_ROOT) / "private"
-    return Path(raiz).resolve()
-
-
-def relativa_a_raiz(valor: str, raiz: Path) -> str | None:
-    """Ruta canónica relativa a la raíz, o None si queda fuera (D-01)."""
-    texto = str(valor).strip().replace("\\", "/")
-    if not texto:
-        return None
-    if texto.startswith("/"):
-        try:
-            return Path(texto).resolve().relative_to(raiz).as_posix()
-        except ValueError:
-            return None
-    canonica = posixpath.normpath(texto)
-    if canonica in (".", "..") or canonica.startswith("../"):
-        return None
-    return canonica
 
 
 def rutas_referenciadas(raiz: Path, expediente_id=None) -> tuple[set[str], list[str]]:

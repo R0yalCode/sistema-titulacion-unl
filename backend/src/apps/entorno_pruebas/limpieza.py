@@ -31,9 +31,9 @@ from apps.authentication.adapters.models import (
 from apps.entorno_pruebas.adapters.models import RegistroDatasetSintetico
 from apps.entorno_pruebas.dataset import PREFIJO_CORREO_LOCAL
 from apps.expedientes.adapters.models import ExpedienteTitulacion, HistorialEstado
+from apps.mensajeria.adapters.models import MensajeInterno
 from apps.notificaciones.adapters.models import EventoAuditoria, NotificacionInterna
 from apps.peticiones.adapters.management.commands.reconciliar_archivos import (
-    raiz_privada,
     rutas_referenciadas,
 )
 from apps.peticiones.adapters.models import DocumentoEntregado, PeticionDocumental
@@ -42,6 +42,7 @@ from apps.verificacion.adapters.models import (
     ChecklistVerification,
     ObservacionAccionable,
 )
+from core.adapters.local_storage import raiz_privada
 
 #: Únicas carpetas en las que se buscan archivos sin registro.
 CARPETAS = re.compile(r"^(expedientes/\d{4}/[0-9a-f-]{36}/|resoluciones/)[^/]+$")
@@ -106,7 +107,17 @@ def planificar() -> Plan:
         ("checklist", ChecklistVerification.objects.filter(exp)),
         (
             "notificaciones",
-            NotificacionInterna.objects.filter(exp | Q(usuario_destino__in=usuarios)),
+            NotificacionInterna.objects.filter(
+                exp
+                | Q(usuario_destino__in=usuarios)
+                | Q(mensaje_interno__remitente__in=usuarios)
+            ),
+        ),
+        (
+            "mensajes",
+            MensajeInterno.objects.filter(
+                Q(remitente__in=usuarios) | Q(destinatario__in=usuarios)
+            ),
         ),
         (
             "eventos de auditoría",

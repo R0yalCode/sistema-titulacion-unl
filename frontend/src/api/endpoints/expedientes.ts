@@ -45,6 +45,32 @@ export type PeticionInicializada = {
   dependencia_emisora: string
 }
 
+/** Versión vigente del documento de una petición. */
+export type DocumentoVigente = {
+  version: number
+  nombre_original: string
+  fecha_carga: string
+  subido_por: string
+}
+
+/** Observación sin resolver; `checklist_id` es lo que pide la subsanación. */
+export type ObservacionPendiente = {
+  motivo: string
+  fecha: string
+  checklist_id: string | null
+}
+
+export type PeticionDetalle = PeticionInicializada & {
+  documento: DocumentoVigente | null
+  observacion: ObservacionPendiente | null
+}
+
+export type Resolucion = {
+  tipo: 'informe' | 'memorando'
+  numero: string
+  fecha: string
+}
+
 export type ExpedienteBorrador = {
   id: string
   numero_expediente: string
@@ -59,11 +85,16 @@ export type ExpedienteBorrador = {
 /**
  * Ítem de la bandeja operativa (V-07). Mismo contrato que
  * `BandejaExpedienteSerializer`, pero con cualquier estado que el rol pueda
- * atender. Solo identificadores: el backend no expone nombres de estudiante,
- * carrera ni facultad en la bandeja (BE-01/BE-05).
+ * atender, el nombre del estudiante y el avance de sus documentos.
  */
 export type BandejaOperativaItem = Omit<BandejaExpediente, 'estado'> & {
   estado: EstadoExpediente
+  estudiante_nombre: string
+  carrera_nombre: string | null
+  documentos_total: number
+  documentos_cargados: number
+  /** Solicitudes y correcciones que la Secretaría puede atender. */
+  por_atender: number
 }
 
 /** Tamaño máximo de página que acepta `BandejaPagination` (`max_page_size = 50`). */
@@ -73,9 +104,9 @@ export const BANDEJA_MAX_PAGE_SIZE = 50
  * `GET /api/v1/expedientes/bandeja/` para roles operativos (FE-T701;
  * verificado 2026-11-12 contra `BandejaExpedienteViewSet`): paginado
  * (`page`, `page_size` ≤ 50), filtrado en el servidor por ámbito y por los
- * estados de `MAPA_INTERVENCION_POR_ROL` (SECRETARIA_CARRERA y
- * DIRECTOR_CARRERA → lista vacía, BE-09) y ordenado por
- * `fecha_limite_atencion`, `fecha_creacion`. No admite filtros ni búsqueda.
+ * estados de `MAPA_INTERVENCION_POR_ROL` (DIRECTOR_CARRERA → lista vacía) y
+ * ordenado por `fecha_limite_atencion`, `fecha_creacion`; para la Secretaría,
+ * primero lo que espera su respuesta. No admite filtros ni búsqueda.
  */
 export function listBandejaOperativa(
   params: ListBandejaEstudianteParams = {},
@@ -138,14 +169,23 @@ export type ExpedienteDetalle = {
   numero_providencia: string | null
   fecha_limite_atencion: string | null
   dias_laborables_acumulados: number
-  peticiones: PeticionInicializada[]
+  estudiante: { id: string; nombre: string; cedula: string | null; email: string }
+  carrera_nombre: string | null
+  facultad_nombre: string | null
+  peticiones: PeticionDetalle[]
+  /** Resoluciones emitidas que el usuario puede leer. */
+  resoluciones: Resolucion[]
 }
 
 export function getExpedienteDetalle(id: string): Promise<ExpedienteDetalle> {
   return request<ExpedienteDetalle>(`/api/v1/expedientes/${id}/`)
 }
 
-export type ExpedienteEnviado = ExpedienteDetalle
+/** Salida del envío: el expediente sin los datos añadidos del detalle. */
+export type ExpedienteEnviado = Omit<
+  ExpedienteDetalle,
+  'estudiante' | 'carrera_nombre' | 'facultad_nombre' | 'facultad_id' | 'peticiones' | 'resoluciones'
+> & { peticiones: PeticionInicializada[] }
 
 /**
  * `POST /api/v1/expedientes/{id}/enviar/` (verificado contra

@@ -28,6 +28,11 @@ function item(n: number, overrides: Partial<BandejaOperativaItem> = {}): Bandeja
     fecha_recepcion: '2026-11-02T10:00:00Z',
     numero_providencia: null,
     fecha_limite_atencion: new Date(Date.now() + 5 * DIA).toISOString(),
+    estudiante_nombre: `Estudiante ${n}`,
+    carrera_nombre: 'Computación',
+    documentos_total: 5,
+    documentos_cargados: 3,
+    por_atender: 0,
     ...overrides,
   }
 }

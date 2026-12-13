@@ -19,19 +19,12 @@ function renderSection(query: Query, roles: string[] = ['SECRETARIO_ABOGADO']) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <ChecklistSection esPropietario estadoExpediente="EN_VERIFICACION" expedienteId="exp-1" query={query} roles={roles} />
+      <ChecklistSection esPropietario estadoExpediente="EN_VERIFICACION" expedienteId="exp-1" peticiones={[]} query={query} roles={roles} />
     </QueryClientProvider>,
   )
 }
 
 describe('ChecklistSection', () => {
-  it('muestra el panel informativo si el rol no está autorizado, sin consultar la query', () => {
-    const query = { isError: false, isLoading: true } as unknown as Query
-    renderSection(query, ['ESTUDIANTE'])
-
-    expect(screen.getByText('No disponible para su rol')).toBeInTheDocument()
-  })
-
   it('muestra el indicador de carga', () => {
     const query = { isError: false, isLoading: true } as unknown as Query
     renderSection(query)
@@ -83,7 +76,7 @@ describe('ChecklistSection', () => {
       const query = { isError: false, isLoading: false, data: [OBSERVADO] } as unknown as Query
       return render(
         <QueryClientProvider client={queryClient}>
-          <ChecklistSection esPropietario estadoExpediente="OBSERVADA" expedienteId="exp-1" query={query} roles={['ADMINISTRADOR']} />
+          <ChecklistSection esPropietario estadoExpediente="OBSERVADA" expedienteId="exp-1" peticiones={[]} query={query} roles={['ADMINISTRADOR']} />
         </QueryClientProvider>,
       )
     }

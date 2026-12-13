@@ -7,7 +7,7 @@
  *    sin adivinar. Si no está disponible, se usa `nombre_completo` de
  *    `mi-tramite` tal cual, **sin partirlo** (una cadena única no permite
  *    saber dónde terminan los nombres).
- *  - Funcionarios: no existe endpoint con su nombre (BE-01), por lo que se
+ *  - Funcionarios: `auth/perfil` entrega nombres y apellidos; si faltan, se
  *    muestra su rol.
  */
 

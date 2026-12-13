@@ -2,7 +2,8 @@
 
 Contenido completo y coherente con la cuenta ficticia que los presenta
 (nombre, cédula, carrera, fechas). Cada página lleva la leyenda de documento
-de prueba, y las firmas son un trazo de muestra sin nombre de autoridad. No
+de prueba, y las firmas son un trazo rotulado como simulado; solo la de la Secretaría
+lleva nombre, el de la cuenta ficticia de esa carrera. No
 reproducen certificados, sellos ni resoluciones reales.
 
 Son deterministas: los mismos datos generan el mismo contenido.
@@ -13,6 +14,7 @@ import random
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from django.utils.text import slugify
 from reportlab.graphics.shapes import Drawing, Line, Path, String
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
@@ -106,6 +108,7 @@ class Titular:
     facultad_nombre: str
     numero: int  # varía notas, tema y referencias entre estudiantes
     fecha: date  # fecha de emisión
+    secretaria: str = ""  # cuenta ficticia que firma por la Secretaría
 
 
 # --- Contenido por carrera ---------------------------------------------------
@@ -244,7 +247,7 @@ def _tabla(
     return tabla
 
 
-def _firma(cargo: str) -> Drawing:
+def _firma(cargo: str, nombre: str = "") -> Drawing:
     """Trazo de muestra: indica dónde iría la firma, sin imitar ninguna real."""
     ancho, alto = 6.5 * cm, 2.6 * cm
     dibujo = Drawing(ancho, alto)
@@ -261,7 +264,7 @@ def _firma(cargo: str) -> Drawing:
         String(
             centro,
             22,
-            cargo,
+            f"{nombre} · {cargo}" if nombre else cargo,
             fontName="Helvetica-Bold",
             fontSize=8.5,
             fillColor=AZUL,
@@ -282,10 +285,10 @@ def _firma(cargo: str) -> Drawing:
     return dibujo
 
 
-def _firmas(*cargos) -> Table:
-    tabla = Table(
-        [[_firma(c) for c in cargos]], colWidths=[ANCHO / len(cargos)] * len(cargos)
-    )
+def _firmas(*firmantes) -> Table:
+    """Cada firmante es un cargo o un par (cargo, nombre)."""
+    firmas = [_firma(*((f,) if isinstance(f, str) else f)) for f in firmantes]
+    tabla = Table([firmas], colWidths=[ANCHO / len(firmas)] * len(firmas))
     tabla.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
     return tabla
 
@@ -320,7 +323,7 @@ def _pdf(t: Titular, *, titulo, referencia, nombre, contenido) -> io.BytesIO:
         onLaterPages=marco,
     )
     buffer.seek(0)
-    buffer.name = nombre
+    buffer.name = f"{nombre}-{slugify(t.nombre)}.pdf"
     return buffer
 
 
@@ -371,7 +374,7 @@ def record_academico(t: Titular) -> io.BytesIO:
         t,
         titulo="RÉCORD ACADÉMICO",
         referencia=_referencia("REC", t),
-        nombre="record-academico.pdf",
+        nombre="record-academico",
         contenido=[
             _ficha_titular(
                 t,
@@ -402,7 +405,7 @@ def record_academico(t: Titular) -> io.BytesIO:
                         "lo que puede continuar con su proceso de titulación.",
                         CUERPO,
                     ),
-                    _firmas("Secretaría de Carrera"),
+                    _firmas(("Secretaría de Carrera", t.secretaria)),
                 ]
             ),
         ],
@@ -426,7 +429,7 @@ def practicas_vinculacion(t: Titular) -> io.BytesIO:
         t,
         titulo="CERTIFICADO DE PRÁCTICAS PREPROFESIONALES Y VINCULACIÓN",
         referencia=_referencia("PPV", t),
-        nombre="certificado-practicas-vinculacion.pdf",
+        nombre="certificado-practicas-vinculacion",
         contenido=[
             _ficha_titular(
                 t,
@@ -467,7 +470,10 @@ def practicas_vinculacion(t: Titular) -> io.BytesIO:
             Paragraph("3. Evaluación del desempeño", SECCION),
             _tabla(("Criterio", "Calificación / 10"), evaluacion, (0.7, 0.3)),
             Spacer(1, 6),
-            _firmas("Responsable de prácticas", "Secretaría de Carrera"),
+            _firmas(
+                "Responsable de prácticas",
+                ("Secretaría de Carrera", t.secretaria),
+            ),
         ],
     )
 
@@ -493,7 +499,7 @@ def idioma_b1(t: Titular) -> io.BytesIO:
         t,
         titulo="CERTIFICADO DE SUFICIENCIA EN IDIOMA EXTRANJERO",
         referencia=_referencia("IDI", t),
-        nombre="certificado-idioma-b1.pdf",
+        nombre="certificado-idioma-b1",
         contenido=[
             _ficha_titular(
                 t,
@@ -551,7 +557,7 @@ def director_trabajo(t: Titular) -> io.BytesIO:
         t,
         titulo="CERTIFICADO DEL DIRECTOR DEL TRABAJO DE TITULACIÓN",
         referencia=_referencia("DIR", t),
-        nombre="certificado-director-trabajo.pdf",
+        nombre="certificado-director-trabajo",
         contenido=[
             _ficha_titular(
                 t,
@@ -614,7 +620,7 @@ def no_adeudar_tesoreria(t: Titular) -> io.BytesIO:
         t,
         titulo="CERTIFICADO DE NO ADEUDAR A LA INSTITUCIÓN",
         referencia=_referencia("TES", t),
-        nombre="certificado-no-adeudar.pdf",
+        nombre="certificado-no-adeudar",
         contenido=[
             _ficha_titular(
                 t,

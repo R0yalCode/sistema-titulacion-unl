@@ -952,6 +952,40 @@ paths:
                 anyOf:
                 - $ref: '#/components/schemas/ErrorDominio'
                 - $ref: '#/components/schemas/ErrorSimple'
+  /api/v1/expedientes/{id}/resoluciones/{tipo}/:
+    get:
+      operationId: expedientes_resoluciones_retrieve
+      description: |-
+        GET /api/v1/expedientes/{id}/resoluciones/{tipo}/: PDF de la resolución.
+
+        `tipo` es `informe` (Providencia 590) o `memorando` (Memorando 162). El
+        ámbito sale de la matriz RBAC; fuera de él, o sin resolución, responde 404.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-f-]{36}$
+        required: true
+      - in: path
+        name: tipo
+        schema:
+          type: string
+          pattern: ^informe|memorando$
+        required: true
+      tags:
+      - expedientes
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/expedientes/bandeja/:
     get:
       operationId: expedientes_bandeja_list
@@ -1078,6 +1112,263 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorDominio'
+  /api/v1/mensajes/:
+    get:
+      operationId: mensajes_list
+      parameters:
+      - in: query
+        name: carpeta
+        schema:
+          type: string
+          enum:
+          - enviados
+          - recibidos
+          default: recibidos
+      - in: query
+        name: leido
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      tags:
+      - mensajes
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMensajeResumenList'
+          description: ''
+    post:
+      operationId: mensajes_create
+      tags:
+      - mensajes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnviarRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EnviarRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EnviarRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+          description: ''
+        '429':
+          description: Demasiadas operaciones mutantes en poco tiempo para este usuario
+            (MutantOperationThrottle). Reintente cuando indique la cabecera Retry-After.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                required:
+                - detail
+  /api/v1/mensajes/{id}/:
+    get:
+      operationId: mensajes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mensajes
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+          description: ''
+    patch:
+      operationId: mensajes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mensajes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMarcarRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMarcarRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMarcarRequest'
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+          description: ''
+        '429':
+          description: Demasiadas operaciones mutantes en poco tiempo para este usuario
+            (MutantOperationThrottle). Reintente cuando indique la cabecera Retry-After.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                required:
+                - detail
+  /api/v1/mensajes/{id}/conversacion/:
+    get:
+      operationId: mensajes_conversacion_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      tags:
+      - mensajes
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMensajeList'
+          description: ''
+  /api/v1/mensajes/{id}/responder/:
+    post:
+      operationId: mensajes_responder_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - mensajes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResponderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResponderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResponderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+          description: ''
+        '429':
+          description: Demasiadas operaciones mutantes en poco tiempo para este usuario
+            (MutantOperationThrottle). Reintente cuando indique la cabecera Retry-After.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                required:
+                - detail
+  /api/v1/mensajes/destinatarios/:
+    get:
+      operationId: mensajes_destinatarios_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a devolver por página.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Nombre o apellido
+      tags:
+      - mensajes
+      security:
+      - jwtAuth: []
+      - BearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedParticipanteList'
+          description: ''
   /api/v1/notificaciones/:
     get:
       operationId: notificaciones_list
@@ -1420,9 +1711,16 @@ components:
         estudiante_id:
           type: string
           format: uuid
+        estudiante_nombre:
+          type: string
+          readOnly: true
         carrera_id:
           type: string
           format: uuid
+          readOnly: true
+          nullable: true
+        carrera_nombre:
+          type: string
           readOnly: true
           nullable: true
         facultad_id:
@@ -1434,6 +1732,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/EstadoEnum'
           readOnly: true
+        documentos_total:
+          type: integer
+          readOnly: true
+        documentos_cargados:
+          type: integer
+          readOnly: true
+        por_atender:
+          type: integer
+          readOnly: true
+          description: Solicitudes y correcciones que la Secretaría puede atender.
         fecha_creacion:
           type: string
           format: date-time
@@ -1454,8 +1762,12 @@ components:
           nullable: true
       required:
       - carrera_id
+      - carrera_nombre
+      - documentos_cargados
+      - documentos_total
       - estado
       - estudiante_id
+      - estudiante_nombre
       - facultad_id
       - fecha_creacion
       - fecha_limite_atencion
@@ -1463,6 +1775,7 @@ components:
       - id
       - numero_expediente
       - numero_providencia
+      - por_atender
     BannerEnum:
       enum:
       - graduacion
@@ -1508,6 +1821,18 @@ components:
       - codigo
       - id
       - nombre
+    CategoriaEnum:
+      enum:
+      - MENSAJE
+      - DOCUMENTO
+      - TAREA
+      - INFORMATIVA
+      type: string
+      description: |-
+        * `MENSAJE` - Mensaje
+        * `DOCUMENTO` - Documento pendiente
+        * `TAREA` - Tarea pendiente
+        * `INFORMATIVA` - Información
     ChecklistEvaluation:
       type: object
       description: Entrada para PUT /api/v1/checklist/{id}/ (T027).
@@ -1729,6 +2054,45 @@ components:
       - tamanio_bytes
       - tipo_mime
       - version
+    DocumentoVigente:
+      type: object
+      properties:
+        version:
+          type: integer
+          readOnly: true
+        nombre_original:
+          type: string
+          readOnly: true
+        fecha_carga:
+          type: string
+          format: date-time
+          readOnly: true
+        subido_por:
+          type: string
+          readOnly: true
+      required:
+      - fecha_carga
+      - nombre_original
+      - subido_por
+      - version
+    EnviarRequest:
+      type: object
+      properties:
+        cuerpo:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        destinatario:
+          type: string
+          format: uuid
+        asunto:
+          type: string
+          minLength: 1
+          maxLength: 150
+      required:
+      - asunto
+      - cuerpo
+      - destinatario
     ErrorDominio:
       type: object
       description: Error de dominio (PLB-E1-04). `code` es estable y lo consume el
@@ -1803,6 +2167,30 @@ components:
         * `LEGALIZADO` - LEGALIZADO
         * `VERIFICADO` - VERIFICADO
         * `OBSERVADO` - OBSERVADO
+    Estudiante:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        nombre:
+          type: string
+          readOnly: true
+        cedula:
+          type: string
+          readOnly: true
+          nullable: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Dirección de correo electrónico
+      required:
+      - cedula
+      - email
+      - id
+      - nombre
     EstudiantePerfil:
       type: object
       properties:
@@ -1834,12 +2222,24 @@ components:
         estudiante_id:
           type: string
           format: uuid
+        estudiante:
+          allOf:
+          - $ref: '#/components/schemas/Estudiante'
+          readOnly: true
         carrera_id:
           type: string
           format: uuid
+        carrera_nombre:
+          type: string
+          nullable: true
+          readOnly: true
         facultad_id:
           type: string
           format: uuid
+        facultad_nombre:
+          type: string
+          nullable: true
+          readOnly: true
         estado:
           allOf:
           - $ref: '#/components/schemas/EstadoEnum'
@@ -1871,15 +2271,23 @@ components:
         peticiones:
           type: array
           items:
-            $ref: '#/components/schemas/PeticionInicializada'
+            $ref: '#/components/schemas/PeticionDetalle'
+          readOnly: true
+        resoluciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resolucion'
           readOnly: true
       required:
       - activa
       - carrera_id
+      - carrera_nombre
       - dias_laborables_acumulados
       - estado
+      - estudiante
       - estudiante_id
       - facultad_id
+      - facultad_nombre
       - fecha_creacion
       - fecha_limite_atencion
       - fecha_recepcion
@@ -1887,6 +2295,7 @@ components:
       - numero_expediente
       - numero_providencia
       - peticiones
+      - resoluciones
     ExpedienteEnviado:
       type: object
       description: Salida 200 de `POST /api/v1/expedientes/{id}/enviar/` (CA-001).
@@ -2063,6 +2472,51 @@ components:
           readOnly: true
       required:
       - detail
+    MensajeResumen:
+      type: object
+      description: 'Fila de una bandeja: sin el cuerpo del mensaje.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        conversacion:
+          type: string
+          format: uuid
+          readOnly: true
+        remitente:
+          allOf:
+          - $ref: '#/components/schemas/Participante'
+          readOnly: true
+        destinatario:
+          allOf:
+          - $ref: '#/components/schemas/Participante'
+          readOnly: true
+        propio:
+          type: boolean
+          description: Lo envió el usuario autenticado.
+          readOnly: true
+        asunto:
+          type: string
+          readOnly: true
+        enviado_en:
+          type: string
+          format: date-time
+          readOnly: true
+        leido_en:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - asunto
+      - conversacion
+      - destinatario
+      - enviado_en
+      - id
+      - leido_en
+      - propio
+      - remitente
     MfaChallengeRequest:
       type: object
       properties:
@@ -2181,13 +2635,36 @@ components:
           type: string
           format: uuid
           readOnly: true
+        tipo:
+          allOf:
+          - $ref: '#/components/schemas/NotificacionInternaTipoEnum'
+          readOnly: true
+        categoria:
+          allOf:
+          - $ref: '#/components/schemas/CategoriaEnum'
+          readOnly: true
+        pendiente:
+          type: boolean
+          readOnly: true
+        atendida_en:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         expediente:
           type: string
           format: uuid
           readOnly: true
+          nullable: true
         expediente_numero:
           type: string
           readOnly: true
+          nullable: true
+        mensaje_interno:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
         peticion:
           type: string
           format: uuid
@@ -2211,18 +2688,67 @@ components:
           format: date-time
           readOnly: true
       required:
+      - atendida_en
+      - categoria
       - expediente
       - expediente_numero
       - fecha_creacion
       - id
       - leida
       - mensaje
+      - mensaje_interno
+      - pendiente
       - peticion
       - peticion_requisito_nombre
+      - tipo
       - titulo
+    NotificacionInternaTipoEnum:
+      enum:
+      - MENSAJE_RECIBIDO
+      - DOCUMENTO_PENDIENTE
+      - DOCUMENTO_OBSERVADO
+      - SOLICITUD_EMISION
+      - ENVIAR_EXPEDIENTE
+      - INICIAR_VERIFICACION
+      - REVISAR_REQUISITOS
+      - EMITIR_INFORME
+      - DECLARAR_APTITUD
+      - INFORMATIVA
+      type: string
+      description: |-
+        * `MENSAJE_RECIBIDO` - Mensaje recibido
+        * `DOCUMENTO_PENDIENTE` - Documento por cargar
+        * `DOCUMENTO_OBSERVADO` - Documento por corregir
+        * `SOLICITUD_EMISION` - Solicitud por atender
+        * `ENVIAR_EXPEDIENTE` - Expediente por enviar
+        * `INICIAR_VERIFICACION` - Verificación por iniciar
+        * `REVISAR_REQUISITOS` - Documentos por revisar
+        * `EMITIR_INFORME` - Informe por emitir
+        * `DECLARAR_APTITUD` - Declaratoria por registrar
+        * `INFORMATIVA` - Información
     NullEnum:
       enum:
       - null
+    ObservacionPendiente:
+      type: object
+      description: |-
+        Qué corregir y dónde (`POST /checklist/{checklist_id}/subsanar/`).
+
+        Nunca incluye quién registró la observación.
+      properties:
+        motivo:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+        checklist_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - checklist_id
+      - fecha
+      - motivo
     ObservacionRegistro:
       type: object
       description: Entrada para POST /api/v1/expedientes/{id}/observar/ (T028).
@@ -2265,6 +2791,95 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BandejaExpediente'
+    PaginatedMensajeList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mensaje'
+    PaginatedMensajeResumenList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MensajeResumen'
+    PaginatedParticipanteList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Participante'
+    Participante:
+      type: object
+      description: 'Lo mínimo para identificar a un compañero: sin correo ni cédula.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        nombre:
+          type: string
+          readOnly: true
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - id
+      - nombre
+      - roles
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -2309,6 +2924,11 @@ components:
           maxLength: 254
       required:
       - email
+    PatchedMarcarRequest:
+      type: object
+      properties:
+        leido:
+          type: boolean
     PatchedPersonalizacionRequest:
       type: object
       properties:
@@ -2423,6 +3043,38 @@ components:
       - motivos_bloqueo
       - perfil_validado
       - puede_iniciar_tramite
+    PeticionDetalle:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        requisito_codigo:
+          type: string
+        requisito_nombre:
+          type: string
+        estado_peticion:
+          $ref: '#/components/schemas/EstadoPeticionEnum'
+        dependencia_emisora:
+          $ref: '#/components/schemas/DependenciaEmisoraEnum'
+        documento:
+          allOf:
+          - $ref: '#/components/schemas/DocumentoVigente'
+          nullable: true
+          readOnly: true
+        observacion:
+          allOf:
+          - $ref: '#/components/schemas/ObservacionPendiente'
+          nullable: true
+          readOnly: true
+      required:
+      - dependencia_emisora
+      - documento
+      - id
+      - observacion
+      - requisito_codigo
+      - requisito_nombre
     PeticionInicializada:
       type: object
       properties:
@@ -2460,6 +3112,38 @@ components:
       - dependencia_emisora
       - requisito_codigo
       - requisito_nombre
+    Resolucion:
+      type: object
+      description: Resolución emitida que el usuario puede leer.
+      properties:
+        tipo:
+          $ref: '#/components/schemas/ResolucionTipoEnum'
+        numero:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+      required:
+      - fecha
+      - numero
+      - tipo
+    ResolucionTipoEnum:
+      enum:
+      - informe
+      - memorando
+      type: string
+      description: |-
+        * `informe` - informe
+        * `memorando` - memorando
+    ResponderRequest:
+      type: object
+      properties:
+        cuerpo:
+          type: string
+          minLength: 1
+          maxLength: 5000
+      required:
+      - cuerpo
     StatusEnum:
       enum:
       - authenticated

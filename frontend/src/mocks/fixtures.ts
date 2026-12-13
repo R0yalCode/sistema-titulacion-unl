@@ -1,3 +1,5 @@
+import type { DocumentoVigente, ObservacionPendiente, Resolucion } from '@/api/endpoints/expedientes'
+
 function base64UrlEncode(value: string): string {
   return btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
@@ -51,6 +53,11 @@ export const fixtureBandejaExpediente = {
   fecha_recepcion: null,
   numero_providencia: null,
   fecha_limite_atencion: null,
+  estudiante_nombre: 'Estudiante De Prueba',
+  carrera_nombre: 'Computación',
+  documentos_total: 5,
+  documentos_cargados: 3,
+  por_atender: 0,
 }
 
 /** Perfil académico de prueba (datos ficticios, fuente simulada). */
@@ -145,7 +152,26 @@ export const fixtureExpedienteDetalle = {
   numero_providencia: 'PROV-2026-0003',
   fecha_limite_atencion: '2026-11-03T17:00:00Z',
   dias_laborables_acumulados: 3,
-  peticiones: fixtureExpedienteBorrador.peticiones.map((peticion) => ({ ...peticion, estado_peticion: 'CARGADO' })),
+  estudiante: {
+    id: fixtureBandejaExpediente.estudiante_id,
+    nombre: 'Estudiante De Prueba',
+    cedula: '9900000001',
+    email: 'estudiante.prueba@unl.edu.ec',
+  },
+  carrera_nombre: 'Computación',
+  facultad_nombre: 'Facultad de prueba',
+  peticiones: fixtureExpedienteBorrador.peticiones.map((peticion) => ({
+    ...peticion,
+    estado_peticion: 'CARGADO',
+    documento: {
+      version: 1,
+      nombre_original: 'documento.pdf',
+      fecha_carga: '2026-10-21T08:30:00Z',
+      subido_por: 'Estudiante De Prueba',
+    } as DocumentoVigente | null,
+    observacion: null as ObservacionPendiente | null,
+  })),
+  resoluciones: [] as Resolucion[],
 }
 
 export const fixtureChecklist = fixtureExpedienteDetalle.peticiones.map((peticion, index) => ({
@@ -163,6 +189,11 @@ export const fixtureChecklist = fixtureExpedienteDetalle.peticiones.map((peticio
 }))
 
 export const fixtureNotificacion = {
+  tipo: 'INFORMATIVA' as const,
+  categoria: 'INFORMATIVA' as const,
+  pendiente: false,
+  atendida_en: null,
+  mensaje_interno: null,
   id: '55555555-5555-5555-5555-555555555555',
   expediente: fixtureBandejaExpediente.id,
   expediente_numero: fixtureBandejaExpediente.numero_expediente,

@@ -8,15 +8,16 @@ import {
   BellIcon,
   ChartIcon,
   ClockIcon,
+  DocumentAlertIcon,
   ExternalLinkIcon,
   InboxIcon,
   SettingsShieldIcon,
-  UsersIcon,
 } from '@/components/ui/icons'
 import { KpiCard, KpiText } from '@/components/ui/KpiCard'
 import { KpiGrid } from '@/components/ui/KpiGrid'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useNotificaciones } from '@/features/dashboard'
+import { ListaAvisos } from '@/features/notificaciones'
 import { presentApiError } from '@/lib/apiErrorPresentation'
 import { formatFecha } from '@/lib/dates'
 import { presentarEstado } from '@/lib/estados'
@@ -29,6 +30,8 @@ import styles from './PanelesInicio.module.css'
 type ResumenPanelProps = {
   accionesRapidas: AccionRapida[]
   onFiltrarEstado: (estado: string) => void
+  /** Secretaría: solicitudes y correcciones que esperan su respuesta. */
+  mostrarPorAtender?: boolean
 }
 
 /**
@@ -36,7 +39,7 @@ type ResumenPanelProps = {
  * bandeja supera el máximo de una página (50), solo se muestra el total: no se
  * presentan cifras parciales como si fueran de toda la bandeja.
  */
-export function ResumenPanel({ accionesRapidas, onFiltrarEstado }: ResumenPanelProps) {
+export function ResumenPanel({ accionesRapidas, onFiltrarEstado, mostrarPorAtender = false }: ResumenPanelProps) {
   const query = useResumenBandeja()
 
   if (query.isLoading) {
@@ -60,9 +63,25 @@ export function ResumenPanel({ accionesRapidas, onFiltrarEstado }: ResumenPanelP
   return (
     <div className={styles.resumen}>
       <KpiGrid columns={3} label="Resumen de la bandeja">
-        <KpiCard icon={<InboxIcon />} title="Expedientes en la bandeja" value={resumen.total}>
-          <KpiText>Requieren la intervención de su rol.</KpiText>
-        </KpiCard>
+        {mostrarPorAtender && resumen.completo ? (
+          <KpiCard
+            icon={<DocumentAlertIcon />}
+            title="Por atender"
+            tone={resumen.porAtender > 0 ? 'warning' : 'success'}
+            value={resumen.porAtender}
+          >
+            <KpiText>
+              {resumen.porAtender > 0
+                ? 'Documentos solicitados o por corregir.'
+                : 'Ningún estudiante espera un documento de la Secretaría.'}{' '}
+              {resumen.total} expedientes en su carrera.
+            </KpiText>
+          </KpiCard>
+        ) : (
+          <KpiCard icon={<InboxIcon />} title="Expedientes en la bandeja" value={resumen.total}>
+            <KpiText>Requieren la intervención de su rol.</KpiText>
+          </KpiCard>
+        )}
         {resumen.completo ? (
           <>
             <KpiCard
@@ -142,19 +161,17 @@ export function ResumenPanel({ accionesRapidas, onFiltrarEstado }: ResumenPanelP
 }
 
 /**
- * Secretaría de carrera y Dirección de carrera: el backend no les asigna
- * expedientes en la bandeja (BE-09). Su punto de entrada real son las
- * notificaciones (p. ej. solicitudes de emisión dirigidas a la dependencia).
+ * Dirección de carrera: el backend no le asigna expedientes en la bandeja. Su
+ * punto de entrada son los avisos.
  */
-export function PanelSinBandeja({ roles }: { roles: string[] }) {
+export function PanelSinBandeja() {
   const notificaciones = useNotificaciones()
-  const esSecretaria = roles.includes('SECRETARIA_CARRERA')
   const recientes = notificaciones.data?.results.slice(0, 5) ?? []
   const noLeidas = notificaciones.data?.results.filter((notificacion) => !notificacion.leida).length ?? 0
 
   return (
     <div className={styles.sinBandeja}>
-      <KpiGrid columns={3} label="Resumen de actividad">
+      <KpiGrid columns={2} label="Resumen de actividad">
         <KpiCard
           icon={<BellIcon />}
           title="Notificaciones sin leer"
@@ -168,18 +185,8 @@ export function PanelSinBandeja({ roles }: { roles: string[] }) {
         >
           <KpiText>Avisos dirigidos a su cuenta.</KpiText>
         </KpiCard>
-        <KpiCard icon={<InboxIcon />} title="Bandeja de expedientes" tone="default">
-          <KpiText>
-            El sistema no asigna expedientes a la bandeja de su rol por ahora (dependencia BE-09). Los expedientes se
-            consultan desde los avisos recibidos o su enlace directo.
-          </KpiText>
-        </KpiCard>
-        <KpiCard icon={esSecretaria ? <UsersIcon /> : <ChartIcon />} title={esSecretaria ? 'Su gestión' : 'Su consulta'}>
-          <KpiText>
-            {esSecretaria
-              ? 'Cargue los documentos solicitados a la Secretaría desde las peticiones del expediente indicado en cada aviso.'
-              : 'Su rol consulta los expedientes de la carrera en modo de solo lectura.'}
-          </KpiText>
+        <KpiCard icon={<ChartIcon />} title="Su consulta">
+          <KpiText>Su rol consulta los expedientes de la carrera en modo de solo lectura, desde cada aviso.</KpiText>
         </KpiCard>
       </KpiGrid>
 
@@ -195,29 +202,7 @@ export function PanelSinBandeja({ roles }: { roles: string[] }) {
         ) : recientes.length === 0 ? (
           <p className={styles.vacio}>No hay avisos dirigidos a su cuenta por ahora.</p>
         ) : (
-          <ul className={styles.avisos}>
-            {recientes.map((notificacion) => (
-              <li className={notificacion.leida ? styles.aviso : `${styles.aviso} ${styles.avisoNuevo}`} key={notificacion.id}>
-                <div className={styles.avisoTexto}>
-                  <span className={styles.avisoTitulo}>
-                    {notificacion.titulo}
-                    {!notificacion.leida && <span className="sr-only"> (no leída)</span>}
-                  </span>
-                  <span className={styles.avisoMeta}>
-                    {notificacion.expediente_numero} · {formatFecha(notificacion.fecha_creacion)}
-                  </span>
-                </div>
-                <Link
-                  className={styles.link}
-                  to={esSecretaria ? `/expedientes/${notificacion.expediente}/peticiones` : `/bandeja/${notificacion.expediente}`}
-                >
-                  {esSecretaria ? 'Ver peticiones' : 'Ver expediente'}
-                  <span className="sr-only"> {notificacion.expediente_numero}</span>
-                  <ArrowRightIcon size={16} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ListaAvisos avisos={recientes} esEstudiante={false} />
         )}
       </Card>
     </div>

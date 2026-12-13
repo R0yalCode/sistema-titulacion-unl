@@ -18,6 +18,8 @@ export type PdfPreviewProps = {
   onEstadoChange?: (estado: EstadoVistaPrevia, error?: ErrorPrevisualizacionPdf) => void
   /** Si se indica, se ofrece "Cerrar vista previa". */
   onClose?: () => void
+  /** Qué hacer si no se puede mostrar. */
+  ayudaError?: string
   /** Inyectable en pruebas; por defecto, el motor local con pdf.js. */
   abrirDocumento?: (file: File) => Promise<DocumentoPdf>
 }
@@ -45,6 +47,7 @@ export function PdfPreview({
   file,
   onEstadoChange,
   onClose,
+  ayudaError = 'Seleccione otro archivo para continuar.',
   abrirDocumento = abrirPdfLocal,
 }: PdfPreviewProps) {
   const tituloId = useId()
@@ -199,7 +202,7 @@ export function PdfPreview({
       {error ? (
         <div className={styles.error}>
           <Alert title="No se puede previsualizar el documento" variant="danger">
-            {error.message} Seleccione otro archivo para continuar.
+            {error.message} {ayudaError}
           </Alert>
         </div>
       ) : (

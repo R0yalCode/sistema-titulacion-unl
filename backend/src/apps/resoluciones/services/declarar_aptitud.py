@@ -12,7 +12,7 @@ from django.utils import timezone
 from apps.resoluciones.adapters.models import DeclaratoriaAptitud, InformeAptitud
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.services.transiciones import registrar_transicion
-from apps.notificaciones.adapters.models import NotificacionInterna
+from apps.notificaciones.services.tareas import informar, sincronizar_tareas
 from core.adapters.local_storage import compensacion_de_archivos
 from core.adapters.pdf_validation import validar_pdf_completo, PDFValidationError
 
@@ -81,32 +81,26 @@ def _obtener_autoridades_facultad(facultad_id: str):
 
 def _crear_notificaciones_copia(expediente: 'ExpedienteTitulacion', numero_memorando: str, decano_emisor):
     """Crea notificaciones internas con copia a autoridades y estudiante (DEC-04)."""
-    # Notificar al estudiante
-    NotificacionInterna.objects.create(
-        usuario_destino=expediente.estudiante,
+    informar(
+        usuario=expediente.estudiante,
         expediente=expediente,
-        titulo=f"Declaratoria de Aptitud Emitida - {expediente.numero_expediente}",
+        titulo="Declaratoria de aptitud emitida",
         mensaje=(
-            f"Se ha emitido la Declaratoria de Aptitud Legal (Memorando N° {numero_memorando}) "
-            f"para su expediente {expediente.numero_expediente}. "
-            f"El expediente ha cambiado al estado DECLARADA_APTA. "
-            f"Ya puede proceder con el trámite de registro del título ante el SENESCYT."
+            f"Su expediente {expediente.numero_expediente} fue declarado apto "
+            f"(Memorando {numero_memorando}). Ya puede continuar con el registro del "
+            "título."
         ),
     )
-
-    # Notificar a autoridades de la facultad (copia)
-    autoridades = _obtener_autoridades_facultad(str(expediente.facultad_id))
-    for autoridad in autoridades:
+    nombre = expediente.estudiante.get_full_name() or expediente.estudiante.username
+    for autoridad in _obtener_autoridades_facultad(str(expediente.facultad_id)):
         if autoridad.id != decano_emisor.id:  # No notificar al emisor
-            NotificacionInterna.objects.create(
-                usuario_destino=autoridad,
+            informar(
+                usuario=autoridad,
                 expediente=expediente,
-                titulo=f"Copia: Declaratoria de Aptitud - {expediente.numero_expediente}",
+                titulo="Copia: declaratoria de aptitud",
                 mensaje=(
-                    f"Se ha emitido la Declaratoria de Aptitud Legal (Memorando N° {numero_memorando}) "
-                    f"para el expediente {expediente.numero_expediente} del estudiante "
-                    f"{expediente.estudiante.get_full_name() or expediente.estudiante.username}. "
-                    f"El expediente ha cambiado al estado DECLARADA_APTA."
+                    f"{expediente.numero_expediente} ({nombre}) fue declarado apto "
+                    f"(Memorando {numero_memorando})."
                 ),
             )
 
@@ -221,6 +215,7 @@ def execute(usuario, expediente_id, archivo_memorando, numero_memorando=None):
             origen="declarar_aptitud",
         )
 
+        sincronizar_tareas(expediente)
         # Notificar con copia a autoridades y estudiante (DEC-04)
         _crear_notificaciones_copia(expediente, numero_memorando, usuario)
 

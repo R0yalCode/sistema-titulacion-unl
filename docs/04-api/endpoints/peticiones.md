@@ -39,10 +39,9 @@ Carga un PDF para la petición (T023). **Solo `multipart/form-data`** (JSON no a
 
 Descarga el documento **vigente** (T024).
 
-- **Roles** (matriz RBAC `peticiones:documento` GET): estudiante dueño (`SCOPE_OWN`); SECRETARIA_CARRERA, SECRETARIO_ABOGADO, ANALISTA_APOYO y DIRECTOR_CARRERA con `SCOPE_ASIGNADO`; ADMINISTRADOR. DECANO no tiene celda (403).
-- **SCOPE_ASIGNADO** (VULN-002, `ScopeFilterMixin`, 2026-11-11): la petición es visible si `dependencia_emisora` es uno de los roles del usuario **y** el expediente pertenece a su carrera (o, si el usuario no tiene carrera, a su facultad). Un jurista solo descarga documentos asignados a su rol; no descarga los emitidos por otras dependencias (hallazgo H-07, pendiente de decisión).
+- **Roles** (matriz RBAC `peticiones:documento` GET): estudiante dueño; SECRETARIA_CARRERA en su carrera; SECRETARIO_ABOGADO, ANALISTA_APOYO y DECANO en su facultad; DIRECTOR_CARRERA solo las peticiones asignadas a su rol en su carrera; ADMINISTRADOR. Fuera del ámbito: 404.
 - **Integridad** (VULN-003): antes de servir el archivo se recalcula su SHA-256 por bloques y se compara con el registrado en la carga. Si no coincide: **500** `documento_integridad_comprometida`, el archivo no se entrega y se registra un `logger.error`.
-- **200**: binario PDF (`Content-Disposition: attachment; filename=…`, `Content-Length`). **404** si no hay documento vigente o el objeto es ajeno. 401/403.
+- **200**: binario PDF (`Content-Disposition: attachment`, `Content-Length`, `Cache-Control: private, no-store` y `X-Content-Type-Options: nosniff`). **404** si no hay documento vigente o el objeto es ajeno. 401/403.
 
 ## GET /api/v1/peticiones/{id}/documento/{version}/
 

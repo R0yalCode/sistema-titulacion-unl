@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.verificacion.adapters",
     "apps.resoluciones.adapters",
     "apps.notificaciones.adapters",
+    "apps.mensajeria.adapters",
     "apps.academico.adapters",
     "apps.entorno_pruebas.adapters",
 ]

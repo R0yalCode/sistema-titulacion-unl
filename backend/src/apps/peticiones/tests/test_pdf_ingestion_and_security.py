@@ -561,8 +561,8 @@ class TestDescargaSegura:
         response = client.get(url)
         assert response.status_code == 401
 
-    def test_descarga_403_rol_no_autorizado(self, secretario_abogado, peticion_pendiente):
-        """Rol sin permisos (Secretario Abogado) retorna 403/404."""
+    def test_descarga_abogado_de_la_facultad(self, secretario_abogado, peticion_pendiente):
+        """El jurista lee los documentos de los expedientes de su facultad (H-07)."""
         archivo = io.BytesIO(PDF_VALIDO)
         archivo.name = "test.pdf"
         cargar_documento.execute(
@@ -575,7 +575,7 @@ class TestDescargaSegura:
         client = auth_client(secretario_abogado)
         url = f"/api/v1/peticiones/{peticion_pendiente.id}/documento/"
         response = client.get(url)
-        assert response.status_code in (403, 404)
+        assert response.status_code == 200
 
     def test_descarga_404_estudiante_ajeno(self, rol_estudiante, peticion_pendiente):
         """Estudiante ajeno no puede descargar (IDOR protection)."""

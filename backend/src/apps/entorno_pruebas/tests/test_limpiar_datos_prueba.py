@@ -13,6 +13,7 @@ from apps.entorno_pruebas import limpieza
 from apps.entorno_pruebas.tests.conftest import ejecutar_seed, usuarios_del_dataset
 from apps.expedientes.adapters.models import ExpedienteTitulacion
 from apps.expedientes.services.crear_expediente import registrar_expediente
+from apps.mensajeria.services import mensajes
 from apps.notificaciones.adapters.models import EventoAuditoria
 from apps.peticiones.adapters.models import CatalogoDocumental
 
@@ -61,6 +62,8 @@ def test_borra_todo_lo_dependiente_y_conserva_admin_y_catalogos(
 ):
     _, usuario = usuarios_del_dataset()[0]
     MfaDevice.objects.create(user=usuario, secret_encrypted="cifrado")
+    _, otro = usuarios_del_dataset()[1]
+    mensajes.enviar(usuario, otro.pk, "Asunto", "Texto")
     requisitos, roles = CatalogoDocumental.objects.count(), Role.objects.count()
 
     _ejecutar()
@@ -77,6 +80,7 @@ def test_borra_todo_lo_dependiente_y_conserva_admin_y_catalogos(
         "resoluciones.DeclaratoriaAptitud",
         "notificaciones.NotificacionInterna",
         "notificaciones.EventoAuditoria",
+        "mensajeria.MensajeInterno",
         "academico.PerfilSGASimulado",
         "authentication.MfaDevice",
         "authentication.UserRole",
@@ -89,7 +93,7 @@ def test_borra_todo_lo_dependiente_y_conserva_admin_y_catalogos(
 
 def test_archivos_borra_solo_los_que_no_tienen_registro(dataset_creado):
     vinculados = _archivos()
-    assert len(vinculados) == 33  # 28 documentos + 3 informes + 2 memorandos
+    assert len(vinculados) == 38  # 33 documentos + 3 informes + 2 memorandos
     raiz = limpieza.raiz_privada()
     huerfano = (
         raiz / "expedientes/2026/00000000-0000-4000-8000-000000000001/20260101_x.pdf"
@@ -114,8 +118,8 @@ def test_despues_de_limpiar_se_puede_regenerar(dataset_creado):
 
     ejecutar_seed()
 
-    assert len(usuarios_del_dataset()) == 25
-    assert len(_archivos()) == 33
+    assert len(usuarios_del_dataset()) == 26
+    assert len(_archivos()) == 38
 
 
 def test_se_detiene_ante_una_cuenta_que_no_es_de_prueba(dataset_creado):

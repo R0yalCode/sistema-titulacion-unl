@@ -18,7 +18,7 @@ const ROLES_DESCARGAR = [
   'SECRETARIA_CARRERA',
   'SECRETARIO_ABOGADO',
   'ANALISTA_APOYO',
-  'DIRECTOR_CARRERA',
+  'DECANO',
   'ADMINISTRADOR',
 ]
 
@@ -68,7 +68,13 @@ export function puedeSubsanarItem(
   return autorizadoPorRol && estadoExpediente === 'OBSERVADA' && estadoItem === 'OBSERVADO'
 }
 
-/** `GET /peticiones/{id}/documento/`: DECANO queda fuera a propósito (no está en la matriz RBAC real). */
-export function puedeDescargar(roles: string[]): boolean {
-  return tieneAlgunRol(roles, ROLES_DESCARGAR)
+/**
+ * `GET /peticiones/{id}/documento/`: quien revisa o decide lee todos los
+ * documentos de su ámbito; la Dirección, solo los que tramita su rol.
+ */
+export function puedeDescargar(roles: string[], dependenciaEmisora: string): boolean {
+  return (
+    tieneAlgunRol(roles, ROLES_DESCARGAR) ||
+    (roles.includes('DIRECTOR_CARRERA') && dependenciaEmisora === 'DIRECTOR_CARRERA')
+  )
 }

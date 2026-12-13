@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
-import type { EstadoExpediente, PeticionInicializada } from '@/api/endpoints/expedientes'
+import type { EstadoExpediente, PeticionDetalle } from '@/api/endpoints/expedientes'
 import { Button } from '@/components/ui/Button'
 import { DataList } from '@/components/ui/DataList'
 import { ChevronRightIcon } from '@/components/ui/icons'
 import { StatusBadge } from '@/components/ui/StatusBadge'
-import { DescargaButton, puedeDescargar } from '@/features/expediente'
+import { AccionesDocumento, puedeDescargar, rutaDocumento } from '@/features/expediente'
+import { formatFecha } from '@/lib/dates'
 import { nombreRol } from '@/lib/estados'
 import {
-  puedeCargarDocumento,
+  accionDeCarga,
   puedeSolicitarEmision,
-  tieneDocumento,
 } from './accionesPeticion'
 import styles from './PeticionesTabla.module.css'
 
@@ -17,10 +17,10 @@ type PeticionesTablaProps = {
   expedienteId: string
   numeroExpediente: string
   estadoExpediente: EstadoExpediente
-  peticiones: PeticionInicializada[]
+  peticiones: PeticionDetalle[]
   roles: string[]
-  onSolicitar: (peticion: PeticionInicializada) => void
-  onCargar: (peticion: PeticionInicializada) => void
+  onSolicitar: (peticion: PeticionDetalle) => void
+  onCargar: (peticion: PeticionDetalle) => void
 }
 
 /**
@@ -36,13 +36,21 @@ export function PeticionesTabla({
   onSolicitar,
   onCargar,
 }: PeticionesTablaProps) {
-  const descargaPermitida = puedeDescargar(roles)
-
   return (
     <DataList
       emptyDescription="Este expediente no tiene peticiones registradas."
       emptyTitle="Sin peticiones"
-      fields={[{ key: 'dependencia', label: 'Responsable de trámite', render: (row) => nombreRol(row.dependencia_emisora) }]}
+      fields={[
+        { key: 'dependencia', label: 'Responsable de trámite', render: (row) => nombreRol(row.dependencia_emisora) },
+        {
+          key: 'documento',
+          label: 'Documento',
+          render: (row) =>
+            row.documento
+              ? `Versión ${row.documento.version} · ${formatFecha(row.documento.fecha_carga)}`
+              : 'Falta cargarlo',
+        },
+      ]}
       getKey={(row) => row.id}
       getTone={(row) => (row.estado_peticion === 'OBSERVADO' ? 'warning' : undefined)}
       items={peticiones}
@@ -54,18 +62,13 @@ export function PeticionesTabla({
               Solicitar emisión
             </Button>
           )}
-          {puedeCargarDocumento(roles, row.estado_peticion, row.dependencia_emisora) && (
-            <Button
-              aria-label={`Cargar documento: ${row.requisito_nombre}`}
-              size="sm"
-              variant="secondary"
-              onClick={() => onCargar(row)}
-            >
-              Cargar documento
-            </Button>
-          )}
-          {descargaPermitida && tieneDocumento(row.estado_peticion) && (
-            <DescargaButton fallbackFilename={`${numeroExpediente}-${row.requisito_codigo}.pdf`} peticionId={row.id} />
+          <BotonCarga accion={accionDeCarga(roles, estadoExpediente, row)} peticion={row} onCargar={onCargar} />
+          {row.documento && puedeDescargar(roles, row.dependencia_emisora) && (
+            <AccionesDocumento
+              nombre={`${numeroExpediente}-${row.requisito_codigo}.pdf`}
+              ruta={rutaDocumento(row.id)}
+              titulo={row.requisito_nombre}
+            />
           )}
           <Link
             aria-label={`Ver seguimiento: ${row.requisito_nombre}`}
@@ -78,8 +81,38 @@ export function PeticionesTabla({
         </>
       )}
       renderStatus={(row) => <StatusBadge dominio="peticion" valor={row.estado_peticion} />}
-      renderSubtitle={(row) => `Requisito ${peticiones.indexOf(row) + 1} de ${peticiones.length}`}
+      renderSubtitle={(row) => (
+        <>
+          Requisito {peticiones.indexOf(row) + 1} de {peticiones.length}
+          {row.observacion && <span className={styles.observacion}>Por corregir: {row.observacion.motivo}</span>}
+        </>
+      )}
       renderTitle={(row) => row.requisito_nombre}
     />
+  )
+}
+
+function BotonCarga({
+  accion,
+  peticion,
+  onCargar,
+}: {
+  accion: ReturnType<typeof accionDeCarga>
+  peticion: PeticionDetalle
+  onCargar: (peticion: PeticionDetalle) => void
+}) {
+  if (!accion) {
+    return null
+  }
+  const texto = accion === 'corregir' ? 'Corregir documento' : peticion.documento ? 'Reemplazar' : 'Cargar documento'
+  return (
+    <Button
+      aria-label={`${texto}: ${peticion.requisito_nombre}`}
+      size="sm"
+      variant={accion === 'cargar' && peticion.documento ? 'secondary' : 'primary'}
+      onClick={() => onCargar(peticion)}
+    >
+      {texto}
+    </Button>
   )
 }
