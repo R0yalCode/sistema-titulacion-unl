@@ -228,20 +228,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Obsidian — bóveda SIAAF-KNOWLEDGE (DK-006): se versiona la configuración
-# compartible (app, appearance, core/community-plugins); se excluye estado local,
-# código de plugins de terceros, cachés y papelera interna.
-SIAAF-KNOWLEDGE/.obsidian/workspace*.json
-SIAAF-KNOWLEDGE/.obsidian/plugins/
-SIAAF-KNOWLEDGE/.obsidian/cache
-SIAAF-KNOWLEDGE/.obsidian/graph.json
-SIAAF-KNOWLEDGE/.trash/
+# Notas de trabajo e instrucciones de asistentes: son locales, no del proyecto.
+/SIAAF-KNOWLEDGE/
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/.claude/
 
-# Artefactos generados (reorganización estructural 2026-11-12, DK-014).
-# Quarto: la fuente es docs/; el sitio se genera en el runner de GitHub
-# Actions (publish-quarto.yml) y no se versiona ninguna copia renderizada.
-# Los artefactos que estaban rastreados (docs/_site, docs/.quarto y
-# frontend/coverage) se retiraron del índice dentro de DK-014.
+# Sitio de documentación: lo genera GitHub Actions desde docs/.
 docs/_site/
 docs/.quarto/
 gh-pages/
