@@ -23,10 +23,11 @@ title: "Módulo: core"
 - Las apps de negocio consumen `core` pero `core` nunca importa de las apps (dependencia unidireccional).
 - Toda vista que exponga objetos por dueño/carrera/facultad debe usar `ScopeFilterMixin` + `get_object_or_404(self.get_queryset())`.
 
-## Pruebas (71)
+## Otros componentes
 
-Validación PDF (24), mock SGA (25), contrato del puerto e inmutabilidad (22). **Nota**: `core/tests` y `core/adapters/tests` están fuera de `testpaths` de pytest (AUD-P1-04) y deben ejecutarse explícitamente.
-
-## Estado
-
-**Implementado y verificado.** Limitación: `PRIVATE_MEDIA_ROOT` no declarado en settings (fallback implícito, AUD-P2-05).
+| Componente | Responsabilidad |
+|---|---|
+| `adapters/throttling.py` | Límites de frecuencia por IP real y por usuario |
+| `adapters/health.py` | `GET /health/` |
+| `adapters/entorno_demo.py` | Impide cargar datos de demostración fuera de desarrollo |
+| `adapters/middleware.py` | Petición actual, para auditoría y registros |

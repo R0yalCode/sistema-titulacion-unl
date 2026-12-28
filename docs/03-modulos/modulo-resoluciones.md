@@ -22,24 +22,18 @@ title: "Módulo: resoluciones"
 |---|---|---|
 | POST | `/api/v1/informes/` | Emitir informe + PDF Providencia 590 + expediente→INFORME_EMITIDO + notificar Decanos |
 | POST | `/api/v1/declaratorias/` | Registrar memorando firmado (multipart) + expediente→DECLARADA_APTA + notificar actor y copias |
+| GET | `/api/v1/expedientes/{id}/resoluciones/{informe\|memorando}/` | Descargar el PDF de la resolución |
 
 ## Reglas de negocio
 
 1. Informe: solo Secretario Abogado; checklist 100 % VERIFICADO (RN-003); sin informe previo; **rechaza dictamen NO APTO**; genera y persiste el PDF (ReportLab).
-2. Declaratoria: solo Decano (en la matriz RBAC; el servicio admite además Analista — inconsistencia AUD-P2-07); exige INFORME_EMITIDO y informe existente; valida el PDF del memorando firmado (FirmaEC simulado, DEC-04); autogenera numeración si falta; persiste el archivo con rollback si falla el disco.
+2. Declaratoria: solo Decano; exige INFORME_EMITIDO y informe existente; valida el PDF del memorando firmado (FirmaEC simulado, DEC-04); autogenera numeración si falta; persiste el archivo con rollback si falla el disco.
 3. Numeración correlativa anual; los números son únicos y los documentos inmutables.
 
 ## Generación de PDF
 
 `PDFGeneratorAdapter` (ReportLab): Providencia 590 y Memorando 162 con encabezado institucional; escritura en almacenamiento privado (`MEDIA_ROOT/private/resoluciones` o `PRIVATE_MEDIA_ROOT`).
 
-## Pruebas (113)
+## Limitaciones
 
-Emitir informe (24), declarar aptitud (29), modelos (16), generador PDF (30), flujo integrado (14).
-
-## Estado y limitaciones
-
-- **Implementado y verificado.**
-- ~~Bug N-1: `HistorialEstado.estado_anterior` registra el estado ya mutado en la transición a INFORME_EMITIDO (AUD-P2-01).~~ **Corregido 2026-11-11** (H-25, PLB-E2-06): la transición se registra con `registrar_transicion()`; prueba `test_emitir_informe_historial_estado_anterior_real_h25`.
-- Hardcode de nombres "Computación"/"FEIRNNR" en el PDF con TODO (pendiente catálogo institucional).
-- Serializers de entrada definidos inline en las vistas (deuda de estilo).
+- La firma electrónica está simulada: el Decano carga el memorando ya firmado (DEC-04).

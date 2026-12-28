@@ -61,19 +61,13 @@ Después de `authenticated`, React guarda el access token (como antes de AUTH-B)
 | `mfa_bloqueado` | 429 | 10 fallos de segundo factor en 15 minutos para la cuenta |
 | (throttle DRF) | 429 | 5 inicios de sesión por minuto e IP; 10 por minuto e IP en `/mfa/*` |
 
-## 5. Evidencias
+## 5. Pruebas
 
-- Backend: `test_mfa_totp.py` (32 casos) y `test_mfa_dispositivo_confianza.py` (12 casos); suite completa con 850 aprobadas y 13 omitidas.
-- Frontend: `MfaFlow.test.tsx`, `signOut.test.tsx` y `LandingPage.test.tsx`; 458/458.
-- E2E real por HTTP: `scripts/e2e/e2e_mfa.py` (17 comprobaciones superadas el 2026-11-18).
+- Backend: `test_mfa_totp.py` y `test_mfa_dispositivo_confianza.py`.
+- Frontend: `MfaFlow.test.tsx` y `signOut.test.tsx`.
+- Recorrido real por HTTP: `scripts/e2e/e2e_mfa.py`.
 
-## 6. Inconsistencias registradas
-
-- El rediseño previo del login (AUTH-RC) dejó 13 pruebas desalineadas. Se corrigieron en el commit de AUTH-RC.
-- El `.venv` del repositorio está roto (no tiene pip ni Django). Las pruebas del backend se ejecutaron en la imagen Docker `sgt-siaaf-backend`.
-- No se ejecutó la variante de pruebas con PostgreSQL (`config.settings.test_postgres`).
-
-## 7. Acceso por correo institucional (2026-11-18)
+## 6. Acceso por correo institucional (2026-11-18)
 
 - El formulario muestra «Nombre de usuario», pero el dato es el **correo institucional**. Solo se admite `@unl.edu.ec` (`INSTITUTIONAL_EMAIL_DOMAIN`).
 - El correo se **normaliza** (quitar espacios y pasar a minúsculas) y se valida **en el frontend** (`features/auth/validation.ts`) **y en el backend** (`CorreoInstitucionalField` en `serializers.py`, que usa `domain/correo_institucional.py`). El backend es la autoridad.
@@ -88,9 +82,9 @@ Después de `authenticated`, React guarda el access token (como antes de AUTH-B)
 - Los roles salen de `UserRole` y `RBAC_MATRIX` de SGT-SIAAF, **no del SAC**. Destino por rol:
   - Roles operativos → `/bandeja`.
   - `ESTUDIANTE` → `/estudiante`.
-  - Un rol sin ruta conocida → `/no-habilitado`. (`RESPONSABLE_DEPENDENCIA`, que llegaba aquí, se retirado del MVP el 2026-12-07 (DK-015).)
+  - Un rol sin ruta conocida → `/no-habilitado`.
 
-## 8. Restablecimiento del doble factor (MFA-RST)
+## 7. Restablecimiento del doble factor (MFA-RST)
 
 ```text
 /restablecer-2fa  ──► POST /auth/mfa/reset/ {email, cedula, password}

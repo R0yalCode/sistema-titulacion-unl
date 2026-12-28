@@ -6,24 +6,30 @@ title: "Endpoints: Expedientes"
 
 ## POST /api/v1/expedientes/
 
-Crea la solicitud en BORRADOR con sus 5 peticiones documentales del Art. 235 (HU-001). Atómico.
+Crea la solicitud en `BORRADOR` con sus 5 peticiones del Art. 235, en una sola transacción.
 
-- **Cuerpo** (`CrearExpedienteRequest`): `{ "carrera_id": uuid (obligatorio) }` — validado contra el catálogo institucional; carrera inválida → 400.
-- **Roles**: ESTUDIANTE, ADMINISTRADOR.
+- **Cuerpo**: `{}`. El servidor obtiene la carrera y la facultad del [perfil académico](../../academico/perfil-academico-mock-sga.md); enviarlas devuelve 400 `campo_no_permitido`.
+- **Roles**: ESTUDIANTE.
 - **Respuestas**:
 
-| Código | Cuerpo (`ExpedienteBorrador`) |
+| Código | Significado |
 |---|---|
-| 201 | expediente con `id`, `numero_expediente` (`EXP-AAAA-NNNN`), `estado="BORRADOR"`, `peticiones_inicializadas[]` (5 × `{id, requisito_codigo, requisito_nombre, estado_peticion, dependencia_emisora}`) |
-| 400 | expediente activo existente / carrera inválida |
-| 401 / 403 | sin token / rol sin permiso |
+| 201 | Expediente en borrador, con su `numero_expediente` |
+| 400 | `expediente_activo_existente` o `campo_no_permitido` |
+| 422 | Perfil académico no asociado, incompleto, inconsistente o carrera inactiva |
+| 503 | Fuente académica no configurada o no disponible |
+| 401 / 403 | Sin token / rol sin permiso |
+
+## GET /api/v1/expedientes/mi-tramite/
+
+Resumen del trámite del estudiante autenticado. Devuelve `expediente: null` si aún no tiene solicitud. Solo ESTUDIANTE.
 
 ## GET /api/v1/expedientes/bandeja/
 
 Bandeja operativa paginada, filtrada por los estados de intervención del rol (HU-005).
 
 - **Parámetros de consulta**: `page` (entero, opcional), `page_size` (entero, opcional, máx 50; por defecto 10).
-- **Roles**: según `MAPA_INTERVENCION_POR_ROL`; DIRECTOR → vacía por diseño. SECRETARIA_CARRERA (desde el 2026-12-12) → todos los de su carrera salvo los cancelados, con los que esperan su respuesta primero.
+- **Roles**: según `MAPA_INTERVENCION_POR_ROL`; DIRECTOR → vacía por diseño. SECRETARIA_CARRERA → todos los de su carrera salvo los cancelados, con los que esperan su respuesta primero.
 - **200**: `PaginatedBandejaExpedienteList` `{count, next, previous, results: [BandejaExpediente]}` con `id, numero_expediente, numero_providencia, estado, estudiante_id, estudiante_nombre, carrera_nombre, documentos_cargados, documentos_total, por_atender` y fechas. `por_atender`: solicitudes sin documento y correcciones que la Secretaría puede atender. Orden: `fecha_limite_atencion, fecha_creacion`.
 - **401 / 403**.
 
@@ -50,6 +56,10 @@ Envío formal: BORRADOR→ENVIADA, genera providencia `PROV-AAAA-NNNN`, fija `fe
 | 400 | estado inválido (p. ej. reenvío) |
 | 422 | `{ "code": "requisitos_incompletos" }` — requisitos sin documento en firme |
 | 404 | ajeno/inexistente; 401/403 |
+
+## POST /api/v1/expedientes/{id}/iniciar-verificacion/
+
+ENVIADA→EN_VERIFICACION. Cuerpo vacío. Solo SECRETARIO_ABOGADO, en su facultad. **400** si el estado no lo permite; **404** ajeno; 401/403.
 
 ## POST /api/v1/expedientes/{id}/observar/
 

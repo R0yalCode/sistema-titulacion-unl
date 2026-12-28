@@ -25,6 +25,8 @@ title: "Módulo: expedientes"
 | GET | `/api/v1/expedientes/bandeja/` | Bandeja paginada filtrada por rol (10/página, máx 50) |
 | GET | `/api/v1/expedientes/{id}/` | Detalle con aislamiento (404 si es ajeno) |
 | POST | `/api/v1/expedientes/{id}/enviar/` | BORRADOR→ENVIADA; providencia + plazo 8 días hábiles |
+| GET | `/api/v1/expedientes/mi-tramite/` | Resumen del trámite del propio estudiante |
+| POST | `/api/v1/expedientes/{id}/iniciar-verificacion/` | ENVIADA→EN_VERIFICACION (Secretario Abogado) |
 | POST | `/api/v1/expedientes/{id}/observar/` | Delega en verificacion (observación accionable) |
 
 ## Reglas de negocio
@@ -33,14 +35,9 @@ title: "Módulo: expedientes"
 2. Requieren exactamente 5 requisitos base Art. 235 FASE_1 activos.
 3. Envío solo con todos los requisitos en firme (estados bloqueados: PENDIENTE, SOLICITADO, OBSERVADO, CANCELADA) — si no, **422** `requisitos_incompletos`.
 4. Plazo: 8 días hábiles desde el día hábil siguiente al envío (AP-01/COA Art. 160); se pausa al observar y reanuda al subsanar, extendiendo la fecha límite.
-5. Bandeja por rol (`MAPA_INTERVENCION_POR_ROL`): Estudiante ve BORRADOR/OBSERVADA; juristas ENVIADA/EN_VERIFICACION/OBSERVADA; Decano INFORME_EMITIDO; Admin todas; Secretaría/Director/Responsable: vacía.
+5. Bandeja por rol (`MAPA_INTERVENCION_POR_ROL`): Estudiante ve BORRADOR/OBSERVADA; juristas ENVIADA/EN_VERIFICACION/OBSERVADA; Decano INFORME_EMITIDO; Secretaría de Carrera, todos los de su carrera salvo los cancelados; Administrador, todos los activos; Director de Carrera, vacía por diseño.
 
-## Pruebas (73)
+## Limitaciones
 
-Crear (8), enviar (7), máquina de estados (25), IDOR (13), bandeja (9), plazos (11).
-
-## Estado y limitaciones
-
-- **Implementado y verificado.**
-- Estado `CANCELADA` sin flujo que lo produzca; bug de `estado_anterior` en la transición a INFORME_EMITIDO se registra en resoluciones (AUD-P2-01).
-- `fecha_limite_atencion` se actualiza solo vía pausa/reanudación; no hay job de vencimientos (la detección de vencidos es en consulta).
+- Ningún flujo produce el estado `CANCELADA`.
+- Los vencimientos se calculan al consultar: no hay una tarea programada que avise de ellos.

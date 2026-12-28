@@ -9,7 +9,9 @@ title: "Arquitectura de base de datos"
 - **PostgreSQL 16** en producción/desarrollo (Docker, healthcheck `pg_isready`); SQLite en memoria para pruebas.
 - `CONN_HEALTH_CHECKS=True` y `CONN_MAX_AGE` configurados; zona horaria UTC.
 
-## Modelo de datos (14 tablas)
+## Modelo de datos del trámite
+
+El diagrama muestra las entidades del trámite. Los módulos `academico`, `mensajeria` y `authentication` (segundo factor y auditoría de acceso) añaden sus propias tablas: ver [entidades por módulo](../05-base-datos/modelo-entidad-relacion.md).
 
 ```mermaid
 erDiagram
@@ -35,7 +37,7 @@ erDiagram
     EXPEDIENTE ||--o{ NOTIFICACION : contextualiza
     PETICION ||--o{ NOTIFICACION : referencia
     USER ||--o{ EVENTO_AUDITORIA : genera
-    EXPEDIENTE ||--o{ EVENTO_AUDITORIA : auditA
+    EXPEDIENTE ||--o{ EVENTO_AUDITORIA : audita
 ```
 
 ## Decisiones de modelado
@@ -52,10 +54,10 @@ erDiagram
 
 ## Integridad y migraciones
 
-13 migraciones en 6 apps; `makemigrations --check` sin pendientes (verificado 05-11-2026). Semillas: catálogo Art. 235 (migración 0002 de peticiones) y usuarios demo (management command `seed_initial_data`, idempotente, no productivo).
+Cada módulo tiene sus migraciones en `adapters/migrations/`. La del catálogo crea los 5 requisitos del Art. 235; las cuentas demo se cargan aparte ([datos iniciales](../08-infraestructura/datos-iniciales.md)).
 
 ## Limitaciones
 
-- Sin estrategia de backups/restauración documentada.
-- Sin particionamiento previsto para `EventoAuditoria` (crecimiento temporal).
-- `carrera_id`/`facultad_id` son UUID sueltos (sin FK a catálogo institucional): los reportes por carrera requieren el catálogo BE-10.
+- No hay respaldos automáticos ([mantenimiento](../08-infraestructura/mantenimiento.md)).
+- `EventoAuditoria` crece sin particionado.
+- `carrera_id` y `facultad_id` se guardan como UUID, sin clave foránea al catálogo académico.

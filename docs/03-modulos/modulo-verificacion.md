@@ -7,7 +7,7 @@ title: "Módulo: verificacion"
 | Campo | Valor |
 |---|---|
 | Objetivo | Verificación documental por el jurista: checklist digital, observaciones accionables y subsanación |
-| Roles | Secretario Abogado (evalúa/observa), Analista de Apoyo (evalúa borrador), Estudiante/Secretaría (subsanа), Administrador |
+| Roles | Secretario Abogado (evalúa/observa), Analista de Apoyo (evalúa borrador), Estudiante/Secretaría (subsana), Administrador |
 
 ## Modelos
 
@@ -31,13 +31,6 @@ title: "Módulo: verificacion"
 3. Subsanación (DEC-02): estudiante dueño o Secretaría de la misma carrera; expediente OBSERVADA; crea versión N+1; verificación→PENDIENTE; petición→CARGADO; expediente→EN_VERIFICACION **reanudando el plazo**.
 4. RN-003: `validar_checklist_completo` exige 100 % VERIFICADO antes del informe; expone la lista de pendientes.
 
-## Pruebas (72)
+## Limitaciones
 
-Evaluar (22), checklist+observaciones ciclo completo (28), subsanar (15), completitud (7).
-
-## Estado y limitaciones
-
-- **Implementado y verificado.**
-- `ObservacionViewSet` no ruteado y con recurso RBAC inexistente (AUD-P3-01).
-- `print()` de depuración en `evaluar_checklist.py:164,170` (AUD-P2-02).
-- Cobertura de `views.py` 65 % (ramas de error), mejorable (AUD-P2-10).
+- `GET /expedientes/{id}/checklist/` no está disponible para el estudiante ni la Secretaría. Para subsanar, usan el `checklist_id` que incluye cada observación en el detalle del expediente.
