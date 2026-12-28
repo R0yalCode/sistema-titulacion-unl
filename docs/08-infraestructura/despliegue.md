@@ -8,40 +8,22 @@ title: "Despliegue"
 
 | Aspecto | Realidad verificada |
 |---|---|
-| Modo | Desarrollo/demostración. **No existe un despliegue de producción** |
+| Modo | Desarrollo y demostración. **No existe un despliegue de producción** |
 | Servidor en desarrollo | `runserver` (target `development`) |
 | Servidor en producción | Gunicorn (target `production`), probado solo en ensayos aislados |
 | DEBUG | `1` por defecto en `docker-compose.yml`; `False` en producción |
 | Proxy | Nginx 1.24: puerto 8000 en desarrollo, 80 y 443 en producción |
 | CI/CD | CI y controles de seguridad en GitHub Actions. **No hay despliegue automático** |
-| Healthcheck de la app | Solo en `docker-compose.prod.yml` y en la imagen `production` |
 
 **Pendiente antes de producción:** adaptador SGA real, certificados y dominio, SMTP institucional, backups y pruebas completas a través de Nginx en un navegador.
 
-## Procedimiento actual (demostración local)
+El entorno local de demostración se levanta con el [README](https://github.com/R0yalCode/sistema-titulacion-unl/blob/develop/README.md).
 
-1. `export POSTGRES_PASSWORD=… SECRET_KEY=…`
-2. `docker compose up -d --build`
-3. `docker compose exec backend python manage.py migrate`
-4. (Opcional demo) `seed_initial_data`, con la variable obligatoria `SEED_DEMO_PASSWORD` (ver `backend/README.md`)
-5. Verificar `http://localhost:8000/api/v1/docs/`
-
-## Despliegue de producción (SEC-T001, implementado 2026-11-05)
-
-| Requisito (lista anterior) | Estado |
-|---|---|
-| 1. `settings/production.py` (`DEBUG=False`, `ALLOWED_HOSTS`, `SECURE_SSL_REDIRECT`, HSTS, cookies seguras, CORS, CSP) | ✅ Implementado (`backend/src/config/settings/production.py`) |
-| 2. Servidor WSGI (gunicorn) + workers | ✅ Implementado (target `production` del `Dockerfile`, `entrypoint.sh`) |
-| 3. Throttling habilitado | ✅ Implementado: carga de documentos (SEC-T008), login y flujo MFA (SEC-T002/SEC-T005) |
-| 4. Backups automáticos PostgreSQL/`media` | ❌ Sigue pendiente, fuera del alcance de SEC-T001 |
-| 5. Healthcheck de la aplicación | ✅ Implementado (`GET /health/`, `HEALTHCHECK` en el Dockerfile) |
-| 6. `collectstatic` en el pipeline | ✅ Implementado (`entrypoint.sh`) |
-| 7. Restricción de `/docs/`, `/redoc/`, `/schema/` | ✅ Implementado (SEC-T013): solo `IsAdminUser` en producción |
+## Producción
 
 ### Archivos de producción
 
-Viven en la raíz del repositorio, junto a los de desarrollo (decisión
-registrada en `DECISION_LOG.md`, no en `backend/`):
+Viven en la raíz del repositorio, junto a los de desarrollo:
 
 - `Dockerfile` — multi-stage, target `production` (gunicorn, usuario `appuser` UID 1000, sin acceso de root).
 - `docker-compose.prod.yml` — servicios `db`, `backend`, `nginx`; variables de entorno obligatorias sin valores reales.
@@ -133,7 +115,6 @@ registra las rutas de los enlaces de recuperación, que contienen un token.
 
 ### Limitación conocida
 
-El modo `Report-Only` de la Content-Security-Policy (DEC-010) no tiene,
-en esta fase, un endpoint de recepción de reportes — las violaciones solo
+El modo `Report-Only` de la Content-Security-Policy no tiene un endpoint de recepción de reportes — las violaciones solo
 son visibles manualmente (herramientas de desarrollador del navegador).
-Los backups automáticos quedan como trabajo posterior, ya identificado arriba.
+No hay respaldos automáticos: ver [Mantenimiento](mantenimiento.md).

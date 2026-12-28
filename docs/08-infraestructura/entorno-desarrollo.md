@@ -4,50 +4,54 @@ title: "Entorno de desarrollo"
 
 # Entorno de desarrollo
 
+La vía recomendada es Docker Compose, descrita en el [README](https://github.com/R0yalCode/sistema-titulacion-unl/blob/develop/README.md). Esta página cubre el trabajo directo sobre el código, sin contenedores para el backend o el frontend.
+
 ## Requisitos
 
 | Componente | Versión |
 |---|---|
-| Python | 3.12 (contenedor); ≥ 3.10 en local |
-| Node.js | ≥ 20 |
+| Python | 3.12 |
+| Node.js | 24 (la usada en la imagen y en CI) |
 | PostgreSQL | 16 |
-| Quarto (solo para esta documentación) | ≥ 1.4 |
+| Quarto (solo para el sitio de documentación) | ≥ 1.4 |
 
 ## Backend
 
+Necesita un PostgreSQL accesible con la base y el usuario indicados en `.env`.
+
 ```bash
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
-cp .env.example .env            # definir SECRET_KEY, JWT_SIGNING_KEY y DB_PASSWORD
+cp .env.example src/.env      # complete SECRET_KEY, JWT_SIGNING_KEY y DB_PASSWORD
 python manage.py migrate
-SEED_DEMO_PASSWORD='<clave-local>' python manage.py seed_initial_data   # 8 cuentas demo (solo desarrollo)
 python manage.py runserver
 ```
+
+Django lee las variables de `backend/src/.env`, no de `backend/.env`. `SECRET_KEY` y `JWT_SIGNING_KEY` deben ser distintas y tener al menos 32 bytes.
 
 ## Frontend
 
 ```bash
 cd frontend
-npm install
-npm run dev        # http://localhost:5173
+npm ci
+cp .env.example .env
+npm run dev                   # http://localhost:5173
 ```
 
-Variables (`frontend/.env`): `VITE_API_BASE_URL` (obligatoria, p. ej. `http://localhost:8000`), `VITE_DEMO_MODE`, `VITE_USE_MOCKS`, `VITE_APP_NAME`.
+El backend de desarrollo no habilita CORS. Si el frontend se sirve desde `:5173`, el navegador bloquea las llamadas a una API en otro origen. Para probar la integración completa use Docker Compose, que publica todo en `http://localhost:8000`.
 
-## Cuentas demo (solo desarrollo)
+Todas las variables `VITE_*` quedan visibles en el código compilado: no coloque secretos en ellas.
 
-`seed_initial_data` crea 8 usuarios (uno por rol) con la contraseña que indique la variable de entorno obligatoria `SEED_DEMO_PASSWORD`. No tiene valor por defecto y el comando se detiene si falta o está vacía. Desde el 2026-11-13 (DK-014) la contraseña ya no está escrita en el código. Están marcados explícitamente como no productivos. **No usar en un despliegue real.**
-
-## Verificaciones locales
+## Comprobaciones antes de publicar
 
 ```bash
 # backend
-pytest -q                                            # suite configurada (473)
-pytest -q src/core src/core/adapters/tests tests/e2e # suite extendida (53)
-pytest --cov=src                                     # cobertura
-flake8 src
+python -m pytest -ra src/apps src/core tests
+python manage.py makemigrations --check --dry-run
 
 # frontend
 npm run lint && npm run typecheck && npm run test && npm run build
 ```
+
+Detalle: [estrategia de pruebas](../09-calidad/estrategia-pruebas.md).
