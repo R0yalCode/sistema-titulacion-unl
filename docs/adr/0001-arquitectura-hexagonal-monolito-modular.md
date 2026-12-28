@@ -1,56 +1,65 @@
-# ADR-001: Arquitectura Hexagonal con Monolito Modular
+# ADR-0001: Arquitectura Hexagonal con Monolito Modular
 
-## Estado
-Aceptado
+- **Estado:** Aceptado
+- **Fecha:** 20 de octubre de 2026
+- **Tarea de origen:** `T006` en `tasks.md` v1.0.0
+- **Sistema:** SGT-SIAAF — Backend de la Fase de entrega 1 (Unidad 1)
 
 ## Contexto
-El SGT-SIAAF requiere una arquitectura que permita:
-- Separación clara entre dominio de negocio y detalles técnicos
-- Testabilidad aislada del dominio
-- Evolución independiente de módulos
-- Cumplimiento de principios de arquitectura limpia
+
+El backend del SGT-SIAAF debe representar los trámites de titulación con la máxima
+trazabilidad, mejores condiciones de prueba y posibilidad de sustituir los
+adaptadores de integración futura (`SGA/SIAAF`) sin alterar el dominio
+(`DEC-05`). Se debía elegir un patrón de arquitectura entre tres alternativas
+evaluadas en `plan.md` § 6.1: Monolito Modular + Hexagonal, Monolito
+Tradicional por Capas y Microservicios. El proyecto es una simulación
+académica con restricciones de tiempo (5 semanas, sílabo de Desarrollo Basado
+en Plataformas) y sin servicios distribuidos aprobados.
 
 ## Decisión
-Se adopta **Arquitectura Hexagonal (Ports & Adapters)** combinada con **Monolito Modular** para el MVP (Fase 1 - Aptitud Legal, Art. 235 RRA-UNL).
 
-### Estructura de paquetes
-```
-src/
-├── core/
-│   ├── domain/          # Entidades, value objects, servicios de dominio puros
-│   ├── ports/           # Interfaces (puertos de entrada/salida)
-│   └── adapters/        # Implementaciones técnicas (PDF, Mock SGA, Storage, etc.)
-├── apps/
-│   ├── authentication/  # JWT, RBAC, Usuarios
-│   ├── expedientes/     # Expedientes, plazos, bandeja
-│   ├── peticiones/      # Peticiones, documentos, PDF
-│   ├── verificacion/    # Checklist, observaciones, subsanación
-│   ├── resoluciones/    # Informes, declaratorias, PDF generator
-│   └── notificaciones/  # In-app notifications, auditoría
-└── config/              # Settings, URLs, WSGI
-```
+Se adopta un **Monolito Modular con Arquitectura Hexagonal (Ports &
+Adapters)**, conforme a los límites definidos en `plan.md` § 7, § 11 y § 13:
 
-### Principios
-1. **Dominio puro**: Sin dependencias de Django, BD, frameworks externos
-2. **Puertos definidos por el dominio**: El dominio define qué necesita (ej. `ISGALegacyPort`)
-3. **Adaptadores intercambiables**: Mock SGA → SGA real sin tocar dominio
-3. **Inyección de dependencias**: Los adaptadores se inyectan en servicios de dominio
-4. **Módulos Django como adaptadores de entrada**: Views, serializers, models = adaptadores
+1. **El dominio es agnóstico:** `src/<módulo>/domain/` contiene datos y reglas
+   de negocio puras; no importa Django, DRF ni PostgreSQL.
+2. **Inversión de dependencias:** la lógica de aplicación interactúa con la
+   infraestructura únicamente a través de interfaces abstractas declaradas en
+   `src/<módulo>/ports/` y en `src/core/ports/`.
+3. **Los adaptadores son periféricos:** DRF ViewSets, modelos ORM,
+   almacenamiento de archivos y adaptadores `mock` residen en
+   `src/<módulo>/adapters/` y `src/core/adapters/`; la entrega detalles
+   dependen del dominio, nunca a la inversa.
+4. El monolito se organiza en seis aplicaciones modulares (`authentication`,
+   `expedientes`, `peticiones`, `verificacion`, `resoluciones`,
+   `notificaciones`) registradas en `INSTALLED_APPS` mediante `AppConfig` de
+   sus paquetes `adapters`.
 
-## Alternativas consideradas
-1. **Arquitectura en capas tradicional**: Rechazada - fuerte acoplamiento a Django/BD
-2. **Microservicios**: Rechazada - complejidad operacional excesiva para MVP académico
-3. **Clean Architecture pura**: Similar, pero Hexagonal define mejor los puertos
+## Alternativas evaluadas (plan.md § 6.1)
+
+| Criterio | Monolito Modular + Hexagonal | Monolito por Capas | Microservicios |
+| :--- | :--- | :--- | :--- |
+| Mantenibilidad | Excelente | Media | Alta complejidad de consistencia |
+| Tiempo de entrega (5 semanas) | Alto/Óptimo | Muy alto al inicio, riesgoso en refactoring | Muy bajo |
+| Integración futura SGA | Excelente (adaptadores reemplazables) | Media (ORM acoplado a API externa) | Alta (Sagas distribuidas) |
+| Pruebas automatizadas | Excelente (dominio sin servidor ni BD) | Media | Compleja |
+| **Resultado** | **SELECCIONADO** | Descartado por acoplamiento | Descartado por sobreingeniería |
 
 ## Consecuencias
-- ✅ Testabilidad: Dominio testeable sin BD ni Django
-- ✅ Mantenibilidad: Cambios en BD/Framework no afectan dominio
-- ✅ Evolución: Preparado para Fase 2/3 sin reescritura
-- ⚠️ Curva de aprendizaje: Equipo debe entender Puertos/Adaptadores
-- ⚠️ Boilerplate inicial: Más archivos/estructuras iniciales
+
+- Positivas: dominio verificable de forma unitaria y sin base de datos,
+  adaptadores SGA/SIAAF sustituibles (`DEC-05`), límites de módulos claros
+  para el trabajo del equipo y separación de responsabilidades por módulo.
+- Negativas: mayor cantidad de paquetes (`domain/`, `services/`, `ports/`,
+  `adapters/`) por módulo frente a un monolito por capas, que exige disciplina
+  de fronteras en la revisión de código.
+- El despliegue sigue siendo un único proceso Django respaldado por la base de
+  datos; no se introducen servicios distribuidos.
 
 ## Referencias
-- [Hexagonal Architecture (Alistair Cockburn)](https://alistair.cockburn.us/hexagonal-architecture/)
-- [Monolito Modular (Simon Brown)](https://simonbrown.je/modular-monolith/)
-- `constitucion.md` Principios C-002, C-003, C-017, C-019
-- `plan.md` § 11, § 13, § 21
+
+- `constitucion.md` — Principios de arquitectura (sección 6) y P-12
+  (interoperabilidad desacoplada), P-15 (reproducibilidad).
+- `plan.md` — § 2, § 6.1, § 7, § 11 y § 13 (árbol de directorios aprobado).
+- `specify.md` — `RNF-009` (Monolito Modular en Django 5.x / DRF).
+- `tasks.md` — Tarea `T004` (estructura implementada y verificada).

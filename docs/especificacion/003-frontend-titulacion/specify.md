@@ -51,9 +51,9 @@ La especificación es **honesta sobre las limitaciones del backend actual**: var
 
 | Fuente | Uso | ¿Normativa? |
 |--------|-----|-------------|
-| `.specify/memory/constitution.md` | Principios `P-01…P-18` | Sí |
+| `docs/especificacion/001-tramite-titulacion/constitucion.md` | Principios `P-01…P-18` | Sí |
 | `specs/001-tramite-titulacion/specify.md` | RF, RNF, RN, EX, CA, RBAC | Sí |
-| `backend/docs/adr/` | Decisiones de arquitectura | Sí |
+| `docs/adr/` | Decisiones de arquitectura | Sí |
 | `backend/openapi.yaml` | Contrato de endpoints y esquemas | Sí (sujeto a código real) |
 | `backend/src/apps/**` | Comportamiento real | Sí (prevalece sobre OpenAPI si difiere) |
 | `diseno-ui/ui/titulacion-v2/especificaciones/01…07_*.md` | Referencia visual/UX | No |

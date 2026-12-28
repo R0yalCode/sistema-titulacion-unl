@@ -56,6 +56,13 @@ Django; ya no firma JWT. El punto 2 de la Decisión y la consecuencia
 negativa correspondiente se actualizaron para reflejar este cambio. Detalle
 completo, procedimiento de rotación e impacto: `docs/06-seguridad/SECURITY_CONFIG.md`.
 
+## Actualización (AUTH-B, 2026-11-18)
+
+`POST /api/v1/auth/token/` se retiró. El JWT se emite solo tras completar el
+segundo factor, desde los endpoints de `/api/v1/auth/`, y el token de acceso
+dura **30 minutos**. No hay endpoint de renovación. Flujo vigente:
+[flujo de autenticación](../autenticacion/flujo-autenticacion.md).
+
 ## Referencias
 
 - `constitucion.md` — P-06, P-13, sección 7 (seguridad).

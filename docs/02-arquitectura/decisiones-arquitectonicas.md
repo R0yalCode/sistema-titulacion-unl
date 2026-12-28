@@ -1,35 +1,43 @@
 ---
-title: "Decisiones arquitectónicas"
+title: "Decisiones"
 ---
 
-# Decisiones arquitectónicas (ADRs)
+# Decisiones
 
-## Registro real de ADRs
+## Decisiones de arquitectura (ADR)
 
-| ADR | Título | Ubicación | Estado verificado |
-|---|---|---|---|
-| 0001 | Arquitectura hexagonal — monolito modular | `backend/docs/adr/0001-…md` y `docs/adr/0001-…md` | Aceptado; implementado |
-| 0002 | Stack Django 5.2 + DRF 3.16 + PostgreSQL 16 | `backend/docs/adr/0002-…md` y `docs/adr/0002-…md` | Aceptado; implementado |
-| 0003 | Autenticación JWT stateless (SimpleJWT) | `backend/docs/adr/0003-…md` | Aceptado; implementado |
-| 0009 | Django Admin como consola interna | `backend/docs/adr/0009-…md` | Aceptado; implementado (13 modelos, sin borrado) |
-| 0010 | Perfil académico detrás de un puerto, con simulación MockSGA | `docs/adr/0010-perfil-academico-puerto-y-mocksga.md` | Aceptado para el prototipo (2026-11-22); implementado sin commit; **sin integración institucional** |
-| 0004–0008 | (ViewSets, storage privado, notificaciones, spectacular, etc.) | Declarados en `specs/001/plan.md` | **Sin archivo físico** (ver hallazgo AUD-P3-05) |
-| ADR-001/002 spec | Arquitectura / límites modulares | `specs/001/adr/` | **Archivos vacíos (0 bytes)** |
+| ADR | Decisión | Consecuencia principal |
+|---|---|---|
+| [0001](../adr/0001-arquitectura-hexagonal-monolito-modular.md) | Arquitectura hexagonal sobre un monolito modular | El dominio se prueba sin HTTP ni base de datos; a cambio, cada módulo tiene más estructura |
+| [0002](../adr/0002-stack-django-drf-postgresql.md) | Django, Django REST Framework y PostgreSQL 16 | Ecosistema maduro, transacciones y JSONB |
+| [0003](../adr/0003-autenticacion-jwt-stateless.md) | JWT sin estado, emitido tras el segundo factor | El servidor no guarda sesiones; un token emitido no se puede revocar antes de caducar |
+| [0009](../adr/0009-django-admin-consola-interna.md) | Django Admin como consola interna | Soporte y gestión de usuarios, no operación del trámite |
+| [0010](../adr/0010-perfil-academico-puerto-y-mocksga.md) | Perfil académico detrás de un puerto, con MockSGA | El SGA real podrá sustituir a la simulación sin cambiar el frontend ni la creación de expedientes |
 
-## Resumen de las decisiones vigentes
+Los números 0004 a 0008 se reservaron en el plan técnico y no llegaron a redactarse como documentos propios.
 
-- **ADR-0001 — Hexagonal + monolito modular**: dominio puro, servicios transaccionales, adaptadores delgados; módulos con límites explícitos y `core` compartido. *Consecuencia*: testeable sin HTTP (dominio puro probado), costo de estructura por app.
-- **ADR-0002 — Stack**: Python 3.12 (contenedor), Django 5.2.x, DRF 3.16.x, PostgreSQL 16, SimpleJWT 5.5.x, drf-spectacular, ReportLab. *Consecuencia*: ecosistema maduro, sin dependencias exóticas.
-- **ADR-0003 — JWT stateless**: access 60 min, refresh 24 h, HS256, claims `cedula` y `roles`. *Consecuencia*: sin estado de sesión en servidor; contrapartida: sin rotación/blacklist (ver AUD-P2-04).
-- **ADR-0010 — Perfil académico y MockSGA**: la carrera y la facultad del expediente las determina el servidor desde el perfil académico del usuario autenticado (puerto `FuenteAcademica`, catálogo interno `Carrera → Facultad`). La fuente actual es una simulación explícita (MockSGA), bloqueada fuera de desarrollo salvo permiso expreso. *Consecuencia*: sustituirla por un `SGAAdapter` no cambia el frontend, la creación ni el RBAC. Detalle: `docs/academico/perfil-academico-mock-sga.md`.
-- **ADR-0009 — Admin interno**: consola de soporte, no interfaz operativa; modelos inmutables, eliminación deshabilitada, sin enlaces a archivos privados. Asociado a la Constitución v2.1 (P-18).
+## Decisiones del trámite
 
-## Decisiones de clarificación relevantes (specs/001, DEC-01…DEC-05)
+Definidas en las [clarificaciones de la especificación](../especificacion/001-tramite-titulacion/clarify.md).
 
 | Decisión | Contenido |
 |---|---|
-| DEC-01 | Notificaciones 100 % internas in-app (sin correo) |
-| DEC-02 | Carga de certificados por Opción A (estudiante/secretaría según regla) |
-| DEC-03 | Numeración correlativa autogenerada con posible sobreescritura manual |
-| DEC-04 | Coexistencia de firma autógrafa y electrónica externa (FirmaEC simulado) |
-| DEC-05 | El promedio del récord SGA es inalterable por el sistema (RN-005) |
+| DEC-01 | Las notificaciones son internas; no se envían por correo |
+| DEC-02 | Los certificados se cargan en el sistema (Opción A): los tramita la Secretaría de Carrera o los carga el estudiante, según el requisito |
+| DEC-03 | La numeración es correlativa y automática, con posibilidad de indicarla a mano |
+| DEC-04 | El Memorando 162 admite firma autógrafa o electrónica externa. FirmaEC está simulado: el Decano carga el PDF ya firmado |
+| DEC-05 | El sistema no puede alterar el promedio del récord académico |
+
+## Decisiones técnicas y de producto
+
+El código cita estos identificadores.
+
+| Decisión | Contenido |
+|---|---|
+| DT-03 | Las escrituras comparten un límite de 30 por minuto y usuario |
+| DT-04 | El contador de límites vive en la memoria de cada proceso: con varios workers, el límite efectivo es por worker |
+| DT-10 | Si el SHA-256 de un documento no coincide al descargarlo, la API responde 500 y no lo entrega |
+| DT-12 | `registrar_transicion()` es la única vía para cambiar el estado de un expediente: guarda estado, historial y auditoría en una transacción |
+| DK-014 | `backend/openapi.yaml` es el único contrato versionado y coincide con el generado desde el código |
+| DK-015 | El rol `RESPONSABLE_DEPENDENCIA` se retiró. La Secretaría de Carrera tramita prácticas, idioma B1 y Tesorería |
+| DK-016 | Mensajería interna entre usuarios activos. Quien revisa o decide lee los documentos de los expedientes de su ámbito |

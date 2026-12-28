@@ -21,10 +21,10 @@ Regla de oro: **toda funcionalidad no confirmada por el código real, los contra
 
 En caso de conflicto, prevalece el orden siguiente (de mayor a menor):
 
-1. Constitución del proyecto (`.specify/memory/constitution.md`).
+1. Constitución del proyecto (`docs/especificacion/001-tramite-titulacion/constitucion.md`).
 2. Requisitos institucionales (memorandos, providencias, normativa citada).
 3. Especificaciones funcionales aprobadas (`specs/001-tramite-titulacion/specify.md`).
-4. ADRs (`backend/docs/adr/`).
+4. ADRs (`docs/adr/`).
 5. Contrato OpenAPI (`backend/openapi.yaml`; la copia `backend/contracts/openapi.yaml` se retiró el 2026-11-12, DK-014).
 6. Código real del backend (modelos, serializers, views, permisos).
 7. Pruebas del backend.
@@ -46,7 +46,7 @@ Cuando el código real contradice el OpenAPI, se documenta la discrepancia y se 
 | **DEC-04** | Se documentan las **9 vistas**, incluidas las que tienen limitaciones funcionales. | El usuario pidió las 9 vistas, no solo las 5 viables. | Cada vista declara clasificación y bloqueos. |
 | **DEC-05** | Se aceptan los **13 fallos de `pypdf`** como deuda de entorno de pruebas del backend. | No afectan al frontend ni al contrato; son fallos de `resoluciones/tests/test_pdf_generator.py` por dependencia ausente. | Se registran como riesgo heredado, no como tarea de frontend. |
 | **DEC-06** | Las dependencias de backend se registran como **B-01…B-10 / BE-01…BE-10**, tareas separadas y **NO autorizadas**. | El usuario prohibió modificar backend, migraciones y OpenAPI. | `tasks.md` las lista como bloqueos externos, no como tareas ejecutables del frontend. |
-| **DEC-07** | Ubicación de la documentación: `sgt-siaaf/specs/003-frontend-titulacion/`. | Decisión explícita del usuario. | Cuatro archivos: `clarify.md`, `specify.md`, `plan.md`, `tasks.md`. |
+| **DEC-07** | Ubicación de la documentación: `docs/especificacion/003-frontend-titulacion/`. | Decisión explícita del usuario. | Cuatro archivos: `clarify.md`, `specify.md`, `plan.md`, `tasks.md`. |
 | **DEC-08** | No se usa Git por ahora. | Instrucción explícita del usuario. | No hay ramas, commits ni PR en este trabajo. |
 | **DEC-09** | No se instalan dependencias. | Instrucción explícita del usuario. | El plan propone dependencias; la instalación queda para la fase de implementación autorizada. |
 | **DEC-10** | No se fusiona ni se usa la "feature 002 demo". | No existe en el repositorio; la guía advierte que no está mergeada. | No se citan endpoints ni pantallas de esa demo. |
@@ -263,7 +263,7 @@ Se registran como bloqueos. **No se implementan en esta feature.** La numeració
 
 ## 12. Referencias
 
-- `.specify/memory/constitution.md` — principios `P-01…P-18`.
+- `docs/especificacion/001-tramite-titulacion/constitucion.md` — principios `P-01…P-18`.
 - `specs/001-tramite-titulacion/specify.md` — RF, RNF, RN, CA, RBAC.
 - `backend/openapi.yaml` — contrato (no modificar).
 - `backend/src/config/urls.py` — rutas reales.

@@ -2,12 +2,12 @@
 
 **Estado:** Aceptado (02-nov-2026)
 **Decisionado por:** Equipo SGT-SIAAF (autorización del product owner, 02-nov-2026)
-**Enmienda asociada:** Constitución v2.1 (P-18, §2, §11) — `sgt-siaaf/specs/001-tramite-titulacion/constitucion.md`
-**Tarea asociada:** S1-T04 (`docs/sprint-S1/S1_04_MATRIZ_TAREAS_S1.md`)
+**Enmienda asociada:** Constitución v2.1 (P-18, §2, §11) — `docs/especificacion/001-tramite-titulacion/constitucion.md`
+**Tarea asociada:** S1-T04
 
 ## Contexto
 
-La versión 2.0 de la Constitución y `tasks.md` §4.2 excluían la "Habilitación de Django Admin como interfaz operativa expuesta por HTTP" del MVP. El diagnóstico S1 (`S1_03_DIAGNOSTICO_DJANGO_ADMIN.md`) constató que no existe ningún `admin.py`, `django.contrib.admin` no está en `INSTALLED_APPS` y no hay ruta `/admin/`.
+La versión 2.0 de la Constitución y `tasks.md` §4.2 excluían la "Habilitación de Django Admin como interfaz operativa expuesta por HTTP" del MVP. El diagnóstico previo constató que no existe ningún `admin.py`, `django.contrib.admin` no está en `INSTALLED_APPS` y no hay ruta `/admin/`.
 
 La auditoría S1 identificó la necesidad de una consola de administración de soporte (gestión de cuentas/roles, catálogos, correcciones controladas, visualización de bitácoras). El equipo **aprobó expresamente (02-nov-2026) la incorporación de Django Admin** en el Sprint S1, condicionada a los controles de seguridad de la auditoría.
 

@@ -2,9 +2,9 @@
 
 **Sistema de Gestión de Trámites de Titulación e Integración Académica**
 
--   **Versión:** 2.0 --- propuesta consolidada
--   **Fecha:** 20 de octubre de 2026
--   **Estado:** Propuesta para revisión y aprobación del equipo
+-   **Versión:** 2.1 --- consolidada con aprobación de Django Admin (Sprint S1)
+-   **Fecha:** 02 de noviembre de 2026
+-   **Estado:** Aprobada para el trabajo del equipo (v2.0 base + enmienda S1 sobre Django Admin, registrada en ADR-0009)
 -   **Tipo de proyecto:** Simulación académica funcional, preparada
     conceptualmente para una posible integración institucional futura
 
@@ -14,6 +14,16 @@
 > normativa institucional. Las reglas académicas o administrativas no
 > confirmadas deben permanecer explícitamente pendientes y no pueden
 > presentarse como reglas oficiales.
+
+> **Nota de enmienda v2.1 (02-nov-2026):** la versión 2.0 excluía Django
+> Admin del alcance operativo actual. El equipo aprobó formalmente (Sprint
+> S1, autorizada el 02-nov-2026) su incorporación como **consola interna
+> de administración y soporte**, con los controles de P-18 y el diseño
+> registrado en `S1_03_DIAGNOSTICO_DJANGO_ADMIN.md` y `ADR-0009`. No es una
+> interfaz operativa institucional ni reemplaza la API REST, el frontend
+> React ni la aplicación móvil. Ver ADR-0009 en `docs/adr/`.
+
+> Ubicación de este artefacto: `docs/especificacion/001-tramite-titulacion/constitucion.md`, junto a `specify.md`, `clarify.md`, `plan.md` y `tasks.md`, que son los documentos que lo referencian como norma suprema (jerarquía en plan.md §1). Debe conservarse aquí; si se crea unSpec Kit con más features, este archivo es el proyecto-nivel y las features deben referenciarlo.
 
 ------------------------------------------------------------------------
 
@@ -110,9 +120,11 @@ el backend.
     declaración legal de aptitud automática.
 -   Envío de correos, SMS o notificaciones push como requisito del MVP;
     las notificaciones serán internas.
--   Habilitación de Django Admin como interfaz operativa institucional
-    en el incremento actual. Se evaluará posteriormente mediante una
-    decisión arquitectónica explícita.
+-   Django Admin como **interfaz operativa institucional** de los
+    actores del trámite (estudiantes y responsibles operan por la API y
+    el frontend). La consola interna de administración y soporte para
+    técnicos **sí está aprobada** (Sprint S1, ADR-0009) con los controles
+    de P-18.
 -   Afirmar que un documento de prueba tiene validez legal por su
     formato, apariencia o carga en el sistema.
 
@@ -225,15 +237,15 @@ El backend ofrecerá una API REST versionada y contratos OpenAPI. La
 simulación de datos que en el futuro podrían proceder del SGA/SIAAF se
 implementará detrás de interfaces o adaptadores reemplazables. Ningún
 componente podrá escribir directamente en sistemas institucionales
-reales. Una integración futura requiere aprobación formal, definición de
-contratos, autorización y pruebas independientes.
+reales. Una integración futura requiere aprobación formal, definición
+de contratos, autorización y pruebas independientes.
 
 ### P-13. Contratos estables entre clientes
 
 El frontend web y la aplicación móvil consumirán la misma API pública
 documentada. Los cambios incompatibles deben versionarse o migrarse
-mediante un plan explícito. Los clientes no deben acceder directamente a
-tablas, modelos internos ni credenciales de base de datos.
+mediante un plan explícito. Los clientes no deben acceder directamente
+a tablas, modelos internos ni credenciales de base de datos.
 
 ### P-14. Calidad demostrable
 
@@ -270,12 +282,29 @@ de regresión.
 
 ### P-18. Herramientas administrativas bajo control
 
-Django Admin no forma parte del alcance operativo actual. Su
-incorporación posterior requerirá un incremento aprobado que defina
-autenticación, sesiones y CSRF, permisos por objeto y dependencia,
-auditoría, acciones permitidas y un rol SQL apropiado. No se permitirá
-usar el usuario de migraciones como credencial de una interfaz
-administrativa expuesta por HTTP.
+Django Admin está aprobado como **consola interna de administración y
+soporte técnico** (Sprint S1, ADR-0009). No es una interfaz operativa del
+trámite ni reemplaza la API REST, el frontend React ni la aplicación
+móvil. Su funcionamiento debe cumplir como mínimo:
+
+-   autenticación con sesión y CSRF; los usuarios de la consola jamás
+    usan el usuario de migraciones como credencial HTTP;
+-   acceso restringido a perfiles `staff`/`superuser` controlados y
+    creados por semilla o alta explícita, no necesidad operativa de los
+    actores del trámite;
+-   permisos por objeto y dependencia cuando el modelo lo exija;
+-   bitácora inmutable (`EventoAuditoria`, `HistorialEstado`) y registros
+    inmutables (`InformeAptitud`, `DeclaratoriaAptitud`) en solo lectura,
+    sin eliminación;
+-   campos sensibles (`hash_sha256`, rutas de archivo, estados con
+    transición controlada, contraseñas) en solo lectura o no exhibidos;
+-   sin exposición de archivos privados mediante enlaces;
+-   sin acciones administrativas que eludan las transiciones de estado
+    aprobadas por los servicios de dominio.
+
+Cualquier acción administrativa futura que autorice operaciones de
+negocio (crear, autorizar, declarar) requerirá un nuevo incremento
+aprobado con auditoría propia.
 
 ## 4. Modelo conceptual obligatorio
 
@@ -317,7 +346,7 @@ obligatorios para todas las personas.
 ## 5. Actores y autorización
 
 Los roles exactos y sus competencias institucionales deberán validarse
-antes de convertirse en reglas definitivas. Para la simulación se podrán
+antes de convertirse en reglas definitivas. Para la simulación se pueden
 representar, como mínimo:
 
 -   **Estudiante:** crea y consulta su expediente, crea peticiones
@@ -358,9 +387,9 @@ con:
     la API;
 -   HTTPS en los entornos donde se exponga el servicio.
 
-Las versiones exactas, paquetes, topología de contenedores, políticas de
-claves, permisos SQL y decisiones de despliegue se mantienen en el plan
-técnico y los ADR. Esta constitución no autoriza un despliegue
+Las versiones exactas, paquetes, topología de contenedores, políticas
+de claves, permisos SQL y decisiones de despliegue se mantienen en el
+plan técnico y los ADR. Esta constitución no autoriza un despliegue
 productivo ni presupone que exista un proveedor institucional de
 identidad o una API real del SGA/SIAAF.
 
@@ -384,8 +413,8 @@ identidad o una API real del SGA/SIAAF.
 -   Usar transacciones para cambios que deban ser atómicos.
 -   Conservar consistencia entre petición, documento, notificación e
     historial.
--   Proteger las modificaciones concurrentes mediante bloqueo, versión o
-    precondición según el contrato.
+-   Proteger las modificaciones concurrentes mediante bloqueo, versión
+    o precondición según el contrato.
 -   Probar rollbacks, duplicados, carreras y restricciones con
     PostgreSQL real cuando aplique.
 
@@ -480,8 +509,8 @@ equipo deberá:
 2.  explicar el motivo y el beneficio esperado;
 3.  evaluar compatibilidad, migración y regresiones;
 4.  registrar la decisión en la especificación o ADR correspondiente;
-5.  obtener aprobación cuando el cambio altere alcance, comportamiento o
-    una decisión previamente acordada;
+5.  obtener aprobación cuando el cambio altere alcance, comportamiento
+    o una decisión previamente acordada;
 6.  implementar las pruebas y documentación necesarias.
 
 La Feature 001 conserva su comportamiento aprobado mientras no se
@@ -507,7 +536,9 @@ modificaciones improvisadas.
 -   Las notificaciones del MVP serán internas.
 -   Los PDF de prueba tendrán un tamaño máximo de **10 MB por archivo**
     y no tendrán validez oficial.
--   Django Admin se evaluará en un incremento posterior.
+-   **Django Admin aprobado (enmienda v2.1, Sprint S1 / ADR-0009) como
+    consola interna de administración y soporte técnico**, con los
+    controles de P-18; no es interfaz operativa del trámite.
 -   La entrega del documento no equivale por sí sola a una aprobación
     legal ni a una declaración de aptitud.
 
@@ -515,7 +546,9 @@ modificaciones improvisadas.
 
 -   Catálogo exacto de documentos y condiciones de aplicabilidad por
     tipo de titulación.
--   Matriz definitiva de roles, competencias, sustituciones y permisos.
+-   Matriz definitiva de roles, competencias, sustituciones y permisos
+    (la matriz del checklist GET aprobada en S1 es provisional según
+    HU-006/FL-03 y queda sujeta a la validación de §5).
 -   Estados y transiciones autorizados para cada tipo de petición y para
     el expediente global.
 -   Procedimiento para observaciones, respuestas, rechazo, cancelación y

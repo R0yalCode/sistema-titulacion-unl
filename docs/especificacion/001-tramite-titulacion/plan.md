@@ -672,7 +672,7 @@ Conforme a la decisión **DEC-01 (clarify.md)**, las notificaciones del MVP son 
 ## 21. ADR PROPUESTOS Y DECISIONES PENDIENTES DE APROBACIÓN
 
 ```
-/workspace/backend/docs/adr/
+/workspace/docs/adr/
 ├── 0001-arquitectura-hexagonal-monolito-modular.md (Aceptado)
 ├── 0002-stack-django-drf-postgresql.md (Aceptado)
 ├── 0003-autenticacion-jwt-stateless.md (Aceptado)
