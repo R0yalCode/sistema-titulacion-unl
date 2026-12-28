@@ -1,7 +1,7 @@
 name: CI
 
-# Validación de cada cambio: frontend (lint, tipos, pruebas y compilación,
-# igual que el DoD de tasks.md §19), pruebas del backend (SQLite en memoria y
+# Validación de cada cambio: frontend (lint, tipos, pruebas y compilación),
+# pruebas del backend (SQLite en memoria y
 # PostgreSQL 16 desechable) y contrato OpenAPI del backend (backend/openapi.yaml
 # debe coincidir con el esquema generado desde el código).
 # Ningún job usa secretos del repositorio ni accede a servicios externos.
