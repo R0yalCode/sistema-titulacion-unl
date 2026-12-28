@@ -232,6 +232,22 @@ describe('LoginPage (V-01, integración real)', () => {
     expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
   })
 
+  it('envía al endpoint de ingreso solo el correo normalizado y la contraseña', async () => {
+    let body: unknown
+    server.use(
+      http.post(LOGIN_URL, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ detail: 'Credenciales inválidas.' }, { status: 401 })
+      }),
+    )
+    renderAppAt('/login')
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Avisarme antes/ }))
+    await fillAndSubmit('Estudiante.Demo', 'Clave Exacta')
+
+    await screen.findByRole('alert')
+    expect(body).toEqual({ email: 'estudiante.demo@unl.edu.ec', password: 'Clave Exacta' })
+  })
+
   it('no presenta violaciones de accesibilidad en el estado inicial', async () => {
     const { container } = renderAppAt('/login')
     await screen.findByRole('heading', { name: 'Iniciar sesión' })

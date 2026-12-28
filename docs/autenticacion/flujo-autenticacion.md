@@ -76,6 +76,11 @@ Después de `authenticated`, React guarda el access token (como antes de AUTH-B)
   - «El nombre de usuario es un campo requerido.»
   - «La contraseña es un campo requerido.»
   - «Ingrese un correo institucional válido (@unl.edu.ec).»
+- Los avisos de campo requerido aparecen solo al salir de un campo dejándolo vacío o al intentar ingresar sin llenarlo, y se retiran al escribir. El formato del correo se comprueba al intentar ingresar.
+- Presentación de `/login` (`features/auth/components/LoginLayout.tsx`), fiel a la pantalla de acceso del SAC. La comparten el formulario y los pasos del 2FA:
+  - `FloatingField`: etiqueta que sube al borde con el foco o con contenido, también con el autocompletado del navegador.
+  - `LoginResources`: «Recursos de Apoyo» y atribución de Apereo CAS. La atribución corresponde al software del SAC; SGT-SIAAF no ejecuta CAS (ver `arquitectura-cas.md`).
+  - «Avisarme antes de abrir sesión en otros sitios» **no tiene efecto**: SGT-SIAAF no abre sesión en otros sitios y el valor no se envía al backend.
 - No se migró `USERNAME_FIELD`. La migración `0003_acceso_correo_institucional` añade una restricción única de `email` que no distingue mayúsculas y excluye los correos vacíos.
 - Para no revelar qué correos existen, un correo no registrado consume el mismo coste de hash y recibe el mismo 401.
 - Cuentas demo: `sgtdemo.<usuario>@unl.edu.ec` (`seed_initial_data` completa el correo de las cuentas existentes sin cambiar contraseñas ni roles).

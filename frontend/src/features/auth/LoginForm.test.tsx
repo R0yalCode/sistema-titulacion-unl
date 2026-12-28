@@ -23,12 +23,61 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(true)) {
 }
 
 describe('LoginForm (correo institucional, mensajes del SAC)', () => {
-  it('no muestra errores antes de interactuar', () => {
+  it('no muestra avisos al abrir la página ni al enfocar un campo', async () => {
+    const user = userEvent.setup()
     renderForm()
+
+    await user.click(screen.getByLabelText(USUARIO))
 
     expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
     expect(screen.queryByText(REQUERIDA_CLAVE)).not.toBeInTheDocument()
     expect(screen.getByLabelText(USUARIO)).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('avisa solo del campo que se dejó vacío y retira el aviso al escribir', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByLabelText(USUARIO))
+    await user.click(screen.getByLabelText(/^Contraseña/))
+    expect(screen.getByLabelText(USUARIO)).toHaveAccessibleDescription(REQUERIDO_USUARIO)
+    expect(screen.queryByText(REQUERIDA_CLAVE)).not.toBeInTheDocument()
+
+    await user.click(screen.getByLabelText(USUARIO))
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAccessibleDescription(REQUERIDA_CLAVE)
+
+    await user.keyboard('a')
+    expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
+  })
+
+  it('no avisa al salir de un campo con contenido', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.type(screen.getByLabelText(USUARIO), 'juan')
+    await user.type(screen.getByLabelText(/^Contraseña/), 'x')
+    await user.tab()
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('se recorre con el teclado en el orden visual', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    const orden = [
+      screen.getByLabelText(USUARIO),
+      screen.getByLabelText(/^Contraseña/),
+      screen.getByRole('button', { name: 'Mostrar contraseña' }),
+      screen.getByRole('checkbox', { name: 'Avisarme antes de abrir sesión en otros sitios.' }),
+      screen.getByRole('button', ENTRAR),
+      screen.getByRole('link', { name: 'Restablecer contraseña' }),
+      screen.getByRole('link', { name: 'Restablecer doble factor de autenticación (2FA)' }),
+    ]
+    for (const control of orden) {
+      await user.tab()
+      expect(control).toHaveFocus()
+    }
   })
 
   it('con ambos campos vacíos muestra los mensajes exactos y marca los campos', async () => {
@@ -117,6 +166,8 @@ describe('LoginForm (correo institucional, mensajes del SAC)', () => {
     expect(password).toHaveAttribute('type', 'password')
     await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
     expect(password).toHaveAttribute('type', 'text')
+    await user.click(screen.getByRole('button', { name: 'Ocultar contraseña' }))
+    expect(password).toHaveAttribute('type', 'password')
   })
 
   it('deshabilita el botón y no envía dos veces mientras procesa', () => {

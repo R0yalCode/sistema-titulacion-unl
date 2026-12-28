@@ -1,0 +1,123 @@
+.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.8125rem;
+  color: #000;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.warn input {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin: 4px 0 0;
+  accent-color: var(--login-navy);
+}
+
+.warn input:focus-visible {
+  outline: 2px solid var(--login-navy);
+  outline-offset: 2px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--login-navy);
+  cursor: pointer;
+}
+
+.toggle:hover:not(:disabled) {
+  background: rgba(12, 35, 66, 0.06);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid var(--login-navy);
+  outline-offset: -4px;
+}
+
+.toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.serverError {
+  margin-top: 1rem;
+}
+
+.form .submit {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 1.3125rem;
+  padding: 0.4375rem 1rem 0.5625rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--login-navy);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.form .submit:hover:not(:disabled) {
+  background: #17375f;
+  filter: none;
+}
+
+.form .submit:focus-visible {
+  outline: 3px solid var(--login-gold);
+  outline-offset: 2px;
+}
+
+.links {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.1875rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.links p {
+  margin: 0 0 1.625rem;
+}
+
+.links p:last-child {
+  margin-bottom: 0.75rem;
+}
+
+.links a {
+  color: var(--login-navy);
+  text-decoration: none;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+.links a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--login-navy);
+  outline-offset: 3px;
+}
+
+.links svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  color: #000;
+  vertical-align: -2px;
+}

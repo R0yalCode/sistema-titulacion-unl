@@ -117,6 +117,7 @@ Corrección registrada: el gris secundario pasó de `#6b7280` a `#646d7c` porque
 - Familia: **Inter** (SIL Open Font License 1.1), autoalojada en `frontend/public/assets/fonts/inter/` con su licencia (`OFL.txt`).
   - Origen: paquete npm `@fontsource/inter@5.3.0`, descargado con `npm pack`. Se verificó el `shasum` contra el registro (`866278dc2357659f8be1755c8b67f29d3697b440`).
   - No se añadió como dependencia del proyecto. Sin recursos externos en tiempo de ejecución.
+- Excepción: `/login` usa **Montserrat** (SIL Open Font License 1.1), la tipografía del SAC, autoalojada en `frontend/public/assets/fonts/montserrat/` con su licencia. Solo la carga el marco de esa página (`features/auth/components/montserrat.css`).
 - Subconjuntos `latin` y `latin-ext`, pesos 400, 500, 600 y 700 (`font-display: swap`). Precarga de 400 y 600 en `index.html`.
 
 | Token | Tamaño | Uso |
