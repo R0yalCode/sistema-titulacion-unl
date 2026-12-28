@@ -2,9 +2,8 @@ import { Link } from 'react-router-dom'
 import styles from './LandingPage.module.css'
 
 /**
- * Página pública. Reproduce la composición de la referencia institucional
- * (docs/autenticacion/referencias/fondo_referencia.jpg) con la fotografía del
- * campus `fondo_landing_page.jpg`: logotipo y navegación sobre la imagen, y
+ * Página pública. Reproduce la composición de la referencia institucional con la
+ * fotografía del campus: logotipo y navegación sobre la imagen, y
  * panel central translúcido con título, filete rojo, descripción y botón de
  * acceso.
  */

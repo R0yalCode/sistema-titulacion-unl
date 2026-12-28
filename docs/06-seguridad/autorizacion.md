@@ -6,7 +6,7 @@ title: "Seguridad — Autorización"
 
 ## Modelo: RBAC de mundo cerrado
 
-Toda autorización pasa por `RBAC_MATRIX` (`apps/authentication/adapters/permissions.py:24-115`): recurso × método HTTP → conjunto de scopes por rol. **Una celda vacía deniega**; una vista que no declare recurso RBAC también deniega (`HasRolePermission`).
+Toda autorización pasa por `RBAC_MATRIX` (`apps/authentication/adapters/permissions.py`): recurso × método HTTP → conjunto de scopes por rol. **Una celda vacía deniega**; una vista que no declare recurso RBAC también deniega (`HasRolePermission`).
 
 ## Scopes
 
@@ -29,9 +29,8 @@ Orden restrictivo al acumular roles: `own > asignado > borrador > carrera > facu
 ## Excepciones declaradas
 
 - `ANALISTA_APOYO` tiene scope `borrador` en checklist/informes: evalúa y emite solo en fase de borrador.
-- `RESPONSABLE_DEPENDENCIA` se retirado del MVP el 2026-12-07 (DK-015); un rol sin celdas (mundo cerrado) tiene todo denegado.
-- El servicio de declaratoria admite Analista en código, pero la matriz RBAC lo deniega antes (inconsistencia latente AUD-P2-07).
+- Un rol sin celdas en la matriz tiene todo denegado.
 
 ## Verificación
 
-17 pruebas de la matriz (incluida su igualdad con el literal 6.2 de la spec) + 13 pruebas de aislamiento IDOR por rol (7 roles del MVP y un rol desconocido) + 4 pruebas E2E.
+Las pruebas comparan la matriz con la especificación, comprueban el aislamiento de cada rol y recorren el trámite completo (`test_rbac_permissions.py`, `test_idor_isolation_expediente.py` y `backend/tests/e2e/`).

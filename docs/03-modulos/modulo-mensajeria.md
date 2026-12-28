@@ -13,7 +13,7 @@ title: "Módulo: mensajería"
 
 Es un módulo propio porque un mensaje no es un aviso: tiene remitente, respuestas e historial, y no pertenece a un expediente. `NotificacionInterna` solo avisa de su llegada.
 
-## Reglas (decisión del responsable, 2026-12-12)
+## Reglas
 
 1. Cualquier usuario activo escribe a cualquier otro, sin límite de rol, carrera ni facultad.
 2. El buscador muestra nombre y rol. Excluye las cuentas inactivas y las que no tienen rol, porque no pueden entrar a leer. No expone correo ni cédula.

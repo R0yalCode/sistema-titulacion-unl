@@ -34,7 +34,7 @@ flowchart LR
 
 | Tipo | Elemento | Descripción |
 |---|---|---|
-| Personas | Estudiante, Secretaría de Carrera, Secretaría-Abogacía (con Analista), Decano, Director de Carrera, Administrador | Los 7 roles del código (`RESPONSABLE_DEPENDENCIA` se retirado del MVP el 2026-12-07 (DK-015); la Secretaría de Carrera tramita prácticas, idioma B1 y Tesorería) |
+| Personas | Estudiante, Secretaría de Carrera, Secretaría-Abogacía (con Analista), Decano, Director de Carrera, Administrador | Los 7 roles del sistema; la Secretaría de Carrera tramita prácticas, idioma B1 y Tesorería; la Secretaría de Carrera tramita prácticas, idioma B1 y Tesorería) |
 | Sistema | SGT-SIAAF | Backend Django + SPA React (ver contenedores) |
 | Sistemas externos | SGA/SIAAF, FirmaEC | **Simulados**: adaptador mock de solo lectura y carga manual del PDF firmado (DEC-04). Representarlos como integraciones activas sería falso |
 

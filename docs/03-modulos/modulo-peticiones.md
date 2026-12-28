@@ -7,7 +7,7 @@ title: "Módulo: peticiones"
 | Campo | Valor |
 |---|---|
 | Objetivo | Gestionar el catálogo de requisitos del Art. 235, las peticiones por expediente y los documentos PDF versionados |
-| Roles | Estudiante (dueño), Secretaría de Carrera, dependencias emisoras, juristas (descarga), Administrador |
+| Roles | Estudiante (dueño), Secretaría de Carrera, Secretario Abogado, Analista y Decano (lectura), Administrador |
 
 ## Modelos
 
@@ -33,13 +33,7 @@ title: "Módulo: peticiones"
 3. Validación PDF real: tamaño ≤10 MB y magic bytes `%PDF-` (no confía en extensión ni MIME); hash SHA-256 en streaming.
 4. Descarga con autorización manual de ámbito que además soporta `SCOPE_ASIGNADO` (la dependencia emisora descarga lo suyo).
 
-## Pruebas (85)
+## Limitaciones
 
-Solicitar emisión (15), cargar (19), descargar (12), ingesta y seguridad de PDF (39).
-
-## Estado y limitaciones
-
-- **Implementado y verificado.**
-- `LEGALIZADO` y `CANCELADA` definidos sin flujo que los produzca.
-- `PeticionDocumentalViewSet` existe pero no está ruteado (código muerto, AUD-P3-01).
-- Sin escaneo antivirus (solo validación estructural del PDF).
+- Ningún flujo produce los estados `LEGALIZADO` y `CANCELADA`.
+- Los PDF se validan por estructura; no hay análisis antivirus.

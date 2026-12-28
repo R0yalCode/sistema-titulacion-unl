@@ -9,7 +9,7 @@ Se documentan solo las estructuras que aportan valor de comprensión (no todas l
 ## 1. Máquina de estados del expediente
 
 ```python
-# apps/expedientes/adapters/models.py:22-30
+# apps/expedientes/adapters/models.py
 ESTADOS_CHOICES = (
     ("BORRADOR", "Borrador"),
     ("ENVIADA", "Enviada"),
@@ -21,18 +21,17 @@ ESTADOS_CHOICES = (
 )
 ```
 
-Transiciones legales (probadas en `test_expediente_state_machine.py`, 7 caminos):
+Transiciones permitidas (`apps/expedientes/services/transiciones.py`). El estado `CANCELADA` existe, pero ningún flujo lo produce:
 
 ```mermaid
 stateDiagram-v2
     [*] --> BORRADOR
     BORRADOR --> ENVIADA: enviar (requisitos en firme)
-    ENVIADA --> EN_VERIFICACION: admisión
+    ENVIADA --> EN_VERIFICACION: iniciar verificación
     EN_VERIFICACION --> OBSERVADA: observar (pausa plazo)
     OBSERVADA --> EN_VERIFICACION: subsanar (reanuda plazo)
     EN_VERIFICACION --> INFORME_EMITIDO: emitir informe (checklist 100%)
     INFORME_EMITIDO --> DECLARADA_APTA: declarar aptitud
-    BORRADOR --> CANCELADA
     DECLARADA_APTA --> [*]
 ```
 
@@ -49,12 +48,12 @@ class ISGALegacyPort(ABC):
     def obtener_record_academico(self, cedula: str) -> RecordAcademicoSGA: ...
 ```
 
-Implementación única actual: `MockSGAAdapter` (fixture JSON de 5 récords, caché perezosa, sin conexiones reales).
+El único adaptador del récord es simulado: lee datos de ejemplo y no abre conexiones externas.
 
 ## 3. Matriz RBAC (mundo cerrado)
 
 ```python
-# apps/authentication/adapters/permissions.py:24-115 (extracto)
+# apps/authentication/adapters/permissions.py (extracto)
 RBAC_MATRIX = {
     "expedientes": {
         "POST": {"ESTUDIANTE": {ALLOW}, "ADMINISTRADOR": {ALLOW}, ...},
@@ -76,4 +75,4 @@ class PlazoLaboralCalculator:
     def reanudar_reloj(hoy) -> None                        # extiende la fecha límite por días de pausa
 ```
 
-No importa Django; está probada con 11 pruebas unitarias propias (feriados, fines de semana, acumulación).
+No importa Django; tiene pruebas unitarias propias (feriados, fines de semana, acumulación).

@@ -53,7 +53,7 @@ Authorization: Bearer <access>
 | access | 30 min | No |
 | refresh | 24 h | No (`ROTATE_REFRESH_TOKENS=False`) |
 
-No existe endpoint de refresh expuesto en las rutas actuales (el frontend aún no lo consume — dependencia BE-03). No hay blacklist (ver AUD-P2-04 en el informe de auditoría): `POST /api/v1/auth/logout/` revoca la confianza del dispositivo, pero no invalida un JWT ya emitido.
+No hay endpoint de renovación: al caducar el token de acceso se vuelve a ingresar. `POST /api/v1/auth/logout/` revoca la confianza del dispositivo, pero no invalida un JWT ya emitido.
 
 ## Errores de autenticación
 

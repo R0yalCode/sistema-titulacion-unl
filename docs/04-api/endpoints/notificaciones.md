@@ -28,7 +28,7 @@ Marca una notificación como leída.
 | 404 | inexistente o de otro usuario |
 | 401 | sin token |
 
-## Tipos de aviso (2026-12-12)
+## Tipos de aviso
 
 Cada aviso incluye `tipo`, `categoria`, `pendiente` y `atendida_en`. Los de mensajes llevan `mensaje_interno` y no tienen `expediente`. La categoría decide cómo se presenta:
 

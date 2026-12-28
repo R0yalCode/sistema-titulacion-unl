@@ -58,50 +58,32 @@ website:
           - 06-seguridad/autorizacion.md
           - 06-seguridad/roles-permisos.md
           - 06-seguridad/consideraciones-seguridad.md
-      - text: "Indicadores"
-        menu:
-          - 07-indicadores/informe-kpi.md
-          - 07-indicadores/catalogo-indicadores.md
-          - 07-indicadores/dashboards-por-rol.md
-          - 07-indicadores/apis-indicadores.md
-      - text: "Infraestructura"
+          - 06-seguridad/SECURITY_CONFIG.md
+          - text: "---"
+          - autenticacion/flujo-autenticacion.md
+          - autenticacion/politica-2fa.md
+          - autenticacion/arquitectura-cas.md
+      - text: "Operación"
         menu:
           - 08-infraestructura/entorno-desarrollo.md
           - 08-infraestructura/docker.md
           - 08-infraestructura/configuracion.md
-          - 08-infraestructura/despliegue.md
+          - 08-infraestructura/datos-iniciales.md
+          - 08-infraestructura/guia-acceso.md
+          - 08-infraestructura/solucion-problemas.md
           - 08-infraestructura/mantenimiento.md
+          - 08-infraestructura/despliegue.md
       - text: "Calidad"
         menu:
           - 09-calidad/estrategia-pruebas.md
-          - 09-calidad/cobertura.md
+          - 09-calidad/ci-seguridad.md
+          - testing/DATASET_PRUEBAS_INSTITUCIONAL.md
           - 09-calidad/resultados-validacion.md
-      - text: "Auditoría"
+      - text: "Proyecto"
         menu:
-          - RESUMEN_EJECUTIVO.md
-          - auditoria/INFORME_AUDITORIA_TECNICA.md
-          - auditoria/PLAN_MEJORA_TECNICA.md
-          - auditoria/matriz-trazabilidad.md
-      - text: "Plan backend"
-        menu:
-          - planificacion-backend/AUDITORIA_INTEGRAL_BACKEND.md
-          - planificacion-backend/MATRIZ_REQUERIMIENTOS_BACKEND.md
-          - planificacion-backend/PLAN_MAESTRO_IMPLEMENTACION_BACKEND.md
-          - planificacion-backend/PLAN_E1-04_O-2.md
-          - planificacion-backend/PLAN_APIS_DASHBOARDS_KPI.md
-          - planificacion-backend/REGISTRO_DECISIONES_TECNICAS.md
-      - text: "Auditoría 2026-11"
-        menu:
-          - 10-auditoria-2026-11/index.qmd
-          - 10-auditoria-2026-11/bpmn.qmd
-          - 10-auditoria-2026-11/arquitectura.qmd
-          - 10-auditoria-2026-11/pruebas-reales.qmd
-      - text: "Inteligencia Artificial"
-        file: 11-inteligencia-artificial/declaratoria-ia.qmd
-      - text: "Anexos"
-        menu:
-          - anexos/decisiones.md
-          - anexos/referencias.md
+          - especificacion/README.md
+          - versionado/COSMOS_VERSIONING.md
+          - 11-inteligencia-artificial/declaratoria-ia.qmd
   page-footer:
     left: "SGT-SIAAF — UNL / FEIRNNR"
     right: "Documentación generada con Quarto"

@@ -1,7 +1,6 @@
 .git
 .github
 .docker
-sgt-siaaf
 docker-compose*.yml
 Dockerfile
 .dockerignore

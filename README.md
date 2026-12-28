@@ -1,135 +1,74 @@
 # SGT-SIAAF — Sistema de Gestión del Trámite de Titulación
 
-**Universidad Nacional de Loja — Facultad de la Energía, las Industrias y los Recursos Naturales No Renovables (FEIRNNR)**
-**Carrera de Computación — Asignatura: Desarrollo Basado en Plataformas (5.º ciclo)**
+Aplicación web que reúne en un expediente digital el trámite de **Declaratoria de Aptitud Legal** (Art. 235 del Reglamento de Régimen Académico) de la Universidad Nacional de Loja.
 
-> **Estado:** prototipo académico en desarrollo. **No está listo para producción** ([§11](#11-estado-actual-y-limitaciones)).
+> **Estado:** formalmente entregado como producto académico. Es una simulación con datos sintéticos, no un servicio oficial, y no está autorizado ni preparado para producción ([limitaciones](#seguridad-y-limitaciones)).
 
----
+**Contenido:** [Qué resuelve](#qué-resuelve) · [Funciones](#funciones) · [Arquitectura](#arquitectura) · [Instalación](#instalación) · [Datos de demostración](#datos-de-demostración) · [Primer ingreso](#primer-ingreso) · [Uso diario](#uso-diario) · [Pruebas](#pruebas) · [Estructura](#estructura) · [Seguridad y limitaciones](#seguridad-y-limitaciones) · [Documentación](#documentación) · [Equipo y licencia](#equipo-y-licencia)
 
-## Contenido
+## Qué resuelve
 
-1. [Presentación](#1-presentación)
-2. [Funcionalidades](#2-funcionalidades)
-3. [Arquitectura y tecnologías](#3-arquitectura-y-tecnologías)
-4. [Instalación y ejecución](#4-instalación-y-ejecución)
-5. [Datos iniciales y cuentas de prueba](#5-datos-iniciales-y-cuentas-de-prueba)
-6. [Ingreso al sistema](#6-ingreso-al-sistema)
-7. [Google Authenticator: instrucciones para el usuario](#7-google-authenticator-instrucciones-para-el-usuario)
-8. [Pruebas](#8-pruebas)
-9. [Estructura del repositorio](#9-estructura-del-repositorio)
-10. [Documentación complementaria](#10-documentación-complementaria)
-11. [Estado actual y limitaciones](#11-estado-actual-y-limitaciones)
-12. [Licencia y autores](#12-licencia-y-autores)
+Para obtener la declaratoria, el estudiante debe reunir cinco documentos de distintas dependencias, que luego se revisan, corrigen y resuelven. SGT-SIAAF concentra ese recorrido:
 
----
+1. El **estudiante** crea la solicitud y pide o carga los cinco documentos.
+2. La **Secretaría de Carrera** tramita los certificados que le corresponden.
+3. **Secretaría-Abogacía**, con apoyo del analista, verifica cada requisito y registra observaciones.
+4. El estudiante corrige lo observado; mientras tanto, el plazo de atención queda en pausa.
+5. El Secretario Abogado emite el **informe de aptitud** y el **Decano** registra la **declaratoria**.
 
-## 1. Presentación
+## Funciones
 
-**SGT-SIAAF** es el Sistema de Gestión del Trámite de Titulación integrado al SIAAF de la Universidad Nacional de Loja (UNL).
+- **Expediente único** con estados, historial y plazo de ocho días hábiles.
+- **Documentos PDF** privados y versionados, con vista previa y comprobación de integridad.
+- **Siete roles** con permisos evaluados en el servidor y limitados a su carrera, facultad o expedientes propios.
+- **Ingreso con segundo factor** (TOTP), códigos de recuperación y restablecimiento por enlace.
+- **Panel del estudiante y bandeja del personal**, con avisos de las tareas pendientes.
+- **Mensajes internos** entre usuarios y perfil personalizable.
+- **Auditoría** de las acciones del trámite y del acceso.
+- **API REST** documentada con OpenAPI.
 
-El trámite de titulación exige reunir certificados de varias dependencias, verificarlos, observarlos, subsanarlos, emitir un informe y registrar una declaratoria. SGT-SIAAF lo organiza en un expediente digital único, con estados, plazos, documentos versionados y una bitácora de auditoría.
+## Arquitectura
 
-**Objetivos:**
-
-- Centralizar el expediente de titulación y su documentación.
-- Coordinar a los actores del trámite con permisos acotados a su rol y su ámbito.
-- Dar seguimiento al estado y a los plazos del expediente.
-- Proteger el acceso con correo institucional y un segundo factor.
-
-**Alcance actual (Fase 1):** declaratoria de aptitud legal (Art. 235 del RRA-UNL).
-
-`BORRADOR` → `ENVIADA` → `EN_VERIFICACION` ⇄ `OBSERVADA` → `INFORME_EMITIDO` → `DECLARADA_APTA` (además de `CANCELADA`)
-
-Las fases de sustentación y cierre (tribunal, calificaciones, acta y registro del título) **no están implementadas**.
-
----
-
-## 2. Funcionalidades
-
-| Área | Implementado |
-|---|---|
-| **Acceso** | Correo `@unl.edu.ec` y contraseña, validados también en el backend |
-| **Doble factor (2FA)** | TOTP con Google Authenticator, códigos de recuperación y dispositivo de confianza de 5 días |
-| **Recuperación** | Enlaces de un solo uso para restablecer la contraseña o el 2FA |
-| **Roles y permisos** | Matriz RBAC evaluada en el servidor, con filtrado por ámbito |
-| **Trámite** | Expediente, peticiones de certificados, carga de PDF versionada, verificación, observación, subsanación, informe y declaratoria |
-| **Perfil académico** | Consulta mediante **MockSGA, una simulación de desarrollo** |
-| **Seguimiento** | Panel del estudiante, bandeja por rol y notificaciones internas |
-| **Auditoría** | Bitácora de eventos del trámite y de autenticación, sin secretos |
-| **Página pública** | Presentación del sistema y acceso al ingreso |
-
-**No implementado:** adaptador real del SGA, integración con el SAC/CAS de la UNL y fases 2 y 3 del proceso.
-
----
-
-## 3. Arquitectura y tecnologías
-
-**Monolito modular** con arquitectura hexagonal en el backend y una SPA en React.
-
-```
-navegador ──► Nginx :8000 ──┬─► /, /login, /bandeja/…      → frontend React compilado
-                            ├─► /api/, /admin/, /health/   → backend Django
-                            └─► /static/                   → backend Django
-                                        │
-                                        └─► PostgreSQL 16 (red interna de Docker)
+```text
+Navegador ──► Nginx :8000 ─┬─► aplicación React compilada
+                           └─► /api/, /admin/, /health/, /static/ ──► Django ──► PostgreSQL
+                                                                         └────► PDF privados
 ```
 
-Los PDF del trámite son privados y solo se entregan por la API autenticada.
+El backend es un monolito modular con arquitectura hexagonal: las reglas del trámite no dependen de la capa HTTP.
 
 | Capa | Tecnologías |
 |---|---|
 | Frontend | React 19, TypeScript 5, Vite 8, React Router 7, TanStack Query 5 |
-| Backend | Python 3.12, Django 5.2, Django REST Framework 3, drf-spectacular |
-| Autenticación | JWT (`simplejwt`), TOTP (`pyotp`), QR (`segno`), cifrado con `cryptography` |
-| Datos y documentos | PostgreSQL 16, `reportlab` |
-| Infraestructura | Docker, Docker Compose, Nginx, Gunicorn (imagen de producción) |
-| Calidad | pytest, Vitest, Testing Library, MSW, vitest-axe, ESLint, GitHub Actions, Safety, Bandit, Gitleaks |
+| Backend | Python 3.12, Django 5.2, Django REST Framework, drf-spectacular |
+| Acceso | JWT (Simple JWT), TOTP (PyOTP) |
+| Datos y documentos | PostgreSQL 16, ReportLab |
+| Infraestructura | Docker Compose, Nginx, Gunicorn en producción |
+| Calidad | pytest, Vitest, Testing Library, ESLint, GitHub Actions, Safety, Bandit, Gitleaks |
 
-| | Desarrollo | Pruebas | Producción |
-|---|---|---|---|
-| Configuración | `config.settings.local` | `config.settings.test` | `config.settings.production` |
-| Ejecución | `docker-compose.yml` | pytest y Vitest | `docker-compose.prod.yml` |
-| Servidor | `runserver` | — | Gunicorn |
-| Migraciones | Manuales | Automáticas | Al arrancar |
-| Fuente académica | MockSGA (simulación) | MockSGA (simulación) | Sin proveedor: responde 503 |
-| Correo | Log del backend | Memoria | SMTP con TLS, obligatorio |
+## Instalación
 
----
-
-## 4. Instalación y ejecución
-
-Esta guía prepara un entorno de **desarrollo local**. El despliegue de producción se describe en [`docs/08-infraestructura/despliegue.md`](docs/08-infraestructura/despliegue.md) y aún tiene condiciones pendientes.
-
-### 4.1 Requisitos previos
+Prepara un entorno de **desarrollo local**. Necesita:
 
 - Git.
-- Docker con el plugin Docker Compose (`docker compose`).
-- Puerto **8000** libre.
+- Docker con Docker Compose v2 (`docker compose version`).
+- Python 3, solo para generar las claves del paso 2.
+- El puerto **8000** libre y unos 4 GB de memoria disponibles.
 
-### 4.2 Clonar `develop`
+Los comandos son para Linux, macOS o WSL.
 
-`main` es la rama predeterminada, pero la versión de trabajo está en **`develop`**. Indique siempre la rama:
+### 1. Clonar
+
+La versión vigente está en la rama **`develop`**; `main` contiene una entrega anterior.
 
 ```bash
 git clone -b develop https://github.com/R0yalCode/sistema-titulacion-unl.git
 cd sistema-titulacion-unl
-git rev-parse --short HEAD
 ```
 
-Para actualizar un repositorio ya clonado:
+### 2. Configurar las variables
 
-```bash
-git fetch origin
-git switch develop
-git pull --ff-only origin develop
-```
-
-Después de actualizar, ejecute `docker compose up --build -d`: el código se copia dentro de las imágenes. Guía completa: [`GUIA_COLABORADORES.md`](SIAAF-KNOWLEDGE/15-GIT-AND-WORKFLOWS/GUIA_COLABORADORES.md).
-
-### 4.3 Variables de entorno
-
-Cree el archivo **`.env`** desde la plantilla y genere sus valores. No lo versione.
+Copie la plantilla y genere claves propias:
 
 ```bash
 cp .env.example .env
@@ -144,63 +83,42 @@ PY
 chmod 600 .env
 ```
 
-> En desarrollo, la clave que cifra los secretos del 2FA se deriva de `SECRET_KEY`. Si cambia `SECRET_KEY`, cada usuario debe registrar de nuevo su autenticador.
+No versione `.env` ni cambie después `POSTGRES_PASSWORD` o `SECRET_KEY`: la base conserva la contraseña con la que se creó, y el segundo factor de desarrollo depende de `SECRET_KEY`.
 
-### 4.4 Levantar los servicios y migrar
+### 3. Construir y levantar
 
 ```bash
-docker compose up --build -d
-docker compose ps
+docker compose up -d --build --wait
+```
+
+La primera vez descarga y compila las imágenes. El comando termina cuando los servicios están listos.
+
+### 4. Crear las tablas
+
+```bash
 docker compose exec backend python manage.py migrate
 ```
 
-`db` debe aparecer como `healthy`, y `backend` y `nginx` en ejecución. En desarrollo, las migraciones **no** se aplican solas.
-
-### 4.5 Verificar
+### 5. Comprobar
 
 ```bash
-curl -s http://localhost:8000/health/                                # {"status": "ok"}
-curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/login # 200
+docker compose ps                          # db y backend: healthy; nginx: running
+curl http://localhost:8000/health/         # {"status": "ok"}
 ```
 
-| Recurso | URL |
+| Recurso | Dirección |
 |---|---|
 | Aplicación | http://localhost:8000/ |
 | Ingreso | http://localhost:8000/login |
-| API (Swagger) | http://localhost:8000/api/v1/docs/ |
-| Administración de Django | http://localhost:8000/admin/ |
+| API, con Swagger | http://localhost:8000/api/v1/docs/ |
+| Contrato OpenAPI | http://localhost:8000/api/v1/schema/ |
+| Consola de administración | http://localhost:8000/admin/ |
 
-> Use **`localhost`**, no `127.0.0.1`. El navegador los trata como orígenes distintos y las llamadas a la API pueden fallar.
+Use `localhost`, no `127.0.0.1`: el navegador los trata como sitios distintos y bloquearía las llamadas a la API.
 
-> ⚠️ **Documentos en desarrollo:** los PDF y las fotografías de perfil se guardan en el volumen `media_data` y sobreviven a la reconstrucción del contenedor `backend`. `docker compose down -v` **elimina ese volumen y la base de datos**. Si su contenedor es anterior al 2026-12-11, siga antes [esta actualización](docs/08-infraestructura/docker.md#actualizar-un-contenedor-anterior-al-2026-12-11).
+## Datos de demostración
 
-Operaciones habituales y solución de problemas: [`TROUBLESHOOTING.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/TROUBLESHOOTING.md).
-
----
-
-## 5. Datos iniciales y cuentas de prueba
-
-> ⚠️ **Solo para el entorno de desarrollo local.**
-> - **No los ejecute contra producción.**
-> - Los datos académicos son **simulados** y no deben usarse como información real.
-> - Las cuentas demo **no son cuentas institucionales** y sus correos no son buzones reales.
-> - Use una contraseña exclusiva para la demo y no la escriba en la documentación.
-
-Las pruebas automatizadas no necesitan esta carga, porque crean su propia base temporal.
-
-El mecanismo recomendado son tres comandos de Django, que se ejecutan **en este orden** después de migrar:
-
-| Orden | Comando | Qué crea |
-|---|---|---|
-| 1 | `registrar_entorno_bd desarrollo` | Identidad de la base. Se hace una vez por base |
-| 2 | `seed_initial_data` | 7 cuentas demo, una por rol, y sus roles |
-| 3 | `seed_mock_sga --asignar-ambito-personal` | Catálogo académico simulado (`MOCK-…`), perfil de `estudiante_1` y ámbito del personal demo |
-
-El catálogo de los 5 requisitos del Art. 235 no necesita carga: lo crea la migración.
-
-### 5.1 Ejecutar la carga
-
-El primer comando exige escribir el nombre de la base (`sgt_siaaf` por defecto, o su `POSTGRES_DB`). `docker-compose.yml` no entrega `SEED_DEMO_PASSWORD` al backend, por lo que debe pasarse en el comando. Defina una contraseña propia:
+Una instalación nueva no tiene usuarios. Estos comandos crean una cuenta ficticia por rol, solo en bases locales. Defina una contraseña exclusiva para la demostración:
 
 ```bash
 docker compose exec backend python manage.py registrar_entorno_bd desarrollo --confirmar-base sgt_siaaf
@@ -212,148 +130,49 @@ unset SEED_DEMO_PASSWORD
 docker compose exec backend python manage.py seed_mock_sga --asignar-ambito-personal
 ```
 
-### 5.2 Cuentas generadas
-
-El correo de cada cuenta es `sgtdemo.<usuario>@unl.edu.ec`.
-
-| Usuario | Rol |
+| Correo | Rol |
 |---|---|
-| `estudiante_1` | `ESTUDIANTE` |
-| `secretaria_carrera` | `SECRETARIA_CARRERA` |
-| `secretario_abogado` | `SECRETARIO_ABOGADO` |
-| `analista_apoyo` | `ANALISTA_APOYO` |
-| `decano_feirnnr` | `DECANO` |
-| `director_computacion` | `DIRECTOR_CARRERA` |
-| `admin_sys` | `ADMINISTRADOR` (sin acceso a `/admin/`) |
+| `sgtdemo.estudiante_1@unl.edu.ec` | Estudiante |
+| `sgtdemo.secretaria_carrera@unl.edu.ec` | Secretaría de Carrera |
+| `sgtdemo.secretario_abogado@unl.edu.ec` | Secretario Abogado |
+| `sgtdemo.analista_apoyo@unl.edu.ec` | Analista de Apoyo |
+| `sgtdemo.decano_feirnnr@unl.edu.ec` | Decano |
+| `sgtdemo.director_computacion@unl.edu.ec` | Director de Carrera |
+| `sgtdemo.admin_sys@unl.edu.ec` | Administrador |
 
-Cada cuenta registra Google Authenticator en su primer ingreso.
+No son cuentas institucionales ni buzones reales. Repetir los comandos no duplica datos ni cambia contraseñas.
 
-### 5.3 Verificar la carga
+Para ver trámites en cada etapa sin prepararlos a mano, cargue también el [dataset de pruebas](docs/testing/DATASET_PRUEBAS_INSTITUCIONAL.md): 26 cuentas y 7 expedientes con sus PDF.
 
-```bash
-docker compose exec backend python manage.py shell -c "
-from apps.authentication.adapters.models import User
-from apps.academico.adapters.models import Carrera, Facultad, PerfilSGASimulado
-print('cuentas demo:', User.objects.filter(email__startswith='sgtdemo.').count())
-print('facultades:', Facultad.objects.filter(codigo__startswith='MOCK-').count())
-print('carreras:', Carrera.objects.filter(codigo__startswith='MOCK-').count())
-print('perfiles:', PerfilSGASimulado.objects.filter(codigo_carrera='MOCK-COMPUTACION').count())
-"
-```
+## Primer ingreso
 
-En una base nueva, el resultado esperado es 7 cuentas, 1 facultad, 2 carreras y 1 perfil.
+1. Abra http://localhost:8000/login y escriba el **correo completo** y la contraseña.
+2. Escanee el código QR con Google Authenticator u otra aplicación TOTP.
+3. Escriba el código de 6 dígitos.
+4. Guarde los 10 códigos de recuperación: no vuelven a mostrarse.
 
-### 5.4 Repetición y precauciones
+El estudiante llega a su panel y el personal a su bandeja. La sesión dura 30 minutos.
 
-- Ambos comandos son **idempotentes**: al repetirlos no duplican datos.
-- Repetirlos **no restablece contraseñas** ni modifica el 2FA de las cuentas existentes.
-- `seed_initial_data` **vuelve a asignar** el rol demo si se retiró, y lo asigna a cualquier cuenta existente con uno de esos nombres de usuario.
-- Los seeders solo escriben en una base registrada como **desarrollo**. Rechazan antes de escribir una base de producción, sin registrar o que no se pueda verificar, también desde la imagen de desarrollo.
-- ⚠️ **Registre como desarrollo solo una base local.** Hacerlo sobre una base real sin marca habilitaría la carga, y un superusuario de PostgreSQL puede alterar la marca.
+En desarrollo no se envían correos: los enlaces de recuperación aparecen en `docker compose logs backend`. Más detalle en la [guía de acceso](docs/08-infraestructura/guia-acceso.md).
 
-Para entrar a `/admin/`, cree una cuenta aparte con `createsuperuser`. Ese procedimiento, los datos exactos que crea cada comando y las operaciones que eliminan datos están en [`INITIAL_DATA.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/INITIAL_DATA.md).
+## Uso diario
 
----
+| Acción | Comando |
+|---|---|
+| Encender | `docker compose up -d --wait` |
+| Detener, conservando los datos | `docker compose down` |
+| Aplicar cambios de código | `docker compose up -d --build --wait` y luego `migrate` |
+| Ver los registros | `docker compose logs -f backend` |
 
-## 6. Ingreso al sistema
+> `docker compose down -v` **borra la base de datos y los documentos cargados**.
 
-1. Abra http://localhost:8000/login.
-2. En **«Nombre de usuario»**, escriba su **correo institucional completo** (`usuario@unl.edu.ec`).
-3. Escriba su contraseña.
-4. Complete el segundo factor con Google Authenticator ([§7](#7-google-authenticator-instrucciones-para-el-usuario)).
-5. El sistema le dirige a su pantalla:
-   - **Estudiante:** `/estudiante`.
-   - **Roles operativos:** `/bandeja`.
-   - **Cuenta sin rol habilitado:** `/no-habilitado`.
+Si algo falla, consulte la [solución de problemas](docs/08-infraestructura/solucion-problemas.md).
 
-La sesión dura **30 minutos**. Al caducar, debe ingresar de nuevo.
+## Pruebas
 
-Guía completa, incluida la recuperación de contraseña: [`USER_ACCESS_GUIDE.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/USER_ACCESS_GUIDE.md).
+No usan la base de Docker: las del backend crean una base temporal en memoria.
 
----
-
-## 7. Google Authenticator: instrucciones para el usuario
-
-**Qué es.** Una aplicación gratuita que genera códigos temporales de 6 dígitos. Es el segundo factor de su cuenta: aunque alguien conozca su contraseña, no puede ingresar sin su teléfono.
-
-SGT-SIAAF no se comunica con Google. La aplicación y el sistema comparten una clave secreta al escanear el QR y calculan el mismo código con el estándar TOTP.
-
-### Instalar la aplicación
-
-Descárguela solo desde las tiendas oficiales:
-
-- Android: [Google Play — Google Authenticator](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2)
-- iPhone: [App Store — Google Authenticator](https://apps.apple.com/us/app/google-authenticator/id388497605)
-
-### Activar la verificación en su primer ingreso
-
-Tras escribir su correo y contraseña, aparece **«Configurar verificación en dos pasos»** con un código QR.
-
-1. Abra **Google Authenticator** en su teléfono.
-2. Toque **«+»** y elija **«Escanear un código QR»**.
-3. Escanee el QR que muestra SGT-SIAAF. Se agregará la cuenta **SGT-SIAAF UNL**.
-4. Escriba en SGT-SIAAF el código de **6 dígitos** que muestra la aplicación.
-5. Si es su equipo personal, puede marcar **«Confiar en este dispositivo durante 5 días»**. No lo haga en equipos compartidos.
-6. Pulse **«Verificar y activar»**.
-7. Aparecen **10 códigos de recuperación**. **Guárdelos en un lugar seguro**, porque no se volverán a mostrar.
-8. Marque **«Guardé mis códigos de recuperación en un lugar seguro»** y pulse **«Continuar al sistema»**.
-
-> ⚠️ **El QR es confidencial.** Contiene la clave que vincula su cuenta con su teléfono. No lo fotografíe ni lo comparta.
-
-**Si no puede escanearlo:** abra **«¿No puede escanear el código?»**. En la aplicación elija **«Ingresar una clave de configuración»**, use el nombre y la clave que muestra SGT-SIAAF, y seleccione el tipo **basada en el tiempo**. Esa clave es igual de confidencial.
-
-El QR vale para ese intento de ingreso y caduca a los **5 minutos**. Si caduca, inicie sesión de nuevo para obtener otro.
-
-### Ingresar con el código
-
-1. Escriba su correo y contraseña.
-2. Abra Google Authenticator y busque **SGT-SIAAF UNL**.
-3. Escriba el código actual de 6 dígitos y pulse **«Verificar»**.
-
-Los códigos cambian cada **30 segundos** y cada uno se acepta **una sola vez**.
-
-Si marcó «Confiar en este dispositivo», ese navegador no pedirá el código durante 5 días. **Cerrar sesión revoca esa confianza**, y también la revocan cambiar la contraseña o restablecer el 2FA.
-
-### Si el código no es aceptado
-
-- Use el código **actual**. Si está a punto de cambiar, espere al siguiente.
-- Active la **fecha y hora automáticas** del teléfono.
-- Compruebe que usa la cuenta **SGT-SIAAF UNL** correcta y borre las entradas antiguas.
-- Si aparece «La verificación caducó…», vuelva a escribir su contraseña.
-- Tras **5 códigos erróneos** debe escribir de nuevo la contraseña.
-- Tras **10 fallos en 15 minutos**, el segundo factor se bloquea temporalmente. Espere antes de reintentar.
-
-### Si cambia o pierde el teléfono
-
-**Con un código de recuperación:**
-
-1. En la pantalla del código, elija **«¿Perdió su teléfono? Use un código de recuperación»**.
-2. Escriba uno de sus códigos y pulse **«Usar código de recuperación»**.
-3. El autenticador anterior y **todos sus códigos de recuperación** quedan anulados.
-4. Escanee el QR nuevo y borre la entrada antigua de la aplicación.
-5. Al terminar recibirá **10 códigos nuevos**. Guárdelos.
-
-**Sin códigos de recuperación:**
-
-1. En `/login`, pulse **«Restablecer doble factor de autenticación (2FA)»**.
-2. Escriba su **correo institucional**, **número de cédula** y **contraseña actual**.
-3. Pulse **«Restablecer el doble factor de autenticación (2FA)»**.
-4. Si los datos son correctos, recibirá en su correo registrado un **enlace de un solo uso, válido 1 hora**. El mensaje en pantalla es siempre el mismo, para no revelar si los datos coinciden.
-5. Abra el enlace y pulse **«Confirmar restablecimiento»**.
-6. Inicie sesión, escanee el QR nuevo y borre la entrada antigua de la aplicación.
-7. Guarde los **10 códigos nuevos**.
-
-> Si restableció su **contraseña** por correo en las últimas **72 horas**, **no recibirá el enlace**, aunque la pantalla muestre el mensaje habitual. Espere a que pase ese plazo. Es una medida para que quien controle solo su buzón no pueda anular ambos factores.
-
-**Sin acceso a su correo:** solicite ayuda a un administrador. Puede restablecer su 2FA desde `/admin/` tras verificar su identidad por un canal institucional. El procedimiento formal aún debe definirlo la UNL.
-
----
-
-## 8. Pruebas
-
-Estos comandos usan bases de prueba y no requieren el entorno Docker.
-
-**Backend** (Python 3.12, SQLite en memoria):
+**Backend**, con Python 3.12:
 
 ```bash
 cd backend
@@ -362,11 +181,11 @@ pip install -r requirements.txt -r requirements-dev.txt
 export SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')
 export JWT_SIGNING_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(50))')
 export MFA_ENCRYPTION_KEYS=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')
-export DB_PASSWORD=ci
+export DB_PASSWORD=pruebas
 python -m pytest -ra src/apps src/core tests
 ```
 
-**Frontend** (Node 24):
+**Frontend**, con Node.js 24:
 
 ```bash
 cd frontend
@@ -377,88 +196,59 @@ npm run test
 npm run build
 ```
 
-La integración continua (`.github/workflows/`) añade pruebas con PostgreSQL 16, validación del contrato OpenAPI, Safety, Bandit y Gitleaks. Detalle: [`REGRESSION_TESTS.md`](SIAAF-KNOWLEDGE/05-EXECUTION/REGRESSION_TESTS.md).
+GitHub Actions repite estas comprobaciones y añade pruebas con PostgreSQL, la validación del contrato OpenAPI y análisis de seguridad. Últimas cifras: [resultados de validación](docs/09-calidad/resultados-validacion.md).
 
----
+## Estructura
 
-## 9. Estructura del repositorio
-
-```
-.
-├── backend/
-│   ├── src/
-│   │   ├── config/          # settings y URLs
-│   │   ├── core/            # adaptadores comunes
-│   │   └── apps/            # academico, authentication, expedientes,
-│   │                        # notificaciones, peticiones, resoluciones, verificacion
-│   ├── tests/               # pruebas transversales
-│   └── openapi.yaml         # contrato de la API
-├── frontend/src/            # SPA en React
-├── nginx/                   # configuración de desarrollo y producción
-├── docs/                    # documentación técnica
-├── SIAAF-KNOWLEDGE/         # bóveda de conocimiento del proyecto
-├── sgt-siaaf/specs/         # especificaciones
-├── scripts/                 # versionado COSMOS y E2E de autenticación
-├── Dockerfile               # imagen del backend
-├── docker-compose.yml       # desarrollo
-└── docker-compose.prod.yml  # producción
+```text
+backend/                  API: src/apps (módulos), src/core (compartido), tests
+frontend/                 Aplicación web
+nginx/                    Configuración de Nginx para desarrollo y producción
+docs/                     Documentación técnica
+scripts/                  Versionado y prueba de acceso de extremo a extremo
+Dockerfile                Imagen del backend
+docker-compose.yml        Entorno de desarrollo
+docker-compose.prod.yml   Entorno de producción
 ```
 
----
+## Seguridad y limitaciones
 
-## 10. Documentación complementaria
+**Controles:** segundo factor obligatorio para usar la API, permisos por rol y ámbito, documentos sin dirección pública, límites de frecuencia, secretos cifrados y auditoría. Detalle y riesgos conocidos: [consideraciones de seguridad](docs/06-seguridad/consideraciones-seguridad.md).
+
+**Integraciones simuladas o inexistentes:**
+
+| Sistema | Situación |
+|---|---|
+| SGA/SIAAF | Simulado con MockSGA. En producción está prohibido y, sin un proveedor real, no se pueden crear expedientes |
+| SAC/CAS | No integrado. Las cuentas son propias del sistema |
+| FirmaEC | No integrada. El Decano carga el memorando ya firmado |
+
+**Falta para usarlo en producción:**
+
+- Autorización institucional y un proveedor académico real.
+- Dominio, certificados y servidor de correo de la institución.
+- Respaldos automáticos de la base y los documentos.
+- Restringir `/admin/`, que no aplica el segundo factor.
+- Probar el recorrido completo con la configuración de producción.
+
+Solo cubre la declaratoria de aptitud legal: propuestas, tutorías, sustentaciones y registro de títulos no están implementados.
+
+## Documentación
 
 | Tema | Documento |
 |---|---|
-| Mapa general del conocimiento | [`MASTER_INDEX.md`](SIAAF-KNOWLEDGE/00-CORE/MASTER_INDEX.md) |
-| Estado del proyecto | [`CURRENT_STATE.md`](SIAAF-KNOWLEDGE/00-CORE/CURRENT_STATE.md) |
-| Arquitectura | [`GENERAL_ARCHITECTURE.md`](SIAAF-KNOWLEDGE/01-ARCHITECTURE/GENERAL_ARCHITECTURE.md) |
-| API | [`API_CONTRACTS.md`](SIAAF-KNOWLEDGE/01-ARCHITECTURE/API_CONTRACTS.md) · [`openapi.yaml`](backend/openapi.yaml) |
-| Roles y permisos | [`PERMISSIONS_ROLES.md`](SIAAF-KNOWLEDGE/02-BACKEND/PERMISSIONS_ROLES.md) |
-| Configuración y entornos | [`ENVIRONMENTS.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/ENVIRONMENTS.md) · [`backend/.env.example`](backend/.env.example) |
-| Docker y CI | [`DOCKER.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/DOCKER.md) |
-| Clonar y ejecutar `develop` | [`GUIA_COLABORADORES.md`](SIAAF-KNOWLEDGE/15-GIT-AND-WORKFLOWS/GUIA_COLABORADORES.md) |
-| Datos iniciales | [`INITIAL_DATA.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/INITIAL_DATA.md) |
-| Dataset sintético | [`DATASET_PRUEBAS_INSTITUCIONAL.md`](docs/testing/DATASET_PRUEBAS_INSTITUCIONAL.md) |
-| Guía de acceso | [`USER_ACCESS_GUIDE.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/USER_ACCESS_GUIDE.md) |
-| Solución de problemas | [`TROUBLESHOOTING.md`](SIAAF-KNOWLEDGE/08-OPERATIONS/TROUBLESHOOTING.md) |
-| Política del 2FA | [`politica-2fa.md`](docs/autenticacion/politica-2fa.md) · [`flujo-autenticacion.md`](docs/autenticacion/flujo-autenticacion.md) |
-| Arquitectura CAS (no implementada) | [`arquitectura-cas.md`](docs/autenticacion/arquitectura-cas.md) |
-| MockSGA | [`perfil-academico-mock-sga.md`](docs/academico/perfil-academico-mock-sga.md) |
-| Despliegue | [`despliegue.md`](docs/08-infraestructura/despliegue.md) |
+| Arquitectura y decisiones | [Arquitectura general](docs/02-arquitectura/arquitectura-general.md) · [Decisiones](docs/02-arquitectura/decisiones-arquitectonicas.md) |
+| Módulos y API | [Inventario](docs/03-modulos/inventario-modulos.md) · [API](docs/04-api/introduccion.md) · [Contrato OpenAPI](backend/openapi.yaml) |
+| Roles y permisos | [Matriz de permisos](docs/06-seguridad/roles-permisos.md) |
+| Configuración y operación | [Variables](docs/08-infraestructura/configuracion.md) · [Docker](docs/08-infraestructura/docker.md) · [Mantenimiento](docs/08-infraestructura/mantenimiento.md) |
+| Despliegue | [Producción y condiciones pendientes](docs/08-infraestructura/despliegue.md) |
+| Especificación | [Requisitos y principios](docs/especificacion/README.md) |
+| Contribuir | [Flujo de trabajo](CONTRIBUTING.md) |
 
----
+## Equipo y licencia
 
-## 11. Estado actual y limitaciones
+Proyecto de la asignatura Desarrollo Basado en Plataformas, carrera de Computación, Universidad Nacional de Loja.
 
-El sistema es un prototipo funcional de la Fase 1. **No debe desplegarse como servicio real** hasta resolver estos puntos:
+[Royel Jima](https://github.com/R0yalCode) · [Steeven Pardo](https://github.com/Dan1el17) · [Mark Gonzalez](https://github.com/7777-C) · [Juan Calopino](https://github.com/JuanCalopinoo) · [Jimmy Ontaneda](https://github.com/JJOC3S)
 
-**Bloquean producción:**
-
-- **SGA:** no existe conexión ni adaptador real. MockSGA es una simulación y está prohibida en producción. Sin proveedor, el perfil académico y la creación de expedientes responden 503.
-- **Infraestructura:** faltan certificados y dominio reales, y backups de base de datos y documentos.
-- **Correo:** la configuración SMTP se valida al arrancar y se probó con un servidor de ensayo, pero falta configurar y probar el **SMTP institucional**.
-- **Validación:** falta probar el flujo completo a través del Nginx de producción en un navegador real.
-
-**Limitaciones conocidas:**
-
-- **SAC/CAS:** la autenticación es local. La pantalla de ingreso se inspira en el SAC, pero **no está integrada con él**.
-- **`/admin/`:** usa el inicio de sesión de Django y **no aplica el segundo factor**. Su formulario no cifra contraseñas: defínalas con `manage.py changepassword`.
-- **Subsanación:** el estudiante no dispone de un endpoint para descubrir el identificador del requisito observado.
-- **Sesión:** cerrar sesión no invalida en el servidor un JWT ya emitido; este caduca a los 30 minutos.
-- **Documentos en desarrollo:** no persisten al recrear el contenedor `backend` ([§4.5](#45-verificar)).
-- **Fases 2 y 3** del proceso de titulación: no implementadas.
-
----
-
-## 12. Licencia y autores
-
-Distribuido bajo la licencia **MIT** (ver [`LICENSE`](LICENSE)).
-
-### Autores
-
-- [Royel Jima](https://github.com/R0yalCode)
-- [Steeven Pardo](https://github.com/Dan1el17)
-- [Mark Gonzalez](https://github.com/7777-C)
-- [Juan Calopino](https://github.com/JuanCalopinoo)
-- [Jimmy Ontaneda](https://github.com/JJOC3S)
+Licencia [MIT](LICENSE).

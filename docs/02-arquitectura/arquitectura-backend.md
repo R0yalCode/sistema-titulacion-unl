@@ -8,17 +8,20 @@ title: "Arquitectura del backend"
 
 ```
 backend/src/
-├── config/                     # settings (base/local/test), urls, wsgi/asgi
+├── config/                     # settings (base, local, production, test), urls, wsgi/asgi
 ├── core/                       # infraestructura compartida (no es app Django)
-│   ├── ports/                  # ISGALegacyPort (contrato del SGA)
-│   └── adapters/               # mock_sga, local_storage, pdf_validation, scope_filter
+│   ├── ports/                  # contratos de sistemas externos
+│   └── adapters/               # validación de PDF, almacenamiento, ámbito, límites
 └── apps/
-    ├── authentication/         # User, Role, UserRole, JWT, matriz RBAC
+    ├── authentication/         # usuarios, roles, segundo factor, JWT, matriz RBAC
+    ├── academico/              # catálogo de facultades y carreras, MockSGA
     ├── expedientes/            # ciclo de vida del expediente y plazos
     ├── peticiones/             # catálogo Art. 235, peticiones, documentos PDF
     ├── verificacion/           # checklist, observaciones, subsanación
     ├── resoluciones/           # informe 590, declaratoria 162, PDF ReportLab
-    └── notificaciones/         # notificaciones in-app y auditoría JSONB
+    ├── notificaciones/         # avisos internos y auditoría
+    ├── mensajeria/             # mensajes entre usuarios
+    └── entorno_pruebas/        # dataset de demostración
 ```
 
 Cada app de negocio sigue el mismo patrón interno:
@@ -63,4 +66,4 @@ Ejemplo verificado: `apps/expedientes/domain/plazo_calculator.py` no importa Dja
 
 ## Configuración
 
-`config/settings/` separa `base.py` (común, segura por defecto: `DEBUG=False`, `SECRET_KEY` obligatoria), `local.py` (`DEBUG=True`) y `test.py` (SQLite en memoria, hasher MD5). No existe `production.py` (ver consideraciones de seguridad).
+`config/settings/` separa `base.py` (común y seguro por defecto), `local.py` (desarrollo), `production.py` (HTTPS y comprobaciones de arranque), `test.py` (SQLite en memoria) y `test_postgres.py`.

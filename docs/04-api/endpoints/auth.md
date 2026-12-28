@@ -4,7 +4,7 @@ title: "Endpoints: Autenticación"
 
 # Autenticación
 
-Todas las rutas son públicas, usan `POST` y pertenecen al módulo `authentication`. `POST /api/v1/auth/token/` se retiró (AUTH-B).
+Las rutas de la tabla son públicas y usan `POST`. `POST /api/v1/auth/token/` se retiró (AUTH-B).
 
 | Ruta (`/api/v1/auth/…`) | Cuerpo | Resultado | Límite por IP |
 |---|---|---|---|
@@ -29,5 +29,16 @@ Todas las rutas son públicas, usan `POST` y pertenecen al módulo `authenticati
 | 400 | Campo vacío o correo no institucional |
 | 401 | `credenciales_invalidas` |
 | 429 | Límite de intentos excedido |
+
+## Perfil propio
+
+Requiere sesión. Ninguna operación acepta identificadores: siempre actúa sobre la cuenta autenticada.
+
+| Método y ruta | Uso |
+|---|---|
+| `GET`, `PATCH` `/api/v1/auth/perfil/` | Consultar y cambiar la personalización del perfil |
+| `GET`, `PUT`, `DELETE` `/api/v1/auth/perfil/foto/` | Ver, subir y retirar la fotografía |
+
+## Contenido del token
 
 El `access` incluye los claims `cedula` y `roles[]` y dura 30 minutos. Contrato completo: `backend/openapi.yaml`.

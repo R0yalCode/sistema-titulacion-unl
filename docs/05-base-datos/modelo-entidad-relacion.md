@@ -4,7 +4,7 @@ title: "Modelo entidad-relación"
 
 # Modelo entidad-relación
 
-14 tablas en 6 apps (PostgreSQL). Diagrama completo en [Arquitectura de base de datos](../02-arquitectura/arquitectura-base-datos.md).
+Diagrama de las entidades del trámite en [Arquitectura de base de datos](../02-arquitectura/arquitectura-base-datos.md).
 
 ## Entidades por dominio
 
@@ -13,8 +13,19 @@ title: "Modelo entidad-relación"
 | Entidad | Descripción |
 |---|---|
 | `User` | Usuario institucional: UUID, username, cédula única, `carrera_id`/`facultad_id` (UUID sueltos, indexados) |
-| `Role` | Catálogo cerrado de 8 roles |
+| `Role` | Catálogo cerrado de 7 roles |
 | `UserRole` | Asignación única (usuario, rol) con fecha |
+| `MfaDevice`, `MfaRecoveryCode`, `MfaChallenge`, `TrustedDevice` | Segundo factor: secreto cifrado y valores guardados como hash |
+| `EventoAutenticacion` | Auditoría de ingreso y segundo factor |
+| `IdentidadEntornoBD` | Marca la base como desarrollo o producción |
+
+### Catálogo académico (academico)
+
+| Entidad | Descripción |
+|---|---|
+| `Facultad`, `Carrera` | Catálogo; la carrera determina la facultad |
+| `PerfilSGASimulado` | Perfil que devuelve MockSGA para una cédula |
+| `EventoCatalogoAcademico` | Bitácora de cambios del catálogo |
 
 ### Trámite (expedientes)
 
@@ -51,6 +62,12 @@ title: "Modelo entidad-relación"
 |---|---|
 | `NotificacionInterna` | Mensaje in-app a un usuario, contextualizado en expediente/petición |
 | `EventoAuditoria` | Registro inmutable de acciones con detalles JSONB |
+
+### Mensajería (mensajeria)
+
+| Entidad | Descripción |
+|---|---|
+| `MensajeInterno` | Mensaje entre dos usuarios, con su conversación |
 
 ## Cardinalidades clave
 

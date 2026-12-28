@@ -4,7 +4,7 @@ title: "Diccionario de datos"
 
 # Diccionario de datos
 
-Campos principales por tabla (tipos PostgreSQL via Django). Fuente: `apps/*/adapters/models.py` y migraciones.
+Campos principales de las tablas del trámite (tipos PostgreSQL via Django). Fuente: `apps/*/adapters/models.py` y migraciones.
 
 ## authentication_user
 
@@ -20,7 +20,7 @@ Campos principales por tabla (tipos PostgreSQL via Django). Fuente: `apps/*/adap
 
 | Campo | Tipo | Restricción |
 |---|---|---|
-| role.name | varchar(64) | UNIQUE, choices de 8 roles |
+| role.name | varchar(64) | UNIQUE, 7 roles |
 | userrole.(user, role) | — | UNIQUE compuesto |
 
 ## expedientes (2 tablas)
@@ -77,4 +77,4 @@ Campos principales por tabla (tipos PostgreSQL via Django). Fuente: `apps/*/adap
 | notificacion.leida | boolean | indexado, default false |
 | evento.accion | varchar(32) | choices de 10 acciones, indexado |
 | evento.detalles | JSONB | inmutable |
-| evento.ip | inet (GenericIPAddress) | NULL (actualmente siempre vacío) |
+| evento.ip | inet (GenericIPAddress) | NULL |

@@ -1,8 +1,5 @@
 # Sistema de páginas de error (SGT-SIAAF, Liquid Glass)
 
-> Implementado el 2026-11-24 en `feat/siaaf-error-pages-liquid-glass` (bloques ER-A…ER-E, ver `PLAN_ERRORES_DK010.md`).
-> Referencia visual: `prototipos/vistas-errores-unl/` (Google Stitch). Se tomó la composición, los textos y la mascota. No se copiaron su HTML ni su CSS, ni sus datos inventados: nodos, IDs de incidencia, «15 minutos», TLS o latencias.
-
 ## 1. Arquitectura
 
 Las ocho vistas son **configuraciones de un único componente**. No hay ocho páginas ni ocho hojas de estilo.
@@ -77,7 +74,7 @@ La fuente es el cliente HTTP real (`api/client.ts`): estado HTTP, `isTimeout` (A
 - **Página:**
   - Cabecera con el degradado institucional y el logotipo oficial ya versionado (`public/assets/auth/logo-unl.png`).
   - Panel de vidrio y pie institucional.
-- **Mascota:** los cinco PNG autorizados en DEC-15. Los prototipos de Stitch usan exactamente esas cinco imágenes con este reparto:
+- **Mascota:** los cinco PNG autorizados en DEC-15. Reparto:
 
   | Variantes | PNG |
   |---|---|

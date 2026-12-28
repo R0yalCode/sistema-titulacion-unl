@@ -1,77 +1,62 @@
-# ADR-002: Stack Tecnologico Django 5.x + DRF + PostgreSQL 16
+# ADR-0002: Stack Backend — Django 5.x + Django REST Framework + PostgreSQL 16
 
-## Estado
-Aceptado
+- **Estado:** Aceptado
+- **Fecha:** 20 de octubre de 2026
+- **Tarea de origen:** `T006` en `tasks.md` v1.0.0
+- **Sistema:** SGT-SIAAF — Backend de la Fase de entrega 1 (Unidad 1)
 
 ## Contexto
-El SGT-SIAAF requiere un stack tecnologico que garantice:
-- Desarrollo rapido y mantenible (academico)
-- Ecosistema maduro y documentado
-- Soporte para arquitectura hexagonal
-- Despliegue reproducible con Docker
-- Cumplimiento normativo (RRA-UNL, Art. 235)
 
-## Decision
-Se adopta el siguiente stack tecnologico para el MVP (Fase 1):
+El backend debía seleccionar el lenguajaje/framework de servidor, el marco
+API y el motor de base de datos para la simulación del trámite de titulación,
+teniendo en cuenta: (a) los principios de la Constitución (sección 6
+"Aquitectura y Tecnologías"), (b) los requisitos no funcionales de
+`specify.md` (`RNF-001` a `RNF-018`), (c) el plazo del sílabo (5 semanas) y
+(d) las capacidades de datos requeridas (JSONB para auditoría, bloqueo
+pesimista para el checklist, fechas y transacciones).
 
-| Capa | Tecnologia | Version | Justificacion |
-|------|------------|---------|---------------|
-| **Lenguaje** | Python | 3.12 | Soporte LTS, tipado estatico, ecosistema |
-| **Framework Web** | Django | 5.2.x | ORM robusto, Admin, Migrations, Security |
-| **API Framework** | Django REST Framework | 3.16.x | Serializers, ViewSets, Permissions, Browsable API |
-| **Base de Datos** | PostgreSQL | 16 | JSONB, UUID, Indices parciales, Fiabilidad |
-| **Autenticacion** | djangorestframework-simplejwt | 5.5.x | JWT Stateless, Rotacion refresh, RFC 7519 |
-| **Configuracion** | django-environ | 0.12.x | 12-factor app, .env, Tipado |
-| **Documentacion API** | drf-spectacular | 0.27.x | OpenAPI 3.0, Swagger UI, ReDoc, Schema-first |
-| **Testing** | pytest + pytest-django + pytest-cov | 8.4.x / 4.11.x / 7.1.x | Fixtures, Parametrize, Coverage >70% |
-| **Calidad Codigo** | Black + Flake8 + Isort + MyPy | 25.x / 7.x / 6.x / 1.x | Formato, Lint, Types |
-| **Generacion PDF** | ReportLab | 5.0.x | PDF programatico, Plantillas institucionales |
-| **Contenedores** | Docker + Docker Compose | 24.x / 2.20.x | Reproducibilidad, Aislamiento |
-| **Proxy Reverso** | Nginx | 1.24-alpine | Terminacion SSL, Static files, Rate limiting |
+## Decisión
 
-## Versiones fijadas (requirements.txt)
-```
-Django>=5.2,<5.3
-djangorestframework>=3.16,<4.0
-djangorestframework-simplejwt>=5.5,<6.0
-psycopg[binary]>=3.2,<4.0
-django-environ>=0.12,<1.0
-drf-spectacular>=0.27,<1.0
-```
+1. **Lenguaje y framework:** Python 3.12+ con **Django 5.x**.
+2. **Capa de API:** **Django REST Framework (DRF)** que expone la API REST
+   versionada bajo `/api/v1/`, con contratos `OpenAPI`.
+3. **Base de datos:** **PostgreSQL 16**, vía driver **psycopg 3**.
+4. **Entornos reproducibles:** Docker / Docker Compose (Dockerfile +
+   `docker-compose.yml` verificados en `T002`), con verificación de calidad de
+   código protegidas con lint (`T005`).
+5. Autenticación JWT: se decide por la separación ADR-003
+   (`djangorestframework-simplejwt`), no por este ADR.
 
-## Versiones desarrollo (requirements-dev.txt)
-```
-black>=25.1,<26.0
-flake8>=7.1,<8.0
-isort>=5.13,<7.0
-mypy>=1.14,<2.0
-pytest>=8.4,<9.0
-pytest-django>=4.11,<5.0
-pytest-cov>=6.0,<8.0
-```
+## Justificación (plan.md § 6.2)
 
-## Alternativas consideradas
-| Opcion | Rechazada porque |
-|--------|------------------|
-| FastAPI + Pydantic | Menos maduro para admin/ORM complejo, menos talento disponible |
-| Flask + SQLAlchemy | Falta admin, migrations, structure opinada |
-| Node.js/Express | Equipo con expertise Python, requisitos academicos |
-| MySQL/MariaDB | Sin JSONB nativo robusto, sin UUID nativo |
-| MongoDB | No relacional, ACID limitado, no apto para tramites legales |
-| JWT manual (PyJWT) | Reimplementar rotacion, blacklist, refresh tokens |
+- *Django + DRF:* paradigma baterías incluidas, ORM declarativo,
+  serializadores con validaciones integradas, ecosistema maduro de seguridad
+  y de pruebas.
+- *PostgreSQL 16:* transacciones ACID, tipos `JSONB` para la bitácora inmutable
+  de auditoría (`RF-013`), cálculo de fechas y bloqueo pesimista
+  `SELECT FOR UPDATE` para el checklist digital (`ADR-007`) y soporte nativo a
+  requisitos de integridad y concurrencia.
 
 ## Consecuencias
-- Productividad: Django Admin, ORM, Migrations, Auth out-of-the-box
-- Ecosistema: Paquetes maduros para JWT, PDF, OpenAPI, Testing
-- Despliegue: Docker Compose reproducible, PostgreSQL oficial
-- Seguridad: JWT stateless, RBAC server-side, Validacion PDF estricta
-- Overhead: Django anade abstracciones (mitigado con arquitectura hexagonal)
-- Migraciones: Cuidado con makemigrations/migrate en equipo
+
+- Positivas: la estructura aprobada ya se verifica en los entornos
+  contenerizados (T002-T004), reduciendo riesgo de (re)configuración durante
+  las semanas restantes; DRF y PostgreSQL proveen los mecanismos exigidos por
+  los requisitos transaccionales y de auditoría del MVP.
+- Negativas: acoplamiento tecnológico a Python/Django; las versiones exactas
+  se mantienen en `requirements.txt`; los cambios de versión mayor requieren
+  nuevo ADR.
+- La conexión productiva a sistemas institucionales (`SGA/SIAAF`) queda
+  fuera de decisión y queda bajo ADR-004 (mock `SGAMockAdapter`), sin
+  supervisión funcional del dominio ni credenciales reales.
 
 ## Referencias
-- Django 5.2 Release Notes
-- DRF 3.16 Release Notes
-- PostgreSQL 16 Release Notes
-- drf-spectacular Documentation
-- constitucion.md Principios C-002, C-010, C-012, C-013
-- plan.md 13, 15, 22, 23
+
+- `constitucion.md` — sección 6 ("Arquitectura y tecnologías"), P-12, P-13.
+- `plan.md` — § 2, § 6.2, § 11 (fronteras), § 13 (árbol), § 23 (Docker/
+  reproducibilidad).
+- `specify.md` — `RF-006` (checklist digital), `RF-013` (bitácora inmutable
+  JSONB), `RNF-001` (JWT), `RNF-006` (OpenAPI), `RNF-009` (Monolito modular),
+  `RNF-010` (Docker Compose reproducible).
+- `tasks.md` — Tareas `T002`, `T003`, `T004` y `T005` (implementación ya
+  verificada del stack aprobado).

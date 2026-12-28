@@ -28,16 +28,10 @@ title: "Módulo: notificaciones"
 1. El listado filtra siempre por `usuario_destino = request.user` (además del scope).
 2. Despacho **sincrónico in-process** (sin cola ni correo): helpers por evento (observación, subsanación jurista/estudiante, informe, declaratoria).
 3. Auditoría por signals `post_save` sobre la **creación** del expediente (`EXPEDIENTE_CREADO`), Checklist, Observación, Documento, Informe y Declaratoria; JSONB inmutable.
-4. **Transiciones de estado (DT-12, PLB-E2-06, 2026-11-11):** ya no se auditan por señales. Su única fuente es `expedientes/services/transiciones.py:registrar_transicion()`, que en la misma transacción guarda el estado, crea `HistorialEstado` y **un** `EventoAuditoria` `ESTADO_CAMBIADO` con el usuario autenticado que ejecuta la acción (antes se atribuía siempre al estudiante y se duplicaba con la señal del historial: H-24). Los eventos registrados antes del cambio no se modificaron.
+4. **Transiciones de estado (DT-12):** ya no se auditan por señales. Su única fuente es `expedientes/services/transiciones.py:registrar_transicion()`, que en la misma transacción guarda el estado, crea `HistorialEstado` y **un** `EventoAuditoria` `ESTADO_CAMBIADO` con el usuario autenticado que ejecuta la acción (antes se atribuía siempre al estudiante y se duplicaba con la señal del historial: H-24). Los eventos registrados antes del cambio no se modificaron.
 
-## Pruebas (71)
+## Limitaciones
 
-Servicio (17), endpoints (12), auditoría (14), integración (28).
-
-## Estado y limitaciones
-
-- **Implementado** con limitaciones conocidas:
-  - Eventos `SUBSANACION_REALIZADA`, `EXPEDIENTE_ENVIADO`, `EXPEDIENTE_CANCELADO` definidos pero nunca emitidos (AUD-P3-02).
-  - `ip` siempre vacía: `_get_current_request()` devuelve `None` (AUD-P2-06).
-  - En cambio de estado por signal, el usuario de respaldo es el estudiante (no el actor real de la operación).
-  - Sin paginación en el listado (aceptable con volúmenes actuales; revisar a futuro).
+- Los eventos `EXPEDIENTE_ENVIADO`, `SUBSANACION_REALIZADA` y `EXPEDIENTE_CANCELADO` están definidos, pero no se emiten: el envío y la subsanación quedan registrados como `ESTADO_CAMBIADO`.
+- El listado no se pagina.
+- El despacho es síncrono; no hay envío inmediato al navegador.

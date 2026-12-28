@@ -4,36 +4,33 @@ title: "Seguridad — Consideraciones"
 
 # Consideraciones de seguridad
 
-## Fortalezas verificadas
+## Controles implementados
 
-| Control | Evidencia |
+| Control | Dónde |
 |---|---|
-| RBAC de mundo cerrado + tests de igualdad con la spec | `test_rbac_permissions.py` |
-| Anti-IDOR a nivel ORM con semántica 404 | `test_idor_isolation_expediente.py` (13) |
-| Validación real de PDF (magic bytes, no MIME/extensión) | `test_pdf_ingestion_and_security.py` (39) |
-| Almacenamiento privado sin URL pública | `PrivateMediaStorage.url()` lanza excepción |
-| Hash SHA-256 de cada documento | campo `hash_sha256` |
-| Bloqueo pesimista en escrituras críticas | todos los servicios |
-| Sin secretos en el código (gitleaks 0 hallazgos) | `docs/security_report.md` |
-| `SECRET_KEY` obligatoria, `DEBUG=False` por defecto | `settings/base.py` |
-| Cuentas demo marcadas como no productivas; contraseña desde `SEED_DEMO_PASSWORD`, obligatoria y sin valor por defecto | `seed_initial_data.py` (docstring y `_clave_demo()`) |
+| Segundo factor TOTP obligatorio para usar la API | [Política de 2FA](../autenticacion/politica-2fa.md) |
+| Permisos por rol y ámbito, evaluados en el servidor | [Autorización](autorizacion.md) |
+| Respuesta 404 ante objetos fuera del ámbito | `core/adapters/scope_filter.py` |
+| Límites de frecuencia por IP real y por usuario | `core/adapters/throttling.py` |
+| Validación de PDF por contenido (cabecera, tamaño ≤ 10 MB) | `core/adapters/pdf_validation.py` |
+| Almacenamiento privado, sin URL pública | `core/adapters/local_storage.py` |
+| SHA-256 comprobado en cada descarga | `peticiones/adapters/views.py` |
+| Secretos TOTP cifrados; retos, códigos y tokens guardados como hash | `authentication/` |
+| Claves obligatorias y sin valores por defecto | `config/settings/base.py` |
+| HTTPS, HSTS, cookies seguras, CORS y CSP en producción | `config/settings/production.py` |
+| Registros sin datos sensibles | `config/settings/base.py` |
+| Datos de demostración bloqueados en producción | `core/adapters/entorno_demo.py` |
+| Safety, Bandit y Gitleaks en cada cambio | [CI de seguridad](../09-calidad/ci-seguridad.md) |
 
-## Brechas abiertas (priorizadas; detalle en el plan de mejora)
+## Limitaciones y riesgos conocidos
 
-| # | Brecha | Prioridad |
-|---|---|---|
-| 1 | ~~Sin throttling/rate limiting~~ — **Resuelto**: login 5/min por IP real (SEC-T002), carga 10/h (SEC-T008) y operaciones mutantes 30/min por usuario (VULN-001, INC-01, 2026-11-11; `core/adapters/throttling.py`) | — |
-| 1b | ~~`SCOPE_ASIGNADO` no implementado en `ScopeFilterMixin`~~ — **Resuelto** (VULN-002, INC-01): `core/adapters/scope_filter.py` | — |
-| 1c | ~~Sin verificación SHA-256 en la descarga~~ — **Resuelto** (VULN-003, INC-01): `peticiones/adapters/views.py` | — |
-| 2 | Docker con `DEBUG=1` y `runserver` en desarrollo. `config/settings/production.py` existe (SEC-T001: HTTPS, HSTS, cookies, CORS, CSP report-only); revisar el despliegue real | P1 |
-| 3 | `/api/v1/schema|docs|redoc/` restringido a administradores en producción (`test_swagger_protection.py`); abierto en desarrollo | P2 |
-| 4 | Sin backups ni procedimiento de restauración | P1 |
-| 5 | JWT sin rotación/blacklist | P2 |
-| 6 | `print()` de depuración en producción; sin `LOGGING` | P2 |
-| 7 | IP de auditoría siempre vacía | P2 |
-| 8 | Sin escaneo antivirus de PDFs (solo validación estructural) | P2 |
-| 9 | Cuentas demo con contraseña pública (riesgo si se despliega sin bloqueo) | P1 en contexto real |
-
-## Reporte de seguridad previo
-
-`docs/security_report.md` (T044, 22-oct-2026): Gitleaks 0 hallazgos; Bandit 0 high/17 medium/1303 low (en tests); Safety 0 críticos/49 altos en dependencias de desarrollo.
+| Limitación | Consecuencia |
+|---|---|
+| `/admin/` no aplica el segundo factor | En producción debe restringirse por red |
+| Un JWT emitido no se puede revocar | Sigue siendo válido hasta 30 minutos |
+| Contador de límites en la memoria de cada proceso | Con varios workers, el límite efectivo se multiplica |
+| Sin análisis antivirus de los PDF | Solo se valida su estructura |
+| Sin respaldos automáticos | Deben programarse al desplegar |
+| Mensajes sin cifrar en la base | Quien administra la base puede leerlos |
+| CSP en modo de solo informe | Las violaciones no se bloquean ni se recogen |
+| El entorno de desarrollo usa `DEBUG` y `runserver` | No debe exponerse a una red pública |

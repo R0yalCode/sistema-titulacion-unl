@@ -12,14 +12,15 @@ El trámite de titulación por **Declaratoria de Aptitud Legal** (Art. 235 del R
 
 ## Naturaleza del proyecto
 
-Simulación académica funcional desarrollada en la carrera de Computación (asignatura *Desarrollo Basado en Plataformas*). No tiene validez legal. La Constitución del proyecto (`.specify/memory/constitution.md`, v2.1 en `specs/001-tramite-titulacion/constitucion.md`) define 18 principios (P-01…P-18) que gobiernan todas las decisiones técnicas.
+Simulación académica funcional desarrollada en la carrera de Computación (asignatura *Desarrollo Basado en Plataformas*). No tiene validez legal. La [constitución del proyecto](../especificacion/001-tramite-titulacion/constitucion.md) define los principios que guían las decisiones técnicas.
 
 ## Alcance de la Fase 1 (MVP)
 
 Automatización completa del flujo de Declaratoria de Aptitud Legal:
 
 ```
-BORRADOR → ENVIADA → EN_VERIFICACION → OBSERVADA ⇄ EN_VERIFICACION → INFORME_EMITIDO → DECLARADA_APTA
+BORRADOR → ENVIADA → EN_VERIFICACION ⇄ OBSERVADA
+                            └→ INFORME_EMITIDO → DECLARADA_APTA
 ```
 
 Los estados `CANCELADA` (expediente) y `LEGALIZADO` (petición) están definidos en el modelo pero sin flujo que los produzca aún.

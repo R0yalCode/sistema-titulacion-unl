@@ -8,7 +8,7 @@
 > (`fuente.es_simulada = true`). Nunca deben presentarse como información
 > institucional real.
 
-Implementado el 2026-11-22 (V-03, rama `feat/dashboard-estudiante`, sin commit).
+Vigente desde el 2026-11-22 (vista V-03).
 
 ## 1. Problema que resuelve
 
