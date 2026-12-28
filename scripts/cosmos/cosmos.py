@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """COSMOS: versionado SemVer + hitos astronómicos de SGT-SIAAF.
 
-Fuente única de verdad: SIAAF-KNOWLEDGE/15-GIT-AND-WORKFLOWS/COSMOS_REGISTRO.json.
+Fuente única de verdad: docs/versionado/COSMOS_REGISTRO.json.
 Las tablas de COSMOS_VERSIONING.md se generan desde el registro
 (`documentar`) y `verificar` comprueba que no se hayan editado a mano.
 
@@ -39,8 +39,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-RUTA_REGISTRO = "SIAAF-KNOWLEDGE/15-GIT-AND-WORKFLOWS/COSMOS_REGISTRO.json"
-RUTA_DOC = "SIAAF-KNOWLEDGE/15-GIT-AND-WORKFLOWS/COSMOS_VERSIONING.md"
+RUTA_REGISTRO = "docs/versionado/COSMOS_REGISTRO.json"
+RUTA_DOC = "docs/versionado/COSMOS_VERSIONING.md"
 SEMVER = re.compile(r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 ESTADOS = ("preparada", "publicada")
 BLOQUES = ("catalogo", "versiones", "sin-version", "detalle")

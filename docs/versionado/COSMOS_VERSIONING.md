@@ -1,14 +1,10 @@
 ---
-system: SGT-SIAAF
-type: workflow
-status: active
-source: user-directive 2026-11-12 (DK-011, DK-012) + repository-history
-last_updated: 2026-11-12
+title: "Versionado: SemVer y COSMOS"
 ---
 
 # Versionado: SemVer + COSMOS
 
-> Política permanente (**DK-011**, ampliada por **DK-012**, 2026-11-12). Versión operativa: `CLAUDE.md` § "Flujo Git", regla 6.
+> Política de versionado del proyecto (decisiones DK-005, DK-011 y DK-012).
 > **Fuente única de verdad:** [`COSMOS_REGISTRO.json`](COSMOS_REGISTRO.json). Las secciones marcadas como *generadas* se producen con `scripts/cosmos/cosmos.py documentar`. No se editan a mano: `verificar` detecta cualquier diferencia con el registro.
 
 ## 1. Reglas
@@ -20,14 +16,14 @@ last_updated: 2026-11-12
    - El hito se elige por la **temática que mejor describe el propósito dominante** de la entrega (§2), sin seguir el orden del catálogo.
    - No se inventan nombres ni se reutilizan los ya asignados, tampoco los usados sin versión (ROSETTA). Única excepción histórica: ANDROMEDA (v0.2.0 y v0.3.0).
    - La asignación se **registra y se confirma en un commit antes de publicar**; `publicar` lo comprueba.
-   - Para añadir nombres hace falta una decisión en `DECISIONS_LOG`.
+   - Para añadir nombres hace falta una decisión registrada en [Decisiones](../02-arquitectura/decisiones-arquitectonicas.md).
 4. **Etiqueta anotada `vX.Y.Z` sobre el commit exacto** de la entrega en la historia principal (*first-parent*) de `main`, es decir, el merge publicado. La primera línea del mensaje es `HITO vX.Y.Z — Título`, igual que el título de la GitHub Release. Solo la versión más alta se marca como **Latest**.
 5. **Las etiquetas publicadas son inmutables.** No se mueven, ni se borran, ni se reemplazan, ni se publican con `--force`. Un error se corrige con una versión nueva (PATCH).
 6. **Retrospectivas.** Solo para entregas pasadas cuyo commit se ha verificado en la historia principal de `main` y con autorización expresa. El mensaje de la etiqueta y las notas indican que son retrospectivas y distinguen la fecha de la entrega de la de publicación. Las validaciones distinguen lo **reportado** en el historial de lo **re-ejecutado**. Quedan sin versión el backend `edee296` y ROSETTA.
 7. **Serie 0.x y versión estable.**
    - PATCH: correcciones compatibles.
    - MINOR: funcionalidad nueva y, mientras dure la serie 0.x, también los cambios incompatibles.
-   - MAJOR: solo para declarar formalmente la primera versión estable `v1.0.0`, con decisión en `DECISIONS_LOG` y el campo `primera_version_estable` del registro. Sin esa declaración, `verificar` rechaza cualquier versión ≥ 1.0.0.
+   - MAJOR: solo para declarar formalmente la primera versión estable `v1.0.0`, con decisión registrada y el campo `primera_version_estable` del registro. Sin esa declaración, `verificar` rechaza cualquier versión ≥ 1.0.0.
    - Desde `v1.0.0` rige SemVer convencional: MAJOR para cambios incompatibles, MINOR para funcionalidad compatible y PATCH para correcciones.
 8. **Autorización.** Crear o publicar etiquetas y releases exige la confirmación explícita del responsable, igual que el merge en `main`. Las herramientas son de solo lectura o simulación por defecto.
 9. **Registro.** Cada versión anota: commit, fecha de entrega, descripción, cambios, validaciones, pendientes y estado (`preparada` → `publicada`). Al publicarse, `marcar-publicada` añade la fecha real, el objeto de la etiqueta y la URL de la release.
@@ -298,7 +294,7 @@ Publicada el 2026-11-12 · etiqueta `863ceba2d81202575f8d2138d285e9662f9f0d2c` �
 
 ## 5. Procedimiento de publicación
 
-Se aplica tras cada merge `develop` → `main` autorizado (`CLAUDE.md` § Flujo Git, paso 4):
+Se aplica tras cada merge `develop` → `main` autorizado:
 
 | Paso | Acción | Herramienta |
 |---|---|---|
@@ -354,4 +350,4 @@ python3 scripts/cosmos/cosmos.py marcar-publicada v0.5.0
 
 ## Relacionado
 
-[[GIT_POLICY]] · [[DECISIONS_LOG]]
+[Guía de contribución](https://github.com/R0yalCode/sistema-titulacion-unl/blob/develop/CONTRIBUTING.md) · [Decisiones](../02-arquitectura/decisiones-arquitectonicas.md)
