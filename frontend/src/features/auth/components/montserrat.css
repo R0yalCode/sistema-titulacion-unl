@@ -1,0 +1,45 @@
+/*
+ * Montserrat (SIL OFL 1.1), autoalojada en /assets/fonts/montserrat (licencia
+ * en OFL.txt; origen: paquete npm @fontsource/montserrat 6.0.1, verificado por
+ * shasum). Es la tipografía del Servicio de Autenticación Centralizada: solo
+ * la importa el marco del inicio de sesión.
+ */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/assets/fonts/montserrat/montserrat-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/montserrat/montserrat-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/montserrat/montserrat-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/montserrat/montserrat-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/assets/fonts/montserrat/montserrat-latin-900-normal.woff2') format('woff2');
+}
