@@ -4,8 +4,10 @@ El cliente calcula los códigos desde la clave manual del registro, igual que
 Google Authenticator. No usa datos de demostración: el usuario y su
 contraseña los crea quien ejecuta la prueba en una base desechable.
 
-Uso (backend en http://127.0.0.1:8765 con un usuario "e2e_estudiante"):
-    python scripts/e2e/e2e_mfa.py "<contraseña del usuario de prueba>"
+Uso, con una cuenta de prueba activa y sin segundo factor registrado:
+    python scripts/e2e/e2e_mfa.py <correo> "<contraseña>" [origen]
+
+El origen por defecto es http://localhost:8000.
 
 Requiere `pyotp`. Tarda unos 95 s: espera un periodo TOTP (anti-reutilización)
 y la ventana del límite de 5 inicios de sesión por minuto.
@@ -19,7 +21,10 @@ import urllib.request
 
 import pyotp
 
-BASE = "http://127.0.0.1:8765/api/v1/auth"
+if len(sys.argv) < 3:
+    sys.exit(__doc__)
+ORIGEN = sys.argv[3].rstrip("/") if len(sys.argv) > 3 else "http://localhost:8000"
+BASE = ORIGEN + "/api/v1/auth"
 UA = "Mozilla/5.0 E2E-SGT"
 jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -48,9 +53,9 @@ def ok(cond, msg):
         sys.exit(1)
 
 
-creds = {"username": "e2e_estudiante", "password": sys.argv[1]}
+creds = {"email": sys.argv[1], "password": sys.argv[2]}
 
-s, b, _ = post("/login/", {"username": "e2e_estudiante", "password": "mala"})
+s, b, _ = post("/login/", {**creds, "password": "mala"})
 ok(s == 401 and b["code"] == "credenciales_invalidas", "1. contraseña incorrecta -> 401 genérico")
 
 s, b, _ = post("/login/", creds)
