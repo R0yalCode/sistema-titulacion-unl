@@ -201,8 +201,7 @@
   --fab-clearance: calc(max(var(--fab-size), var(--fab-size-asistente)) + 2 * var(--fab-inset));
 
   /* --- Capa Liquid Glass (rediseño 2026-11-24; utilidades en glass.css) ---
-   * Referencia visual: prototipos/vistas_liquid_glass (solo estética). Se
-   * apoya en la marca oficial (azul marino, azul de interacción, dorado): los
+   * Se apoya en la marca oficial (azul marino, azul de interacción, dorado): los
    * azules de referencia #123d72/#2463a6/#e8f1fa solo forman el degradado del
    * hero y el fondo de la aplicación. Blanco sobre #2463a6 = 6,1:1 (AA). */
   --navy-650: #123d72;

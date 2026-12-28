@@ -1,7 +1,6 @@
 """DEC-02, Opción A: solicitud y carga de los certificados del Art. 235.
 
-Plan `docs/auditorias/PLAN_RETIRADA_RESPONSABLE_DEPENDENCIA.md`, verificaciones
-V1-V5 y V8:
+Comprueba que:
 
 - El estudiante solicita la emisión de los cinco requisitos y la notificación
   llega al responsable de trámite de la carrera del expediente.

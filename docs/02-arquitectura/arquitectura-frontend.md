@@ -24,10 +24,12 @@ frontend/src/
 ├── api/          # client (fetch + JWT + timeout), errors, endpoints/
 ├── auth/         # AuthContext, guards, jwt (decode+exp), storage (sessionStorage)
 ├── components/
-│   ├── ui/       # ~24 componentes base (Button, Table, Modal, FileUpload…)
+│   ├── ui/       # componentes base (Button, Table, Modal, FileUpload…)
 │   ├── layout/   # AppLayout, Header, Sidebar, DemoBanner, SkipLink
+│   ├── errors/   # páginas y vistas de error
+│   ├── perfil/   # avatar y banner
 │   └── feedback/ # ErrorBoundary, ToastProvider
-├── features/     # 9 páginas V-01…V-09 (stubs en F0–F1)
+├── features/     # una carpeta por funcionalidad: landing, auth, dashboard, solicitud…
 ├── lib/          # env, files (validación PDF), logger, apiErrorPresentation
 ├── mocks/        # MSW handlers (solo para pruebas)
 ├── styles/       # tokens.css, global.css
@@ -36,24 +38,32 @@ frontend/src/
 
 ## Rutas y guards
 
-| Ruta | Vista | Guard |
+| Ruta | Vista | Acceso |
 |---|---|---|
-| `/login` | V-01 | Público |
-| `/` | Redirección por rol | Requiere sesión |
-| `/estudiante`, `/estudiante/solicitud/nueva` | V-02, V-03 | Rol ESTUDIANTE |
-| `/expedientes/:id`, `/expedientes/:id/peticiones`, `/expedientes/:id/peticiones/:peticionId` | V-04…V-06 | Requiere sesión |
-| `/bandeja`, `/bandeja/:id` | V-07, V-08 | Roles operativos |
-| `/no-habilitado` | V-09 | En sesión |
-| `*` | 404 | Público |
+| `/` | Página pública; con sesión, redirige al inicio del rol | Público |
+| `/login` | Ingreso y segundo factor | Público |
+| `/recuperar-contrasena`, `/restablecer-contrasena` | Recuperación de la contraseña | Público |
+| `/restablecer-2fa`, `/restablecer-2fa/confirmar` | Restablecimiento del segundo factor | Público |
+| `/sesion-expirada` | Aviso de sesión expirada (401) | Público |
+| `/estudiante`, `/estudiante/solicitud/nueva` | Panel y nueva solicitud | ESTUDIANTE |
+| `/estudiante/notificaciones`, `/estudiante/mensajes/:id?`, `/estudiante/perfil[/editar]` | Avisos, mensajes y perfil | ESTUDIANTE |
+| `/expedientes/:id`, `/expedientes/:id/peticiones[/:peticionId]` | Expediente, requisitos y seguimiento | Con sesión |
+| `/bandeja`, `/bandeja/:id` | Bandeja y detalle del funcionario | Roles operativos |
+| `/notificaciones`, `/mensajes/:id?`, `/perfil[/editar]` | Avisos, mensajes y perfil | Roles operativos |
+| `/no-habilitado` | Rol sin permiso para la ruta | Con sesión |
+| `*` | Página no encontrada | Público |
 
 Redirección post-login: `ESTUDIANTE → /estudiante`; roles operativos → `/bandeja` (`src/auth/redirect.ts`).
 
 ## Manejo de sesión y errores
 
 - Access token en `sessionStorage` (`sgt.access`); expiración validada al decodificar el JWT.
-- Handler global de 401: cierra sesión, limpia la caché de Query, notifica y redirige a `/login`.
+- Handler global de 401: cierra sesión, limpia la caché de Query y muestra `/sesion-expirada`.
 - `ApiError` normaliza 400/401/403/404/409/412/422/428/429/500/502/503/504 y errores de campo DRF; `apiErrorPresentation` los mapea a estados de UI (404→`NotFoundState`, 403→`ForbiddenState`, 5xx→"Servicio no disponible").
 
-## Estado actual
+## Limitaciones
 
-F0–F1 completos y probados (198 pruebas, axe en componentes). Las 9 vistas de negocio son stubs pendientes del plan FE (`specs/003-frontend-titulacion/tasks.md`).
+- No hay renovación automática del token: al caducar se vuelve a ingresar.
+- La bandeja no tiene búsqueda en el servidor; los filtros actúan sobre la página cargada.
+
+Diseño visual: [design system](../frontend/DESIGN_SYSTEM.md) y [páginas de error](../frontend/ERROR_PAGES.md).

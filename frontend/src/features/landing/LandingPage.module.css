@@ -1,10 +1,8 @@
 /*
  * Landing institucional.
- * Referencia: docs/autenticacion/referencias/fondo_referencia.jpg (1919×935)
- * Fondo:      docs/autenticacion/referencias/fondo_landing_page.jpg
- *             (copias optimizadas en /assets/landing/, el original se conserva).
+ * Fondo: fotografía del campus, en copias optimizadas (/assets/landing/).
  *
- * Valores medidos comparando la referencia con la fotografía sin retocar:
+ * Valores medidos sobre la referencia institucional:
  * panel rgb(34 48 73) al 65 %, sin desenfoque ni sombra; filete #e10e1a de 3 px;
  * velo negro del 40 % solo en la franja superior, que se extingue hacia 155 px.
  *

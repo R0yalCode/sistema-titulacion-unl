@@ -1,10 +1,7 @@
 # Design System SGT-SIAAF
 
-> Estado: integrado por bloques el 2026-11-22 (ver `docs/frontend/PLAN_DESIGN_SYSTEM_DK010.md`).
 > Fuente única de tokens: `frontend/src/styles/tokens.css`. Estilos base: `frontend/src/styles/global.css`.
 > Variante del administrador: `frontend/src/styles/siaaf-modern.css` (§11).
-> Autorización: rediseño transversal autorizado expresamente por el responsable del repositorio el 2026-11-19
-> (ver «Relación con CLAUDE.md» al final).
 
 ## 1. Principios
 
@@ -237,24 +234,18 @@ return <>{dialog}<Button onClick={() => void enviar()}>Enviar expediente</Button
 - **Estadísticas completas**: con más de 50 expedientes en la bandeja, el panel solo muestra el total. Los vencidos y la distribución por estado requieren un endpoint de agregados.
 - **Gráficos temporales (tendencias)**: no hay series históricas expuestas por la API.
 - **Perfil de funcionarios**: sin endpoint de perfil, solo se muestran la cédula y los roles del token.
-- **Responsable de dependencia**: sin celdas RBAC ni ruta de inicio (brecha conocida). Solo ve el estado de su acceso.
 - **Exportación**: no existe una operación de exportación autorizada. No se muestra.
 
-## 10. Relación con CLAUDE.md
+## 10. Límites
 
-Cláusulas afectadas y autorización:
-- Máxima 3 («tokens de `especificaciones/01`»): los tokens globales cambian de valores.
-- Restricción de «no rediseñar otros roles» de tareas previas.
-- Máxima 4 («sin dependencias nuevas»): la fuente se incorporó como archivos estáticos, no como dependencia npm.
-
-El responsable autorizó expresamente el rediseño transversal el 2026-11-19, solo para presentación, componentes y navegación. Esa autorización no cubre cambios de reglas de negocio, RBAC, MFA, IDOR ni contratos de API. Los cambios de backend de perfil académico, `mi-tramite` y notificaciones tienen autorizaciones propias del 2026-11-22 y constan en sus bitácoras.
+El design system abarca presentación, componentes y navegación. No define reglas de negocio, permisos ni contratos de API. La fuente se sirve como archivos estáticos, sin dependencia npm.
 
 ## 11. Variante «SIAAF Modern» (administrador)
 
 - **Alcance:** `AppLayout` aplica `data-visual="siaaf-modern"` solo si el JWT incluye `ADMINISTRADOR`. Los demás roles conservan los tokens base.
 - **Tokens:** `siaaf-modern.css` redefine solo la identidad visual dentro de ese atributo: estructura `#25374a`, acción y enlaces `#3d5871` (7,41:1 sobre blanco), fondo `#f4f7fa`, acento `#e1ab1d`, superficies, texto y elevación. **Desde RF-1 (DEC-19) no redefine los estados ni el borde de los controles:** usa la tríada global, así que un mismo estado se ve igual en todos los portales. Una prueba (`contraste.test.ts`) impide reintroducir esas redefiniciones.
 - **Contraste:** `#6597c9` (3,08:1 con blanco) no se usa para texto ni botones con texto blanco.
-- **Fuente de la paleta:** `docs/paleta_colores_institucionales/` versiona las tres tablas de color (`palette-tints.png`, `palette-shades.png` y `palette-shades-login.png`). Los valores aplicados quedan en `siaaf-modern.css`.
+- **Fuente de la paleta:** tablas de color institucionales; los valores aplicados están en `siaaf-modern.css`.
 - **Navegación:** grupos «Menú principal» y «Gestión y control». La consola de administración enlaza a Django admin y exige una cuenta con `is_staff`.
 - **Búsqueda:** Ctrl/Cmd + K localiza secciones y expedientes de la bandeja; no usa endpoints nuevos.
 - **Panel (`/bandeja`):** indicadores, distribución por estado, atención prioritaria, actividad de la cuenta, accesos rápidos y listado. Con más de 50 expedientes no se muestran cifras parciales de plazos ni la distribución.
@@ -262,7 +253,7 @@ El responsable autorizó expresamente el rediseño transversal el 2026-11-19, so
 
 ## 12. Capa Liquid Glass (rediseño de paneles por rol, 2026-11-24)
 
-Referencia visual: `prototipos/vistas_liquid_glass/` (Google Stitch). Se tomó la composición (sidebar flotante, barra superior de vidrio, hero con tarjeta de acción, KPI y hoja de ruta), no su HTML, CSS, JavaScript ni sus datos. Reparto y commits: `docs/frontend/PLAN_LIQUID_GLASS_DK010.md`.
+Composición: sidebar flotante, barra superior de vidrio, hero con tarjeta de acción, KPI y hoja de ruta.
 
 - **Proporción orientativa:** superficies sólidas como base (~65 %), vidrio (~15 %), identidad institucional (~15 %) y movimiento (~5 %).
 - **Dónde va el vidrio:** sidebar, barra superior, chips del hero, `ActionCard` y KPI destacados (`KpiCard variant="glass"`). **Nunca** en tablas, formularios, documentos, listados densos ni textos largos.
@@ -276,8 +267,8 @@ Referencia visual: `prototipos/vistas_liquid_glass/` (Google Stitch). Se tomó l
   - Texto e interacción sobre la marca: `--color-text-on-brand`, `--color-text-on-brand-subtle`, `--overlay-on-brand-hover` y `--overlay-on-brand-active`. Hover sobre superficies claras: `--overlay-hover`.
 - **Colores literales fuera de `styles/`:** solo quedan sombras y reflejos, degradados decorativos (hero, páginas de error), la fidelidad visual del SAC en el login y la landing (AUTH-G/H) y el respaldo opaco de la barra superior. Los alias heredados de `tokens.css` se eliminaron en RF-1, después de migrar sus 84 usos a los tokens semánticos equivalentes.
 - **Accesibilidad y rendimiento:** respaldo opaco sin `backdrop-filter` o con `prefers-reduced-transparency`; sin desplazamientos ni pulsos con `prefers-reduced-motion`; bordes reales con `forced-colors`; desenfoque solo en capas pequeñas o fijas.
-- **Fuera de alcance (sin datos reales):** los paneles «Docente» y «Tutor» de los prototipos (el sistema no tiene esos roles), indicadores de usuarios, sesiones, auditoría o integridad del prototipo de administración, y tendencias o series temporales.
+- **Fuera de alcance (sin datos reales):** paneles de «Docente» y «Tutor» (el sistema no tiene esos roles), indicadores de usuarios, sesiones, auditoría o integridad, y tendencias o series temporales.
 
 ## 13. Sistema de páginas de error (2026-11-24)
 
-Arquitectura, clasificación, recuperación, accesibilidad y limitaciones: `docs/frontend/ERROR_PAGES.md`. Reparto y commits: `docs/frontend/PLAN_ERRORES_DK010.md`. Usa la capa Liquid Glass de §12 sin estilos propios por código de error. El 401 tiene página propia (`/sesion-expirada`) desde DEC-17B.
+Arquitectura, clasificación, recuperación, accesibilidad y limitaciones: [páginas de error](ERROR_PAGES.md). Usa la capa Liquid Glass de §12 sin estilos propios por código de error. El 401 tiene página propia (`/sesion-expirada`) desde DEC-17B.

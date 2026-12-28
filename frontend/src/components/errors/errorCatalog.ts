@@ -1,12 +1,10 @@
 /**
- * Catálogo único de las ocho vistas de error del SIAAF (referencia visual:
- * prototipos/vistas-errores-unl). Cada vista es una configuración del mismo
- * `ErrorView`: aquí solo viven los textos aprobados, la mascota y las
+ * Catálogo único de las ocho vistas de error del SIAAF. Cada vista es una
+ * configuración del mismo `ErrorView`: aquí solo viven los textos aprobados, la mascota y las
  * etiquetas de las acciones; la navegación la decide quien lo usa.
  *
  * Mascotas: los cinco PNG autorizados en DEC-15 (`public/assets/mascotas`).
- * Los prototipos de Stitch reutilizan exactamente esas cinco imágenes con
- * el mismo reparto (404 y datos, 500 y sin conexión, 503 y tiempo agotado).
+ * Se reparten entre las ocho vistas (404 y datos, 500 y sin conexión, 503 y tiempo agotado).
  */
 
 export type ErrorKind =
