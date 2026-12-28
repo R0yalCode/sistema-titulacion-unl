@@ -49,11 +49,3 @@ ni los principios de seguridad ya establecidos.
 | `CONTRATOS_API_PROPUESTOS.md` | Diferenciación explícita entre endpoints actuales, endpoints propuestos (no implementados) e interfaces oficiales de FirmaEC. |
 | `PLAN_IMPLEMENTACION.md` | Fases conceptuales de una futura implementación, sin fechas ni compromisos, sujeta a autorización e identificadores de tarea propios. |
 | `PENDIENTES_VALIDACION_UNL.md` | Lista explícita de lo que debe validarse con la Dirección de Tecnologías de Información de la UNL y autoridades correspondientes antes de avanzar. |
-
-## Relación con el backlog de seguridad SEC-T001–SEC-T021
-
-Ninguna. Esta propuesta es independiente del backlog de hardening de
-seguridad (`docs/auditoria-backend/seguridad/plan-implementacion/`). No
-se le asigna ningún identificador `SEC-T` ni `FE-T` en este documento;
-cualquier identificador de tarea futuro deberá asignarse explícitamente
-cuando (y si) el responsable del proyecto autorice avanzar.

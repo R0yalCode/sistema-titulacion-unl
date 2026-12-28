@@ -20,9 +20,8 @@ Automatizar el trámite de Declaratoria de Aptitud Legal garantizando trazabilid
 
 ## Objetivos de calidad
 
-| Objetivo | Meta | Estado verificado |
-|---|---|---|
-| Cobertura de pruebas backend | ≥ 70 % (DoD S1) | **93 %** |
-| Suite verde | 0 fallos | **526/526** |
-| Contrato OpenAPI sincronizado | 0 divergencias | **Verificado** |
-| Accesibilidad frontend | AA + axe por componente | Implementado en el design system |
+- Las reglas del trámite, los permisos y el aislamiento entre usuarios tienen pruebas automatizadas.
+- El contrato OpenAPI versionado coincide con el código.
+- La interfaz cumple criterios de accesibilidad AA, comprobados con axe.
+
+Medición: [resultados de validación](../09-calidad/resultados-validacion.md).

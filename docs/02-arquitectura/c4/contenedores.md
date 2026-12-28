@@ -13,7 +13,7 @@ flowchart TB
         SPA["Aplicación web (SPA)<br/>React 19, Vite, TanStack Query"]
         API["API Backend<br/>Django 5.2 + DRF 3.16 (hexagonal)"]
         ADM["Django Admin<br/>consola interna (ADR-0009)"]
-        DB[("Base de datos<br/>PostgreSQL 16<br/>14 tablas")]
+        DB[("Base de datos<br/>PostgreSQL 16")]
         FS[("Almacenamiento privado<br/>MEDIA_ROOT/private<br/>PDFs")]
     end
 
@@ -29,15 +29,15 @@ flowchart TB
     API -.in-process, mock.-> SGA
 ```
 
-## Descripción de contenedores
+## Descripción
 
-| Contenedor | Tecnología | Responsabilidad | Estado |
-|---|---|---|---|
-| SPA React | React 19, Vite, TanStack Query, react-router 7 | Presentación; 10 rutas oficiales con guards por rol | Andamiaje completo, vistas pendientes |
-| API Backend | Django 5.2, DRF 3.16, SimpleJWT, drf-spectacular, ReportLab | 17 operaciones REST, máquina de estados, plazos, PDFs | Funcional y verificado |
-| PostgreSQL 16 | psycopg 3, healthcheck incluido | Persistencia transaccional | Funcional |
-| Almacenamiento privado | FileSystemStorage bajo `private/` | PDFs sin URL pública; descarga solo vía API autorizada | Funcional |
-| Django Admin | contrib.admin | Soporte interno; 13 modelos read-only | Funcional |
-| Nginx | 1.24-alpine | Punto de entrada único (puerto 8000) | Configurado para desarrollo |
+| Contenedor | Responsabilidad |
+|---|---|
+| Nginx | Punto de entrada único: sirve el frontend compilado y reenvía la API |
+| Aplicación web | Interfaz, con rutas protegidas por rol |
+| API | Reglas del trámite, permisos, plazos y documentos |
+| PostgreSQL 16 | Persistencia transaccional |
+| Almacenamiento privado | PDF sin URL pública; solo se descargan por la API autorizada |
+| Django Admin | Soporte interno, en el mismo proceso que la API |
 
-**Nota de despliegue**: en el `docker-compose.yml` actual el backend corre con `runserver` y `DEBUG=1` por defecto: configuración de desarrollo (ver [Seguridad](../../06-seguridad/consideraciones-seguridad.md) y plan de mejora MEJ-P0-01).
+En desarrollo el backend usa `runserver` y `DEBUG`; en producción, Gunicorn y HTTPS ([Docker](../../08-infraestructura/docker.md)).
