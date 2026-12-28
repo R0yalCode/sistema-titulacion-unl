@@ -8,8 +8,6 @@ import styles from './LoginForm.module.css'
 import {
   EMAIL_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
-  PASSWORD_REQUIRED_MESSAGE,
-  USERNAME_REQUIRED_MESSAGE,
   normalizeInstitutionalEmail,
   validateInstitutionalUsername,
   validateRequiredPassword,
@@ -37,9 +35,10 @@ type FieldErrors = {
 
 /**
  * Formulario de acceso con la estructura del SAC: el campo se llama «Nombre
- * de usuario» pero recibe el correo institucional. Bajo cada campo vacío se
- * indica desde el inicio que es obligatorio; el campo solo se marca como
- * inválido, y el mensaje se anuncia, después de intentar ingresar.
+ * de usuario» pero recibe el correo institucional. El aviso de campo
+ * requerido aparece solo al salir de un campo dejándolo vacío o al intentar
+ * ingresar sin llenarlo, y se retira al escribir. El formato del correo se
+ * comprueba al intentar ingresar.
  */
 export function LoginForm({ submitting, serverError, onSubmit }: LoginFormProps) {
   const [username, setUsername] = useState('')
@@ -50,15 +49,29 @@ export function LoginForm({ submitting, serverError, onSubmit }: LoginFormProps)
 
   function changeUsername(value: string) {
     setUsername(value)
-    if (attempted) {
-      setFieldErrors((current) => ({ ...current, username: validateInstitutionalUsername(value) }))
-    }
+    setFieldErrors((current) => ({
+      ...current,
+      username: attempted ? validateInstitutionalUsername(value) : undefined,
+    }))
   }
 
   function changePassword(value: string) {
     setPassword(value)
-    if (attempted) {
-      setFieldErrors((current) => ({ ...current, password: validateRequiredPassword(value) }))
+    setFieldErrors((current) => ({
+      ...current,
+      password: attempted ? validateRequiredPassword(value) : undefined,
+    }))
+  }
+
+  function leaveUsername() {
+    if (!username.trim()) {
+      setFieldErrors((current) => ({ ...current, username: validateInstitutionalUsername(username) }))
+    }
+  }
+
+  function leavePassword() {
+    if (!password) {
+      setFieldErrors((current) => ({ ...current, password: validateRequiredPassword(password) }))
     }
   }
 
@@ -103,12 +116,13 @@ export function LoginForm({ submitting, serverError, onSubmit }: LoginFormProps)
         invalid={Boolean(fieldErrors.username)}
         label="Nombre de usuario"
         maxLength={EMAIL_MAX_LENGTH}
-        message={fieldErrors.username ?? (username ? undefined : USERNAME_REQUIRED_MESSAGE)}
+        message={fieldErrors.username}
         name="username"
         required
         spellCheck={false}
         type="email"
         value={username}
+        onBlur={leaveUsername}
         onChange={(event) => changeUsername(event.target.value)}
       />
 
@@ -119,7 +133,7 @@ export function LoginForm({ submitting, serverError, onSubmit }: LoginFormProps)
         invalid={Boolean(fieldErrors.password)}
         label="Contraseña"
         maxLength={PASSWORD_MAX_LENGTH}
-        message={fieldErrors.password ?? (password ? undefined : PASSWORD_REQUIRED_MESSAGE)}
+        message={fieldErrors.password}
         name="password"
         required
         trailing={
@@ -136,6 +150,7 @@ export function LoginForm({ submitting, serverError, onSubmit }: LoginFormProps)
         }
         type={passwordVisible ? 'text' : 'password'}
         value={password}
+        onBlur={leavePassword}
         onChange={(event) => changePassword(event.target.value)}
       />
 

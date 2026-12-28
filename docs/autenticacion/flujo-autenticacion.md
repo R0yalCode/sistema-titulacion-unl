@@ -76,7 +76,7 @@ Después de `authenticated`, React guarda el access token (como antes de AUTH-B)
   - «El nombre de usuario es un campo requerido.»
   - «La contraseña es un campo requerido.»
   - «Ingrese un correo institucional válido (@unl.edu.ec).»
-- Los dos avisos de campo requerido se muestran desde el inicio bajo cada campo vacío, como en el SAC. El campo solo se marca como inválido (`aria-invalid`), y el mensaje se anuncia, después de intentar ingresar.
+- Los avisos de campo requerido aparecen solo al salir de un campo dejándolo vacío o al intentar ingresar sin llenarlo, y se retiran al escribir. El formato del correo se comprueba al intentar ingresar.
 - Presentación de `/login` (`features/auth/components/LoginLayout.tsx`), fiel a la pantalla de acceso del SAC. La comparten el formulario y los pasos del 2FA:
   - `FloatingField`: etiqueta que sube al borde con el foco o con contenido, también con el autocompletado del navegador.
   - `LoginResources`: «Recursos de Apoyo» y atribución de Apereo CAS. La atribución corresponde al software del SAC; SGT-SIAAF no ejecuta CAS (ver `arquitectura-cas.md`).

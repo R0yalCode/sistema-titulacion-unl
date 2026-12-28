@@ -23,25 +23,42 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(true)) {
 }
 
 describe('LoginForm (correo institucional, mensajes del SAC)', () => {
-  it('indica desde el inicio que los campos son obligatorios, sin marcarlos como inválidos ni anunciarlo', () => {
-    renderForm()
-
-    expect(screen.getByLabelText(USUARIO)).toHaveAccessibleDescription(REQUERIDO_USUARIO)
-    expect(screen.getByLabelText(/^Contraseña/)).toHaveAccessibleDescription(REQUERIDA_CLAVE)
-    expect(screen.getByLabelText(USUARIO)).not.toHaveAttribute('aria-invalid')
-    expect(screen.getByLabelText(/^Contraseña/)).not.toHaveAttribute('aria-invalid')
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-
-  it('el aviso de campo obligatorio desaparece al escribir y vuelve al vaciar el campo', async () => {
+  it('no muestra avisos al abrir la página ni al enfocar un campo', async () => {
     const user = userEvent.setup()
     renderForm()
 
-    await user.type(screen.getByLabelText(USUARIO), 'a')
-    expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
+    await user.click(screen.getByLabelText(USUARIO))
 
-    await user.clear(screen.getByLabelText(USUARIO))
-    expect(screen.getByText(REQUERIDO_USUARIO)).toBeInTheDocument()
+    expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
+    expect(screen.queryByText(REQUERIDA_CLAVE)).not.toBeInTheDocument()
+    expect(screen.getByLabelText(USUARIO)).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('avisa solo del campo que se dejó vacío y retira el aviso al escribir', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.click(screen.getByLabelText(USUARIO))
+    await user.click(screen.getByLabelText(/^Contraseña/))
+    expect(screen.getByLabelText(USUARIO)).toHaveAccessibleDescription(REQUERIDO_USUARIO)
+    expect(screen.queryByText(REQUERIDA_CLAVE)).not.toBeInTheDocument()
+
+    await user.click(screen.getByLabelText(USUARIO))
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAccessibleDescription(REQUERIDA_CLAVE)
+
+    await user.keyboard('a')
+    expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
+  })
+
+  it('no avisa al salir de un campo con contenido', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.type(screen.getByLabelText(USUARIO), 'juan')
+    await user.type(screen.getByLabelText(/^Contraseña/), 'x')
+    await user.tab()
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('se recorre con el teclado en el orden visual', async () => {
