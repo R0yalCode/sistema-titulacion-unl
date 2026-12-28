@@ -7,7 +7,7 @@ import { login, type AuthResult, type TokenPair } from '@/api/endpoints/auth'
 import { DemoBanner } from '@/components/layout/DemoBanner'
 import { getEnv } from '@/lib/env'
 import { describeLoginError } from './authErrors'
-import { AuthLayout } from './components/AuthLayout'
+import { LoginLayout } from './components/LoginLayout'
 import { LoginForm, type LoginFormValues } from './LoginForm'
 import { MfaSetupStep } from './MfaSetupStep'
 import { MfaVerifyStep } from './MfaVerifyStep'
@@ -108,7 +108,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout notice={<DemoBanner show={getEnv().demoMode} />} title={TITLES[step.kind]}>
+    <LoginLayout notice={<DemoBanner show={getEnv().demoMode} />} title={TITLES[step.kind]}>
       {step.kind === 'credentials' && (
         <LoginForm serverError={serverError} submitting={submitting} onSubmit={handleCredentials} />
       )}
@@ -121,6 +121,6 @@ export default function LoginPage() {
       {step.kind === 'recovery-codes' && (
         <RecoveryCodesStep codes={step.codes} onContinue={() => finish(step.tokens)} />
       )}
-    </AuthLayout>
+    </LoginLayout>
   )
 }
