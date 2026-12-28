@@ -23,12 +23,44 @@ function renderForm(onSubmit = vi.fn().mockResolvedValue(true)) {
 }
 
 describe('LoginForm (correo institucional, mensajes del SAC)', () => {
-  it('no muestra errores antes de interactuar', () => {
+  it('indica desde el inicio que los campos son obligatorios, sin marcarlos como inválidos ni anunciarlo', () => {
     renderForm()
 
-    expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
-    expect(screen.queryByText(REQUERIDA_CLAVE)).not.toBeInTheDocument()
+    expect(screen.getByLabelText(USUARIO)).toHaveAccessibleDescription(REQUERIDO_USUARIO)
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAccessibleDescription(REQUERIDA_CLAVE)
     expect(screen.getByLabelText(USUARIO)).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText(/^Contraseña/)).not.toHaveAttribute('aria-invalid')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('el aviso de campo obligatorio desaparece al escribir y vuelve al vaciar el campo', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.type(screen.getByLabelText(USUARIO), 'a')
+    expect(screen.queryByText(REQUERIDO_USUARIO)).not.toBeInTheDocument()
+
+    await user.clear(screen.getByLabelText(USUARIO))
+    expect(screen.getByText(REQUERIDO_USUARIO)).toBeInTheDocument()
+  })
+
+  it('se recorre con el teclado en el orden visual', async () => {
+    const user = userEvent.setup()
+    renderForm()
+
+    const orden = [
+      screen.getByLabelText(USUARIO),
+      screen.getByLabelText(/^Contraseña/),
+      screen.getByRole('button', { name: 'Mostrar contraseña' }),
+      screen.getByRole('checkbox', { name: 'Avisarme antes de abrir sesión en otros sitios.' }),
+      screen.getByRole('button', ENTRAR),
+      screen.getByRole('link', { name: 'Restablecer contraseña' }),
+      screen.getByRole('link', { name: 'Restablecer doble factor de autenticación (2FA)' }),
+    ]
+    for (const control of orden) {
+      await user.tab()
+      expect(control).toHaveFocus()
+    }
   })
 
   it('con ambos campos vacíos muestra los mensajes exactos y marca los campos', async () => {
@@ -117,6 +149,8 @@ describe('LoginForm (correo institucional, mensajes del SAC)', () => {
     expect(password).toHaveAttribute('type', 'password')
     await user.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
     expect(password).toHaveAttribute('type', 'text')
+    await user.click(screen.getByRole('button', { name: 'Ocultar contraseña' }))
+    expect(password).toHaveAttribute('type', 'password')
   })
 
   it('deshabilita el botón y no envía dos veces mientras procesa', () => {
