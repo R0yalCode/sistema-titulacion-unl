@@ -49,19 +49,20 @@ const previa = () => screen.getByRole('region', { name: 'Vista previa del perfil
 const grupo = (name: string) => within(screen.getByRole('group', { name }))
 
 describe('EditarPerfilPage', () => {
-  it('reúne fotografía, accesorio y banner; sin cambios no se puede guardar', async () => {
+  it('reúne fotografía y accesorio, sin opción de banner; sin cambios no se puede guardar', async () => {
     const { container } = renderPagina()
 
-    for (const titulo of ['Fotografía de perfil', 'Accesorio del avatar', 'Banner del perfil']) {
+    for (const titulo of ['Fotografía de perfil', 'Accesorio del avatar']) {
       expect(await screen.findByRole('heading', { name: titulo })).toBeInTheDocument()
     }
-    expect(screen.getAllByRole('radio')).toHaveLength(4)
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
+    expect(screen.queryByText(/banner/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled()
     expect(screen.queryByText(/ningún archivo/i)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('previsualiza y guarda accesorio y banner juntos; vuelve solo tras confirmarlo el servidor', async () => {
+  it('previsualiza y guarda solo el accesorio; vuelve solo tras confirmarlo el servidor', async () => {
     const user = userEvent.setup()
     const cuerpos: unknown[] = []
     let responder: () => void = () => undefined
@@ -70,16 +71,14 @@ describe('EditarPerfilPage', () => {
       http.patch(PERFIL_URL, async ({ request }) => {
         cuerpos.push(await request.json())
         await espera
-        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion', banner: 'graduacion' })
+        return HttpResponse.json({ ...fixturePerfilUsuario, accesorio: 'graduacion' })
       }),
     )
     renderPagina()
     await screen.findAllByRole('radio')
 
     await user.click(grupo('Accesorio del avatar').getByRole('radio', { name: 'Graduación' }))
-    await user.click(grupo('Banner del perfil').getByRole('radio', { name: 'Graduación' }))
     expect(within(previa()).getByRole('img', { name: /con accesorio Graduación/ })).toBeInTheDocument()
-    expect(previa().querySelector('[data-banner="graduacion"]')).toBeInTheDocument()
     expect(cuerpos).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
@@ -88,7 +87,7 @@ describe('EditarPerfilPage', () => {
     responder()
 
     expect(await screen.findByText('Vista principal')).toBeInTheDocument()
-    expect(cuerpos).toEqual([{ accesorio: 'graduacion', banner: 'graduacion' }])
+    expect(cuerpos).toEqual([{ accesorio: 'graduacion' }])
   })
 
   it('la foto elegida se previsualiza sin enviarse y se puede recuperar la anterior', async () => {
@@ -137,7 +136,7 @@ describe('EditarPerfilPage', () => {
     )
     const { container } = renderPagina()
     await elegirFoto(user, container)
-    await user.click(grupo('Banner del perfil').getByRole('radio', { name: 'Graduación' }))
+    await user.click(grupo('Accesorio del avatar').getByRole('radio', { name: 'Graduación' }))
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     const alerta = await screen.findByRole('alert')
@@ -161,12 +160,12 @@ describe('EditarPerfilPage', () => {
         parches += 1
         return parches === 1
           ? HttpResponse.json({ detail: 'Error interno.' }, { status: 500 })
-          : HttpResponse.json({ ...CON_FOTO, banner: 'graduacion' })
+          : HttpResponse.json({ ...CON_FOTO, accesorio: 'graduacion' })
       }),
     )
     const { container } = renderPagina()
     await elegirFoto(user, container)
-    await user.click(grupo('Banner del perfil').getByRole('radio', { name: 'Graduación' }))
+    await user.click(grupo('Accesorio del avatar').getByRole('radio', { name: 'Graduación' }))
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('La fotografía se actualizó, pero')
 
