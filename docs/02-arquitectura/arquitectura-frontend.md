@@ -27,7 +27,7 @@ frontend/src/
 │   ├── ui/       # componentes base (Button, Table, Modal, FileUpload…)
 │   ├── layout/   # AppLayout, Header, Sidebar, DemoBanner, SkipLink
 │   ├── errors/   # páginas y vistas de error
-│   ├── perfil/   # avatar y banner
+│   ├── perfil/   # avatar y cabecera con la foto del campus
 │   └── feedback/ # ErrorBoundary, ToastProvider
 ├── features/     # una carpeta por funcionalidad: landing, auth, dashboard, solicitud…
 ├── lib/          # env, files (validación PDF), logger, apiErrorPresentation
