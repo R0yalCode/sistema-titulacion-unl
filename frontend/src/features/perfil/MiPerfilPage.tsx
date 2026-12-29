@@ -109,7 +109,6 @@ export default function MiPerfilPage() {
             Editar perfil
           </Button>
         }
-        banner={datos?.banner}
         correo={correo}
         fotoUrl={datos?.foto ? (foto.data ?? null) : null}
         nombre={nombre}

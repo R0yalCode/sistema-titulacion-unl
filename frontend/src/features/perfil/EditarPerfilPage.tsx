@@ -192,7 +192,6 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
           <p className={styles.etiqueta}>Vista previa</p>
           <CabeceraPerfil
             accesorio={accesorio}
-            banner={datos.banner}
             compacta
             correo={datos.email}
             fotoUrl={fotoUrl}

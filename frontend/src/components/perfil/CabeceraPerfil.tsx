@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
 import type { AccesorioId } from '@/lib/accesorios'
-import type { BannerId } from '@/lib/banners'
-import { BannerPerfil } from './BannerPerfil'
 import { UserAvatar } from './UserAvatar'
 import styles from './CabeceraPerfil.module.css'
 
@@ -15,14 +13,14 @@ export type CabeceraPerfilProps = {
   correo?: string | null
   fotoUrl?: string | null
   accesorio?: AccesorioId | null
-  banner?: BannerId | null
   accion?: ReactNode
   /** Vista previa del editor: más baja, en una columna y sin encabezado. */
   compacta?: boolean
 }
 
 /**
- * Identidad del usuario: banner, avatar superpuesto, nombre, rol y correo. La
+ * Identidad del usuario: avatar sobre el banner, nombre, rol y correo. El
+ * banner es siempre la fotografía del campus: decorativa y no configurable. La
  * usan la vista principal y la vista previa del editor, de modo que lo que se
  * previsualiza es exactamente lo que se verá al guardar.
  */
@@ -33,14 +31,13 @@ export function CabeceraPerfil({
   correo,
   fotoUrl = null,
   accesorio = null,
-  banner = null,
   accion,
   compacta = false,
 }: CabeceraPerfilProps) {
   const Nombre = compacta ? 'p' : 'h2'
   return (
     <div className={[styles.cabecera, compacta && styles.compacta].filter(Boolean).join(' ')}>
-      <BannerPerfil banner={banner} className={styles.banner} />
+      <div aria-hidden="true" className={styles.banner} />
       <div className={styles.cuerpo}>
         <div className={styles.avatar}>
           <UserAvatar accesorio={accesorio} fotoUrl={fotoUrl} nombre={nombre} tamano="xl" />

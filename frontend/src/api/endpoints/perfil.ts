@@ -3,9 +3,6 @@ import { request, uploadWithProgress, type OpcionesSubida } from '../client'
 /** Accesorios del avatar (idénticos a los del backend). */
 export type AccesorioId = 'graduacion'
 
-/** Banners de «Mi perfil» (idénticos a los del backend). */
-export type BannerId = 'graduacion'
-
 /** Cambio de personalización; `null` quita el accesorio. */
 export type CambiosPersonalizacion = { accesorio: AccesorioId | null }
 
@@ -19,8 +16,8 @@ export type PerfilUsuario = {
   roles: string[]
   /** `null` = sin accesorio. */
   accesorio: AccesorioId | null
-  /** `null` = banner institucional sin decoración. */
-  banner: BannerId | null
+  /** El servidor aún lo devuelve; la interfaz no lo usa: el banner es fijo. */
+  banner: string | null
   /** `null` = sin fotografía. `url` cambia de versión con cada cambio. */
   foto: { version: number; url: string } | null
 }

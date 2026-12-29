@@ -6,8 +6,16 @@
   box-shadow: var(--elevation-card);
 }
 
+/* Fachada de la UNL bajo un velo marino que la integra con la interfaz y
+   separa el avatar. El color de fondo se ve mientras carga la fotografía. */
 .banner {
-  height: 11rem;
+  --velo: linear-gradient(180deg, rgb(19 41 75 / 0%) 35%, rgb(19 41 75 / 32%));
+
+  height: 13rem;
+  background:
+    var(--velo),
+    url('@/assets/banners/campus.webp') 50% 45% / cover,
+    var(--navy-800);
 }
 
 .cuerpo {
@@ -18,7 +26,7 @@
   padding: 0 var(--space-8) var(--space-6);
 }
 
-/* El avatar monta sobre el banner; el anillo claro lo separa del degradado. */
+/* El avatar monta sobre el banner; el anillo claro lo separa de la fotografía. */
 .avatar {
   position: relative;
   margin-top: -4rem;
@@ -61,9 +69,9 @@
   display: flex;
 }
 
-/* En estrecho el avatar queda a la izquierda: no tapa la decoración del banner. */
 .compacta .banner {
   height: 8.5rem;
+  background-image: var(--velo), url('@/assets/banners/campus-960.webp');
 }
 
 .compacta .cuerpo {
@@ -85,7 +93,8 @@
 
 @media (max-width: 600px) {
   .banner {
-    height: 8.5rem;
+    height: 9rem;
+    background-image: var(--velo), url('@/assets/banners/campus-960.webp');
   }
 
   .cuerpo {
@@ -108,5 +117,11 @@
 
   .accion > * {
     flex: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .banner {
+    border-bottom: 1px solid CanvasText;
   }
 }
