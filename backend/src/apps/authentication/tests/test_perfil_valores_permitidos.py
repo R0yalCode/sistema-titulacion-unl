@@ -1,4 +1,4 @@
-"""Accesorio y banner: solo «sin accesorio» y «graduación», por cualquier vía (C3)."""
+"""Accesorio: solo «sin accesorio» y «graduación», por cualquier vía (C3)."""
 
 import pytest
 from django.contrib import admin
@@ -21,7 +21,6 @@ RETIRADOS = (
     "san_patricio",
     "divertido",
 )
-CAMPOS = ("accesorio", "banner")
 
 pytestmark = pytest.mark.django_db
 
@@ -56,25 +55,23 @@ def cliente(usuario):
     return cliente
 
 
-@pytest.mark.parametrize("campo", CAMPOS)
 @pytest.mark.parametrize("valor", [*RETIRADOS, "GRADUACION", "graduacion,corona"])
-def test_la_api_rechaza_todo_valor_retirado(cliente, usuario, campo, valor):
-    respuesta = cliente.patch(URL, {campo: valor}, format="json")
+def test_la_api_rechaza_todo_valor_retirado(cliente, usuario, valor):
+    respuesta = cliente.patch(URL, {"accesorio": valor}, format="json")
 
     assert respuesta.status_code == 400
-    assert respuesta.json()["code"] == f"{campo}_no_valido"
+    assert respuesta.json()["code"] == "accesorio_no_valido"
     usuario.refresh_from_db()
-    assert usuario.accesorio_perfil == usuario.banner_perfil == "graduacion"
+    assert usuario.accesorio_perfil == "graduacion"
 
 
-@pytest.mark.parametrize("campo", CAMPOS)
 @pytest.mark.parametrize(
     ("valor", "guardado"), [("graduacion", "graduacion"), (None, None), ("", None)]
 )
-def test_la_api_acepta_solo_las_dos_opciones(cliente, campo, valor, guardado):
-    respuesta = cliente.patch(URL, {campo: valor}, format="json")
+def test_la_api_acepta_solo_las_dos_opciones(cliente, valor, guardado):
+    respuesta = cliente.patch(URL, {"accesorio": valor}, format="json")
     assert respuesta.status_code == 200
-    assert respuesta.json()[campo] == guardado
+    assert respuesta.json()["accesorio"] == guardado
 
 
 def test_la_subida_de_foto_no_cambia_el_accesorio(cliente, usuario):

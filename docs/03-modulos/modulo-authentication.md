@@ -33,7 +33,7 @@ title: "Módulo: authentication"
 | POST | `/api/v1/auth/mfa/reset/`, `/mfa/reset/confirm/` | Restablecimiento del 2FA por enlace |
 | POST | `/api/v1/auth/password-reset/`, `/validate/`, `/confirm/` | Recuperación de contraseña |
 | POST | `/api/v1/auth/logout/` | Revoca la confianza del dispositivo |
-| GET, PATCH | `/api/v1/auth/perfil/` | Perfil propio: accesorio del avatar. También acepta `banner`, que la interfaz ya no usa: el banner es siempre la fotografía del campus |
+| GET, PATCH | `/api/v1/auth/perfil/` | Perfil propio: accesorio del avatar. El banner es siempre la fotografía del campus: la API no acepta cambiarlo |
 | GET, PUT, DELETE | `/api/v1/auth/perfil/foto/` | Fotografía propia |
 
 `POST /api/v1/auth/token/` se retiró (AUTH-B). El JWT incluye los claims `cedula` y `roles`.
