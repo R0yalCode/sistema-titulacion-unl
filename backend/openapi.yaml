@@ -1776,11 +1776,6 @@ components:
       - numero_expediente
       - numero_providencia
       - por_atender
-    BannerEnum:
-      enum:
-      - graduacion
-      type: string
-      description: '* `graduacion` - Graduación'
     BlankEnum:
       enum:
       - ''
@@ -2939,13 +2934,6 @@ components:
           - $ref: '#/components/schemas/AccesorioEnum'
           - $ref: '#/components/schemas/BlankEnum'
           - $ref: '#/components/schemas/NullEnum'
-        banner:
-          nullable: true
-          maxLength: 32
-          oneOf:
-          - $ref: '#/components/schemas/BannerEnum'
-          - $ref: '#/components/schemas/BlankEnum'
-          - $ref: '#/components/schemas/NullEnum'
     Perfil:
       type: object
       properties:
@@ -2977,11 +2965,6 @@ components:
           oneOf:
           - $ref: '#/components/schemas/AccesorioEnum'
           - $ref: '#/components/schemas/NullEnum'
-        banner:
-          nullable: true
-          oneOf:
-          - $ref: '#/components/schemas/BannerEnum'
-          - $ref: '#/components/schemas/NullEnum'
         foto:
           allOf:
           - $ref: '#/components/schemas/FotoInfo'
@@ -2989,7 +2972,6 @@ components:
       required:
       - accesorio
       - apellidos
-      - banner
       - cedula
       - email
       - foto

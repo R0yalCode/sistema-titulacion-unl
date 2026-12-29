@@ -6,7 +6,6 @@ import { ToastContext } from '@/components/feedback/ToastProvider'
 import { nombreCorto } from '@/components/layout/nombreVisible'
 import { CabeceraPerfil } from '@/components/perfil/CabeceraPerfil'
 import { SelectorAccesorio } from '@/components/perfil/SelectorAccesorio'
-import { SelectorBanner } from '@/components/perfil/SelectorBanner'
 import { Alert } from '@/components/ui/Alert'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Button } from '@/components/ui/Button'
@@ -15,9 +14,8 @@ import { useConfirm } from '@/components/ui/ConfirmDialog'
 import { Modal } from '@/components/ui/Modal'
 import { RecorteFotografia } from '@/components/ui/RecorteFotografia'
 import { Spinner } from '@/components/ui/Spinner'
-import { AwardIcon, FlagIcon, UserIcon } from '@/components/ui/icons'
+import { AwardIcon, UserIcon } from '@/components/ui/icons'
 import type { AccesorioId } from '@/lib/accesorios'
-import type { BannerId } from '@/lib/banners'
 import { nombreRol } from '@/lib/estados'
 import { ACCEPT_FOTO, validarFotografia } from '@/lib/fotoPerfil'
 import { AVISO_PERSONALIZACION_NO_DISPONIBLE, mensajeError } from './mensajes'
@@ -33,7 +31,7 @@ type FotoPendiente =
 const SIN_CAMBIO_FOTO: FotoPendiente = { tipo: 'ninguno' }
 
 /**
- * Edición del perfil (N4): fotografía, accesorio del avatar y banner. Nada se
+ * Edición del perfil (N4): fotografía y accesorio del avatar. Nada se
  * envía hasta «Guardar cambios»; mientras tanto la vista previa usa el mismo
  * componente que la vista principal.
  */
@@ -48,7 +46,7 @@ export default function EditarPerfilPage() {
       <header>
         <h1 className={styles.title}>Editar perfil</h1>
         <p className={styles.subtitle}>
-          Personaliza tu fotografía, tu avatar y tu banner. Nada cambia hasta que guardes.
+          Personaliza tu fotografía y el accesorio de tu avatar. Nada cambia hasta que guardes.
         </p>
       </header>
 
@@ -88,12 +86,9 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
   const { confirm, dialog } = useConfirm()
 
   const accesorioGuardado = datos.accesorio
-  const bannerGuardado = datos.banner
   // `undefined` = sin tocar: se muestra lo guardado.
   const [accesorioElegido, setAccesorio] = useState<AccesorioId | null | undefined>(undefined)
-  const [bannerElegido, setBanner] = useState<BannerId | null | undefined>(undefined)
   const accesorio = accesorioElegido === undefined ? accesorioGuardado : accesorioElegido
-  const banner = bannerElegido === undefined ? bannerGuardado : bannerElegido
 
   const [foto, setFoto] = useState<FotoPendiente>(SIN_CAMBIO_FOTO)
   const [porRecortar, setPorRecortar] = useState<File | null>(null)
@@ -117,8 +112,8 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
   const nombre = nombreCorto(datos.nombres, datos.apellidos) ?? datos.nombre_completo ?? datos.roles.map(nombreRol).join(' · ')
   const tieneFoto = datos.foto !== null
   const fotoUrl = foto.tipo === 'nueva' ? foto.url : foto.tipo === 'quitar' || !tieneFoto ? null : (fotoGuardada.data ?? null)
-  const cambiaPersonalizacion = accesorio !== accesorioGuardado || banner !== bannerGuardado
-  const hayCambios = foto.tipo !== 'ninguno' || cambiaPersonalizacion
+  const cambiaAccesorio = accesorio !== accesorioGuardado
+  const hayCambios = foto.tipo !== 'ninguno' || cambiaAccesorio
 
   async function elegirFoto(event: ChangeEvent<HTMLInputElement>) {
     const archivo = event.target.files?.[0]
@@ -155,7 +150,7 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
   }
 
   /**
-   * La fotografía y la personalización son dos peticiones distintas. Si la
+   * La fotografía y el accesorio son dos peticiones distintas. Si la
    * segunda falla, la primera ya quedó guardada: se dice así y el reintento
    * envía solo lo que falta.
    */
@@ -173,15 +168,15 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
         fotoLista = true
         setFoto(SIN_CAMBIO_FOTO)
       }
-      if (cambiaPersonalizacion) {
-        await personalizar.mutateAsync({ accesorio, banner })
+      if (cambiaAccesorio) {
+        await personalizar.mutateAsync({ accesorio })
       }
       toast?.showToast('Perfil actualizado.', 'success')
       onSalir()
     } catch (error) {
       setErrorGuardar({
         titulo: fotoLista
-          ? 'La fotografía se actualizó, pero el accesorio y el banner no se guardaron'
+          ? 'La fotografía se actualizó, pero el accesorio no se guardó'
           : 'No se guardaron los cambios',
         detalle: error instanceof ApiRequestError ? mensajeError(error) : 'Ocurrió un error inesperado. Inténtalo de nuevo.',
       })
@@ -197,7 +192,6 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
           <p className={styles.etiqueta}>Vista previa</p>
           <CabeceraPerfil
             accesorio={accesorio}
-            banner={banner}
             compacta
             correo={datos.email}
             fotoUrl={fotoUrl}
@@ -276,10 +270,6 @@ function FormularioPerfil({ datos, onSalir }: { datos: PerfilUsuario; onSalir: (
               onCambiar={setAccesorio}
               valor={accesorio}
             />
-          </Card>
-
-          <Card icon={<FlagIcon />} id="editar-banner" title="Banner del perfil">
-            <SelectorBanner deshabilitado={guardando} onCambiar={setBanner} valor={banner} />
           </Card>
 
           {errorGuardar && (

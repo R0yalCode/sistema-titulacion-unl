@@ -100,7 +100,6 @@ def test_devuelve_solo_los_datos_del_usuario_autenticado():
         "cedula": "1100000001",
         "roles": ["ESTUDIANTE"],
         "accesorio": None,
-        "banner": None,
         "foto": None,
     }
 
@@ -190,47 +189,32 @@ def test_los_datos_institucionales_no_son_editables():
     assert usuario.get_roles() == ["ESTUDIANTE"]
 
 
-# --- Banner (N1) --------------------------------------------------------------
+# --- Banner: fijo, no configurable --------------------------------------------
 
 
 @pytest.mark.django_db
-def test_banner_se_guarda_se_quita_y_persiste_sin_tocar_el_accesorio():
-    usuario = _usuario("banner")
-    _cliente(usuario).patch(URL, {"accesorio": "graduacion"}, format="json")
+@pytest.mark.parametrize("valor", ["graduacion", "navidad", "", None])
+def test_la_api_no_acepta_cambios_de_banner(valor):
+    usuario = _usuario("banner", banner_perfil="graduacion")
+    cliente = _cliente(usuario)
 
-    respuesta = _cliente(usuario).patch(URL, {"banner": "graduacion"}, format="json")
+    assert cliente.patch(URL, {"banner": valor}, format="json").status_code == 400
 
+    # Junto al accesorio se ignora, como cualquier otro dato no editable.
+    respuesta = cliente.patch(
+        URL, {"accesorio": "graduacion", "banner": valor}, format="json"
+    )
     assert respuesta.status_code == 200
-    otra_sesion = _cliente(User.objects.get(pk=usuario.pk))
-    datos = otra_sesion.get(URL).json()
-    assert (datos["accesorio"], datos["banner"]) == ("graduacion", "graduacion")
-    datos = otra_sesion.patch(URL, {"banner": None}, format="json").json()
-    assert (datos["accesorio"], datos["banner"]) == ("graduacion", None)
+    assert "banner" not in respuesta.json()
+    usuario.refresh_from_db()
+    assert (usuario.accesorio_perfil, usuario.banner_perfil) == (
+        "graduacion",
+        "graduacion",
+    )
 
 
 @pytest.mark.django_db
-def test_accesorio_y_banner_en_una_sola_peticion_todo_o_nada():
-    usuario = _usuario("ambos")
-
-    invalida = _cliente(usuario).patch(
-        URL, {"accesorio": "graduacion", "banner": "navidad"}, format="json"
-    )
-
-    assert invalida.status_code == 400
-    assert invalida.json()["code"] == "banner_no_valido"
-    usuario.refresh_from_db()
-    assert (usuario.accesorio_perfil, usuario.banner_perfil) == ("", "")
-
-    valida = _cliente(usuario).patch(
-        URL, {"accesorio": "graduacion", "banner": "graduacion"}, format="json"
-    )
-    assert valida.status_code == 200
-    usuario.refresh_from_db()
-    assert usuario.accesorio_perfil == usuario.banner_perfil == "graduacion"
-
-
-@pytest.mark.django_db
-def test_patch_sin_accesorio_ni_banner_400():
+def test_patch_sin_accesorio_400():
     assert _cliente(_usuario("vacio")).patch(URL, {}, format="json").status_code == 400
 
 

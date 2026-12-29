@@ -6,7 +6,6 @@ from django.db import models
 from django.db.models.functions import Lower
 
 from apps.authentication.domain.accesorios_perfil import ACCESORIOS_PERFIL
-from apps.authentication.domain.banners_perfil import BANNERS_PERFIL
 
 ROLE_ESTUDIANTE = "ESTUDIANTE"
 ROLE_SECRETARIA_CARRERA = "SECRETARIA_CARRERA"
@@ -106,9 +105,10 @@ class User(AbstractUser):
     accesorio_perfil = models.CharField(
         max_length=32, blank=True, default="", choices=ACCESORIOS_PERFIL
     )
-    # Banner de «Mi perfil» (N1); vacío = banner institucional sin decoración.
+    # Sin uso: el banner es fijo (fotografía del campus) y la API no lo lee ni lo
+    # escribe. La columna se conserva para no borrar datos guardados.
     banner_perfil = models.CharField(
-        max_length=32, blank=True, default="", choices=BANNERS_PERFIL
+        max_length=32, blank=True, default="", choices=[("graduacion", "Graduación")]
     )
 
     objects = UserManager()
