@@ -16,8 +16,6 @@ export type PerfilUsuario = {
   roles: string[]
   /** `null` = sin accesorio. */
   accesorio: AccesorioId | null
-  /** El servidor aún lo devuelve; la interfaz no lo usa: el banner es fijo. */
-  banner: string | null
   /** `null` = sin fotografía. `url` cambia de versión con cada cambio. */
   foto: { version: number; url: string } | null
 }

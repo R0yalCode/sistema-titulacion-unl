@@ -277,6 +277,5 @@ export const fixturePerfilUsuario = {
   cedula: '1104567890',
   roles: ['ESTUDIANTE'],
   accesorio: null,
-  banner: null,
   foto: null,
 }
